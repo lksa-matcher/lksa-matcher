@@ -1,11 +1,11 @@
 {
-  "ranAt": "2026-12-09T16:37:09",
-  "opportunities": 27,
+  "ranAt": "2026-12-09T16:54:21",
+  "opportunities": 5,
   "perSource": {
-    "bundesagentur-jobsuche": 25,
+    "bundesagentur-jobsuche": 5,
     "stadt-leipzig-karriere": 0,
     "bkj-jobs": 0,
-    "slice-jobboerse": 1,
+    "slice-jobboerse": 0,
     "awo-leipzig": 0,
     "lebenshilfe-leipzig": 0,
     "diakonie-leipzig": 0,
@@ -13,7 +13,7 @@
     "fiz-leipzig": 0,
     "geyserhaus": 0,
     "kulturmanagement": 0,
-    "soziokultur-sachsen": 1
+    "soziokultur-sachsen": 0
   },
   "errors": [
     "kulturmanagement: <urlopen error timed out>"
