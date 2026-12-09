@@ -25,6 +25,7 @@ import time
 import urllib.parse
 import urllib.request
 from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 # A job survives only if its title or main profession matches one of these
 # substrings (broad searches return unrelated hits).
@@ -727,7 +728,7 @@ def main():
     data = {
         # Version must be strictly increasing as a string: the app shows the
         # update banner only when incoming.version > stored dataVersion.
-        "version": datetime.now().strftime("%Y-%m-%dT%H:%M"),
+        "version": datetime.now(ZoneInfo("Europe/Berlin")).strftime("%Y-%m-%dT%H:%M"),
         "note": "Automatisch aktualisiert (Quellen: siehe Quellenangabe je Eintrag). "
                 "Nur neue IDs werden uebernommen, nichts wird ueberschrieben.",
         "organisations": [],
