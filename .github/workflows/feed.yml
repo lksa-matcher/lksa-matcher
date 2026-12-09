@@ -27,8 +27,8 @@ jobs:
           python-version: "3.12"
       - name: Run feed
         env:
-          FEED_HOME: ${{ github.event.inputs.home }}
-          FEED_RADIUS_KM: ${{ github.event.inputs.radius_km }}
+          FEED_HOME: ${{ github.event.inputs.home || vars.FEED_HOME }}
+          FEED_RADIUS_KM: ${{ github.event.inputs.radius_km || vars.FEED_RADIUS_KM }}
         run: python3 feed.py
       - name: Commit updated data
         run: |
