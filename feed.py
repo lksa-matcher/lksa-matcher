@@ -129,7 +129,7 @@ EXCLUDE_TITLE = re.compile(
     r"erwachsenenbildung|theaterp[aä]dagog|tanzp[aä]dagog|tanzlehrer|theaterlehrer|"
     r"kita-leit|kitaleit|einrichtungsleit|bereichsleit|teamleit|gruppenleit|"
     r"stellvertretende|geschäftsführ|geschaeftsfuehr|direktor|koordinator|referent|"
-    r"schulbegleit|schulassistenz|schulhelfer|schulbetreu|integrationshelf|integrationsbegleit|"
+    r"gefl[uü]chtet|asyl|pers[oö]nliche assistenz|b[aä]der|marketing|software|\bmaler|konzepter|digital|beratung|schulbegleit|schulassistenz|schulhelfer|schulbetreu|integrationshelf|integrationsbegleit|"
     r"inklusionsassist|inklusionshelf|inklusionsbegleit|einzelfallhilf|kitabegleit|lernbegleit|lernhilfe|"
     r"ganztag|nachhilfe|schulsozial|erwachsene|senior|altenbetreu|demenz|facharzt|[aä]rztin|[aä]rzt\b|\bleiter(?:in)?\b|\bleitung\b|programmverantwortlich|kaufm[aä]nnisch|sanit[aä]r|fenster|trockenbau|innenausbau|governance|technische|veranstaltungstechnik|praktikum|praktikant|ausbildung\b|auszubildend|freiwilligendienst|bundesfreiwillig|fsj",
     re.I)
@@ -158,6 +158,9 @@ ROLE_TITLE = re.compile(
     r"ferienbetreu|ferienangebot|ferienspiel|kunst(?!stoff)|kreativ|k[uü]nstler|museumsp|kulturvermittl|"
     r"kursleit|workshop|atelier|malkurs|malschule", re.I)
 BETREU = re.compile(r"betreuung|betreuer", re.I)
+CONTEXT_OK = re.compile(
+    r"kinder|jugend|ferien|wohngruppe|\bkita\b|museum|kunstschule|kunstp[aä]d|kreativp[aä]d|kulturvermittl|"
+    r"\bverein|e\.\s?v\.|diakon|caritas|ggmbh|gemeinn[uü]tzig|stiftung|lebenshilfe|soziokultur|unterkunft|unterk[uü]nfte", re.I)
 CHILD_CTX = re.compile(r"kinder|jugend|freizeit|ferien|wohngruppe|kita\b|heim\b|unterkunft|unterkünfte|lebenshilfe|diakonie", re.I)
 PROJECT_ASSIST = re.compile(r"projektassistenz|projektmitarbeit", re.I)
 NONPROFIT = re.compile(
@@ -178,6 +181,8 @@ def classify(title, text, source_has_text):
         return True, 0, "", "", 0
     hay = title + " " + text
     # Default-deny: the TITLE must positively name one of the wanted role families.
+    if not CONTEXT_OK.search(hay):
+        return True, 0, "", "", 0
     if not ROLE_TITLE.search(title):
         ok = (PROJECT_ASSIST.search(title) and NONPROFIT.search(hay)) or \
              (BETREU.search(title) and CHILD_CTX.search(hay))
