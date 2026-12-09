@@ -164,6 +164,43 @@ const SEED_PROFILE = {
   ]
 };
 
+// Previous factory default profile. Used once on load: an install whose profile
+// still equals this default exactly (never edited) is upgraded to the new
+// default; any profile the user touched stays untouched.
+const PREV_SEED_PROFILE = {
+  verified: [
+    "Ausbildung/Studium und Berufserfahrung laut Lebenslauf (bitte in der App prüfen und ergänzen)."
+  ],
+  unconfirmed: [
+    { text:"Kunsttherapie-Ausbildung: Zeitraum unklar", note:"Zwei Angaben stehen im Raum: Juli 2023 – Juli 2024 ODER April 2023 – Oktober 2024. Zu klären." },
+    { text:"Privates Kunsttherapie-Zertifikat", note:"Kein staatlich anerkannter klinischer Abschluss. Gilt nicht als Approbation oder Heilerlaubnis." }
+  ],
+  skills: ["Kunstpädagogik","Kreativpädagogik","Museumspädagogik","Ganztagsangebote","Kulturelle Bildung"],
+  languages: [
+    { name:"Deutsch", level:"Fortgeschritten (TestDaF)" },
+    { name:"Ukrainisch", level:"Muttersprache" },
+    { name:"Russisch", level:"Muttersprache" },
+    { name:"Englisch", level:"Grundlagen" }
+  ],
+  clarifications: [
+    "Kunsttherapie-Zeitraum mit Zeugnissen abgleichen.",
+    "Mit Arbeitgebern klären: Welche Abschlüsse werden für die Stelle wirklich verlangt?",
+    "Anerkennung/Zulassung (z. B. Erzieher-Anerkennung) mit den Behörden klären."
+  ]
+};
+function canon(v){
+  if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+  if (isPlainObject(v)) return "{" + Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}";
+  return JSON.stringify(v);
+}
+function refreshSeedProfile(data){
+  if (isPlainObject(data.profile) && canon(data.profile) === canon(PREV_SEED_PROFILE)) {
+    data.profile = JSON.parse(JSON.stringify(SEED_PROFILE));
+    return true;
+  }
+  return false;
+}
+
 function uid(prefix){ return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8); }
 function nowIso(){ return new Date().toISOString(); }
 function isPlainObject(v){ return typeof v === "object" && v !== null && !Array.isArray(v); }
@@ -322,7 +359,9 @@ function loadAppData(storage, now){
     }
     if (isValidV3Shape(parsed)) {
       normalizeData(parsed);
-      if (ensureSeed(parsed)) persistData(storage, parsed);
+      const seeded = ensureSeed(parsed);
+      const profiled = refreshSeedProfile(parsed);
+      if (seeded || profiled) persistData(storage, parsed);
       return { data:parsed, notices, readOnly:false };
     }
     const corruptKey = DATA_KEY + "_unlesbar_" + stamp(now);
