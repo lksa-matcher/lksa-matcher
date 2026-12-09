@@ -1,6 +1,13 @@
 {
-  "ranAt": "2026-12-09T12:23:38",
-  "queries": 48,
-  "opportunities": 16,
+  "ranAt": "2026-12-09T13:29:22",
+  "opportunities": 35,
+  "perSource": {
+    "bundesagentur-jobsuche": 16,
+    "stadt-leipzig-karriere": 11,
+    "bkj-jobs": 0,
+    "slice-jobboerse": 2,
+    "awo-leipzig": 1,
+    "lebenshilfe-leipzig": 5
+  },
   "errors": []
 }

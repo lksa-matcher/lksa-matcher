@@ -49,8 +49,8 @@
       "robotsChecked": "n/a (API-Endpunkt, kein HTML-Scraping)",
       "reliability": "hoch (groesste Stellendatenbank Deutschlands), aber inoffiziell",
       "enabled": true,
-      "lastChecked": "2026-12-09T12:23:38",
-      "lastSuccessfulRetrieval": "2026-12-09T12:23:38"
+      "lastChecked": "2026-12-09T13:29:22",
+      "lastSuccessfulRetrieval": "2026-12-09T13:29:22"
     },
     {
       "sourceId": "karriere-sachsen",
@@ -64,8 +64,8 @@
       ],
       "geographicCoverage": "Sachsen",
       "retrievalMethod": "manual-link",
-      "termsChecked": "nicht geprueft",
-      "robotsChecked": "URL geprueft 2026-12-09 (200)",
+      "termsChecked": "Stellensuche laeuft ueber ein nicht dokumentiertes REST-Backend (karriere-verwaltung/rest); keine oeffentliche Liste gefunden. Manuell.",
+      "robotsChecked": "keine robots.txt auffindbar (2026-12-09)",
       "reliability": "hoch, offiziell",
       "enabled": false,
       "lastChecked": null,
@@ -74,7 +74,7 @@
     {
       "sourceId": "stadt-leipzig-karriere",
       "name": "Stadt Leipzig Karriere",
-      "url": "https://karriere.leipzig.de/",
+      "url": "https://karriere.leipzig.de/stellenangebote",
       "sourceType": "Official job portal",
       "categories": [
         "Kommune",
@@ -83,13 +83,13 @@
         "Verwaltung"
       ],
       "geographicCoverage": "Leipzig",
-      "retrievalMethod": "manual-link",
-      "termsChecked": "nicht geprueft",
-      "robotsChecked": "URL geprueft 2026-12-09 (200)",
+      "retrievalMethod": "html-scrape",
+      "termsChecked": "Oeffentliche Stellenliste; Abruf der Listenseiten (1 Request/Seite, Pausen), keine Formulare.",
+      "robotsChecked": "robots.txt erlaubt / (geprueft 2026-12-09); nur saubere Pfade abgerufen",
       "reliability": "hoch, offiziell",
-      "enabled": false,
-      "lastChecked": null,
-      "lastSuccessfulRetrieval": null
+      "enabled": true,
+      "lastChecked": "2026-12-09T13:29:22",
+      "lastSuccessfulRetrieval": "2026-12-09T13:29:22"
     },
     {
       "sourceId": "lasub",
@@ -102,7 +102,7 @@
       ],
       "geographicCoverage": "Sachsen",
       "retrievalMethod": "manual-link",
-      "termsChecked": "nicht geprueft",
+      "termsChecked": "Reine Infoseite ohne eigene Stellenliste (verweist auf kommunale Traeger). Manuell.",
       "robotsChecked": "lasub.sachsen.de loest nicht auf; offizielle Infoseite geprueft 2026-12-09 (200)",
       "reliability": "hoch, offiziell",
       "enabled": false,
@@ -119,13 +119,13 @@
         "Kinder- und Jugendkultur"
       ],
       "geographicCoverage": "Deutschland",
-      "retrievalMethod": "manual-link",
-      "termsChecked": "nicht geprueft",
-      "robotsChecked": "URL geprueft 2026-12-09 (200)",
+      "retrievalMethod": "html-scrape",
+      "termsChecked": "Oeffentliche Jobliste; taeglicher Einzelabruf, keine Formulare.",
+      "robotsChecked": "keine robots.txt vorhanden (404) = keine robots-Auflagen; Liste oeffentlich (2026-12-09)",
       "reliability": "hoch, fachspezifisch",
-      "enabled": false,
-      "lastChecked": null,
-      "lastSuccessfulRetrieval": null
+      "enabled": true,
+      "lastChecked": "2026-12-09T13:29:22",
+      "lastSuccessfulRetrieval": "2026-12-09T13:29:22"
     },
     {
       "sourceId": "getbaito",
@@ -141,8 +141,8 @@
       ],
       "geographicCoverage": "Deutschland",
       "retrievalMethod": "manual-link",
-      "termsChecked": "nicht geprueft",
-      "robotsChecked": "Domain existiert (429 Rate-Limit bei Pruefung 2026-12-09)",
+      "termsChecked": "robots.txt erlaubt /, aber der Server beantwortet automatisierte Abrufe mit 429 (Rate-Limit). Manuell, um die Sperre zu respektieren.",
+      "robotsChecked": "robots.txt gelesen 2026-12-09; Server-Ratelimit 429 bei Abruf",
       "reliability": "mittel",
       "enabled": false,
       "lastChecked": null,
@@ -160,13 +160,13 @@
         "Projektarbeit"
       ],
       "geographicCoverage": "DACH",
-      "retrievalMethod": "manual-link",
-      "termsChecked": "nicht geprueft",
-      "robotsChecked": "slice.kulturmanagement.net nicht erreichbar; yourslice.de geprueft 2026-12-09 (200)",
+      "retrievalMethod": "html-scrape",
+      "termsChecked": "Oeffentliche Jobliste (AWSM-Plugin); taeglicher Abruf weniger Listenseiten, keine Formulare.",
+      "robotsChecked": "robots.txt erlaubt alles ausser wp-admin (geprueft 2026-12-09)",
       "reliability": "mittel",
-      "enabled": false,
-      "lastChecked": null,
-      "lastSuccessfulRetrieval": null
+      "enabled": true,
+      "lastChecked": "2026-12-09T13:29:22",
+      "lastSuccessfulRetrieval": "2026-12-09T13:29:22"
     },
     {
       "sourceId": "korff-care-leipzig",
@@ -179,7 +179,7 @@
       ],
       "geographicCoverage": "Leipzig",
       "retrievalMethod": "manual-link",
-      "termsChecked": "nicht geprueft",
+      "termsChecked": "Jobs-Seite enthaelt nur ein Bewerbungsformular (Typeform), keine Stellenliste. Manuell.",
       "robotsChecked": "URL geprueft 2026-12-09 (200)",
       "reliability": "direkter Arbeitgeber",
       "enabled": false,
@@ -196,7 +196,7 @@
       ],
       "geographicCoverage": "Leipzig",
       "retrievalMethod": "manual-link",
-      "termsChecked": "nicht geprueft",
+      "termsChecked": "Auf diakonie-leipzig.de keine Stellenliste gefunden (Karriere-Seiten 404). Manuell.",
       "robotsChecked": "URL geprueft 2026-12-09 (200)",
       "reliability": "direkter Arbeitgeber",
       "enabled": false,
@@ -206,20 +206,20 @@
     {
       "sourceId": "lebenshilfe-leipzig",
       "name": "Lebenshilfe Leipzig (Arbeitgeber)",
-      "url": "https://www.lebenshilfe-leipzig.de/",
+      "url": "https://www.lebenshilfe-leipzig.de/jobs",
       "sourceType": "Employer career page",
       "categories": [
         "Inklusion",
         "Assistenz"
       ],
       "geographicCoverage": "Leipzig",
-      "retrievalMethod": "manual-link",
-      "termsChecked": "nicht geprueft",
-      "robotsChecked": "URL geprueft 2026-12-09 (200)",
+      "retrievalMethod": "html-scrape",
+      "termsChecked": "Oeffentliche Jobliste (Joomla); taeglicher Einzelabruf.",
+      "robotsChecked": "robots.txt sperrt nur Backend-Pfade (/administrator, /api u.a.); /jobs erlaubt (2026-12-09)",
       "reliability": "direkter Arbeitgeber",
-      "enabled": false,
-      "lastChecked": null,
-      "lastSuccessfulRetrieval": null
+      "enabled": true,
+      "lastChecked": "2026-12-09T13:29:22",
+      "lastSuccessfulRetrieval": "2026-12-09T13:29:22"
     },
     {
       "sourceId": "awo-leipzig",
@@ -231,13 +231,13 @@
         "Kitas"
       ],
       "geographicCoverage": "Leipzig",
-      "retrievalMethod": "manual-link",
-      "termsChecked": "nicht geprueft",
-      "robotsChecked": "awo-leipzig.de nicht erreichbar; awo-leipzig-stadt.de geprueft 2026-12-09 (200)",
+      "retrievalMethod": "html-scrape",
+      "termsChecked": "Oeffentliche Karriereseite (Accordion-Liste); taeglicher Einzelabruf.",
+      "robotsChecked": "robots.txt: Disallow leer = alles erlaubt (geprueft 2026-12-09)",
       "reliability": "direkter Arbeitgeber",
-      "enabled": false,
-      "lastChecked": null,
-      "lastSuccessfulRetrieval": null
+      "enabled": true,
+      "lastChecked": "2026-12-09T13:29:22",
+      "lastSuccessfulRetrieval": "2026-12-09T13:29:22"
     }
   ]
 }

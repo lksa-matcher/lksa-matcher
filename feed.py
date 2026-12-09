@@ -1,22 +1,25 @@
 #!/usr/bin/env python3
 """Stage 2 feed for the Leipzig KSA Matcher app.
 
-Reads sources.json (source registry). For every ENABLED source with
-retrievalMethod "api-unofficial" it retrieves vacancies and writes data.json
-in the app's non-destructive merge format (only new ids are adopted by the
-app; existing entries and notes are never overwritten).
+Reads sources.json (source registry). For every ENABLED source it retrieves
+vacancies and writes data.json in the app's non-destructive merge format
+(only new ids are adopted by the app; existing entries and notes are never
+overwritten). Standard library only.
 
-Standard library only, so it runs anywhere (local laptop, CI, scheduled job).
-
-Currently automated: Bundesagentur fuer Arbeit Jobsuche (public endpoint that
-the official website itself uses; unofficial, may change). All API calls are
-isolated in fetch_ba_jobs() so the source can be swapped if the API changes.
+Automated sources and how each is retrieved:
+- bundesagentur-jobsuche: unofficial-but-public JSON endpoint that the
+  official Jobsuche website itself uses (X-API-Key: jobboerse-jobsuche).
+  All BA calls are isolated in fetch_ba_jobs() so the source can be swapped.
+- stadt-leipzig-karriere, bkj-jobs, slice-jobboerse, awo-leipzig,
+  lebenshilfe-leipzig: polite HTML reads of public, robots-permitted listing
+  pages (one request per page, delays between requests). No logins, no
+  circumvention, no apply-forms. Parsers are per-source functions below.
 
 Manual sources stay in sources.json as manual-link records and are not
-retrieved. Their terms/robots have NOT been checked; do not enable them
-without checking terms of use first.
+retrieved; their registry entries say why.
 """
 import json
+import re
 import sys
 import time
 import urllib.parse
@@ -24,7 +27,7 @@ import urllib.request
 from datetime import date, datetime
 
 # A job survives only if its title or main profession matches one of these
-# substrings (BA full-text search is fuzzy and returns unrelated hits).
+# substrings (broad searches return unrelated hits).
 RELEVANCE = [
     "schul", "assistenz", "begleitung", "inklusion", "pädagog", "paedagog",
     "kunst", "kreativ", "kultur", "museum", "theater", "werkstatt",
@@ -32,34 +35,112 @@ RELEVANCE = [
     "sozial", "integration", "bildung", "jugend", "freizeit", "hort",
 ]
 
-BASE = "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service"
-API_KEY = "jobboerse-jobsuche"  # public client id used by the official site
-DETAIL_PAGE = "https://www.arbeitsagentur.de/jobsuche/jobdetail/"
-PAGE_SIZE = 50
-MAX_PAGES = 4
+# Places the search covers (Leipzig 30 km + Halle 15 km per the user plan).
+TARGET_PLACES = [
+    "leipzig", "halle", "markkleeberg", "schkeuditz", "taucha", "grimma",
+    "wurzen", "rötha", "rotha", "rackwitz", "landsberg", "merseburg",
+    "eisleben", "delitzsch", "borna", "geithain", "bennewitz", "borsdorf",
+    "zwenkau", "markranstädt", "böhlen", "boehlen", "naunhof", "brandis",
+    "krostitz", "wiedemar", "trebsen", "sachsen",
+]
+
+GERMAN_MONTHS = {
+    "januar": 1, "februar": 2, "märz": 3, "maerz": 3, "april": 4, "mai": 5,
+    "juni": 6, "juli": 7, "august": 8, "september": 9, "oktober": 10,
+    "november": 11, "dezember": 12,
+}
+
+UA = {"User-Agent": "lksa-matcher-feed/1.0 (personal job search; daily run)",
+      "Accept": "text/html,application/json"}
 DELAY_S = 0.7
 
+BA_BASE = "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service"
+BA_KEY = "jobboerse-jobsuche"  # public client id used by the official site
+BA_DETAIL = "https://www.arbeitsagentur.de/jobsuche/jobdetail/"
+PAGE_SIZE = 50
+MAX_PAGES = 4
 
+
+def http_get(url, headers=None, timeout=30):
+    h = dict(UA)
+    if headers:
+        h.update(headers)
+    req = urllib.request.Request(url, headers=h)
+    with urllib.request.urlopen(req, timeout=timeout) as res:
+        return res.read().decode("utf-8", errors="replace")
+
+
+def strip_tags(s):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s)).strip()
+
+
+def slugify(title, maxlen=48):
+    s = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    return (s[:maxlen] or "eintrag").strip("-")
+
+
+def parse_de_date(text):
+    """'04.01.27' or '15. Januar 2027' -> ISO date string or None."""
+    m = re.search(r"(\d{1,2})\.(\d{1,2})\.(\d{2,4})", text)
+    if m:
+        d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        y = 2000 + y if y < 100 else y
+        try:
+            return date(y, mo, d).isoformat()
+        except ValueError:
+            return None
+    m = re.search(r"(\d{1,2})\.\s*([A-Za-zäÄ]+)\s+(\d{4})", text)
+    if m:
+        mo = GERMAN_MONTHS.get(m.group(2).lower())
+        if mo:
+            try:
+                return date(int(m.group(3)), mo, int(m.group(1))).isoformat()
+            except ValueError:
+                return None
+    return None
+
+
+def in_target_area(*texts):
+    hay = " ".join(t for t in texts if t).lower()
+    return any(p in hay for p in TARGET_PLACES)
+
+
+def is_relevant(*texts):
+    hay = " ".join(t for t in texts if t).lower()
+    return any(k in hay for k in RELEVANCE)
+
+
+def opp(source_id, source_name, uid, title, url, description, location,
+        deadline=None):
+    return {
+        "id": source_id + "-" + uid,
+        "organisationId": None,
+        "title": title.strip(),
+        "url": url,
+        "description": description + " Quelle: " + source_name
+                       + " (automatisch uebernommen, bitte pruefen).",
+        "track": "unclear",
+        "hoursMin": None,
+        "hoursMax": None,
+        "location": location or "",
+        "deadline": deadline,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Bundesagentur fuer Arbeit (API)
+# ---------------------------------------------------------------------------
 def fetch_ba_jobs(term, wo, umkreis, angebotsart, published_since_days):
-    """Yield raw job dicts from the BA jobsuche endpoint for one query combo."""
     for page in range(1, MAX_PAGES + 1):
         params = {
-            "was": term,
-            "wo": wo,
-            "umkreis": umkreis,
+            "was": term, "wo": wo, "umkreis": umkreis,
             "angebotsart": angebotsart,
             "veroeffentlichtseit": published_since_days,
-            "size": PAGE_SIZE,
-            "page": page,
+            "size": PAGE_SIZE, "page": page,
         }
-        url = BASE + "/pc/v6/jobs?" + urllib.parse.urlencode(params)
-        req = urllib.request.Request(url, headers={
-            "X-API-Key": API_KEY,
-            "Accept": "application/json",
-            "User-Agent": "lksa-matcher-feed/1.0 (personal job search)",
-        })
-        with urllib.request.urlopen(req, timeout=30) as res:
-            payload = json.loads(res.read().decode("utf-8"))
+        url = BA_BASE + "/pc/v6/jobs?" + urllib.parse.urlencode(params)
+        payload = json.loads(http_get(url, headers={
+            "X-API-Key": BA_KEY, "Accept": "application/json"}))
         items = payload.get("ergebnisliste") or []
         for item in items:
             yield item
@@ -68,15 +149,13 @@ def fetch_ba_jobs(term, wo, umkreis, angebotsart, published_since_days):
         time.sleep(DELAY_S)
 
 
-def to_opportunity(job):
+def ba_to_opportunity(job):
     refnr = job.get("referenznummer")
     title = job.get("stellenangebotsTitel")
     if not refnr or not title:
         return None
-    hay = (title + " " + (job.get("hauptberuf") or "")).lower()
-    if not any(k in hay for k in RELEVANCE):
+    if not is_relevant(title, job.get("hauptberuf") or ""):
         return None
-    # drop expired postings
     vz = job.get("veroeffentlichungszeitraum") or {}
     bis = vz.get("bis")
     if bis and bis < date.today().isoformat():
@@ -84,84 +163,266 @@ def to_opportunity(job):
     locs = job.get("stellenlokationen") or []
     ort = ""
     if locs:
-        adr = (locs[0] or {}).get("adresse") or {}
-        ort = adr.get("ort") or ""
+        ort = ((locs[0] or {}).get("adresse") or {}).get("ort") or ""
     firma = job.get("firma") or ""
     published = job.get("datumErsteVeroeffentlichung") or vz.get("von") or ""
     hauptberuf = job.get("hauptberuf") or ""
-    desc_parts = []
+    parts = []
     if firma:
-        desc_parts.append(firma + ".")
+        parts.append(firma + ".")
     if hauptberuf and hauptberuf.lower() not in title.lower():
-        desc_parts.append("Beruf: " + hauptberuf + ".")
+        parts.append("Beruf: " + hauptberuf + ".")
     if published:
-        desc_parts.append("Veroeffentlicht: " + published + ".")
-    desc_parts.append("Quelle: Bundesagentur fuer Arbeit (automatisch uebernommen, bitte pruefen).")
-    return {
-        "id": "ba-" + refnr,
-        "organisationId": None,
-        "title": title,
-        "url": DETAIL_PAGE + urllib.parse.quote(refnr, safe=""),
-        "description": " ".join(desc_parts),
-        "track": "unclear",
-        "hoursMin": None,
-        "hoursMax": None,
-        "location": ort,
-        "deadline": bis or None,
-    }
+        parts.append("Veroeffentlicht: " + published + ".")
+    return opp("ba", "Bundesagentur fuer Arbeit", refnr, title,
+               BA_DETAIL + urllib.parse.quote(refnr, safe=""),
+               " ".join(parts), ort, bis or None)
 
 
+def collect_bundesagentur(registry, add, errors):
+    terms = registry["terms"]
+    locations = registry["locations"]
+    arten = registry.get("angebotsarten", [1])
+    since = registry.get("veroeffentlichtseitTage", 100)
+    n = 0
+    for loc in locations:
+        for term in terms:
+            for art in arten:
+                try:
+                    for job in fetch_ba_jobs(term, loc["wo"], loc["umkreis"],
+                                             art, since):
+                        o = ba_to_opportunity(job)
+                        if o and add(o, job.get("firma") or ""):
+                            n += 1
+                except Exception as e:
+                    errors.append("bundesagentur (%s/%s/art%s): %s"
+                                  % (term, loc["wo"], art, e))
+                time.sleep(DELAY_S)
+    return n
+
+
+# ---------------------------------------------------------------------------
+# Stadt Leipzig (karriere.leipzig.de) - server-rendered list, robots: Allow
+# ---------------------------------------------------------------------------
+LEIPZIG_LIST = "https://karriere.leipzig.de/stellenangebote/?start=%d"
+LEIPZIG_RE = re.compile(
+    r'href="(https://karriere\.leipzig\.de/stellenangebote/([A-Za-z0-9/.-]+?)-de-j(\d+)\.html)"[^>]*>(.*?)</a>',
+    re.S)
+
+
+def collect_stadt_leipzig(add, errors):
+    n = 0
+    seen_ids = set()
+    try:
+        for start in range(0, 120, 12):
+            html = http_get(LEIPZIG_LIST % start)
+            found = 0
+            for url, slug, jid, raw_title in LEIPZIG_RE.findall(html):
+                if jid in seen_ids:
+                    continue
+                seen_ids.add(jid)
+                found += 1
+                title = strip_tags(raw_title)
+                if title.lower().startswith("intern:"):
+                    continue  # internal postings, open to city employees only
+                if not is_relevant(title):
+                    continue
+                o = opp("stadt", "Stadt Leipzig Karriere", "j" + jid, title,
+                        url, "Stadt Leipzig.", "Leipzig")
+                if add(o, "Stadt Leipzig"):
+                    n += 1
+            if found == 0:
+                break
+            time.sleep(DELAY_S)
+    except Exception as e:
+        errors.append("stadt-leipzig: %s" % e)
+    return n
+
+
+# ---------------------------------------------------------------------------
+# BKJ Jobs (bkj.de/jobs) - kulturpaedagogische Stellen, list page
+# ---------------------------------------------------------------------------
+BKJ_URL = "https://www.bkj.de/jobs/?posts_per_page=48"
+BKJ_BLOCK = re.compile(r'<a class="link type--job" href="([^"]+)">(.*?)</a>', re.S)
+
+
+def collect_bkj(add, errors):
+    n = 0
+    try:
+        html = http_get(BKJ_URL)
+        for url, block in BKJ_BLOCK.findall(html):
+            mt = re.search(r'<h3 class="h3--teaser">(.*?)</h3>', block, re.S)
+            ml = re.search(r'<span class="location"[^>]*>.*?location_on</span>\s*(.*?)\s*</span>', block, re.S)
+            md = re.search(r'<span class="deadline"[^>]*>.*?calendar_clock</span>\s*bis\s*(.*?)\s*</span>', block, re.S)
+            if not mt:
+                continue
+            title = strip_tags(mt.group(1))
+            loc = strip_tags(ml.group(1)) if ml else ""
+            if not in_target_area(loc, title):
+                continue
+            deadline = parse_de_date(md.group(1)) if md else None
+            jid = re.search(r"/job/([^/]+)/?$", url)
+            o = opp("bkj", "BKJ Jobs", jid.group(1) if jid else slugify(title),
+                    title, url, "Kulturpaedagogische Stelle (BKJ).", loc,
+                    deadline)
+            if add(o, ""):
+                n += 1
+    except Exception as e:
+        errors.append("bkj: %s" % e)
+    return n
+
+
+# ---------------------------------------------------------------------------
+# SLICE Kunst- und Kulturjobboerse (yourslice.de) - AWSM Jobs listing
+# ---------------------------------------------------------------------------
+SLICE_URL = "https://www.yourslice.de/jobs-finden/?paged=%d"
+SLICE_ITEM = re.compile(r'<div class="awsm-job-listing-item[^"]*"[^>]*>(.*?)(?=<div class="awsm-job-listing-item|<!--/row-->|$)', re.S)
+
+
+def collect_slice(add, errors):
+    n = 0
+    try:
+        for page in range(1, 4):
+            html = http_get(SLICE_URL % page)
+            items = SLICE_ITEM.findall(html)
+            if not items:
+                break
+            for block in items:
+                mt = re.search(r'<h2 class="awsm-job-post-title">\s*<a href="([^"]+)"[^>]*>(.*?)</a>', block, re.S)
+                if not mt:
+                    continue
+                url, title = mt.group(1), strip_tags(mt.group(2))
+                ml = re.search(r'awsm-job-specification-job-location[^>]*>.*?awsm-job-specification-term">([^<]+)<', block, re.S)
+                loc = strip_tags(ml.group(1)) if ml else ""
+                if not in_target_area(loc, title, url):
+                    continue
+                md = re.search(r'Bewerbungsfrist:</span>\s*<span[^>]*>([^<]+)<', block)
+                deadline = parse_de_date(md.group(1)) if md else None
+                o = opp("slice", "SLICE Kulturjobboerse",
+                        slugify(title) + "-" + str(abs(hash(url)) % 100000),
+                        title, url, "Kulturjob (SLICE).", loc, deadline)
+                if add(o, ""):
+                    n += 1
+            time.sleep(DELAY_S)
+    except Exception as e:
+        errors.append("slice: %s" % e)
+    return n
+
+
+# ---------------------------------------------------------------------------
+# AWO Leipzig Stadtverband - accordion listing on the career page
+# ---------------------------------------------------------------------------
+AWO_URL = "https://www.awo-leipzig-stadt.de/karriere/aktuelle-stellenausschreibungen/"
+AWO_ITEM = re.compile(r'<h5 class="et_pb_toggle_title">(.*?)</h5>\s*<div class="et_pb_toggle_content[^"]*">(.*?)(?=<h5 class="et_pb_toggle_title|$)', re.S)
+
+
+def collect_awo(add, errors):
+    n = 0
+    try:
+        html = http_get(AWO_URL)
+        for raw_title, raw_body in AWO_ITEM.findall(html):
+            title = strip_tags(raw_title)
+            if not title or len(title) > 140:
+                continue
+            body = strip_tags(raw_body)[:400]
+            if not is_relevant(title, body):
+                continue
+            o = opp("awo", "AWO Leipzig (Stadtverband)", slugify(title), title,
+                    AWO_URL, "AWO Leipzig. " + body, "Leipzig")
+            if add(o, "AWO Leipzig"):
+                n += 1
+    except Exception as e:
+        errors.append("awo-leipzig: %s" % e)
+    return n
+
+
+# ---------------------------------------------------------------------------
+# Lebenshilfe Leipzig - Joomla article list on /jobs
+# ---------------------------------------------------------------------------
+LH_URL = "https://www.lebenshilfe-leipzig.de/jobs"
+LH_RE = re.compile(r'href="(/jobs\?view=article&amp;id=(\d+)[^"]*)"[^>]*>(.*?)</a>', re.S)
+
+
+def collect_lebenshilfe(add, errors):
+    n = 0
+    try:
+        html = http_get(LH_URL)
+        for path, jid, raw_title in LH_RE.findall(html):
+            title = strip_tags(raw_title)
+            if not title or len(title) > 140:
+                continue
+            url = "https://www.lebenshilfe-leipzig.de" + path.replace("&amp;", "&")
+            o = opp("lh", "Lebenshilfe Leipzig", jid, title, url,
+                    "Lebenshilfe Leipzig.", "Leipzig")
+            if add(o, "Lebenshilfe Leipzig"):
+                n += 1
+    except Exception as e:
+        errors.append("lebenshilfe: %s" % e)
+    return n
+
+
+SCRAPERS = {
+    "stadt-leipzig-karriere": collect_stadt_leipzig,
+    "bkj-jobs": collect_bkj,
+    "slice-jobboerse": collect_slice,
+    "awo-leipzig": collect_awo,
+    "lebenshilfe-leipzig": collect_lebenshilfe,
+}
+
+
+# ---------------------------------------------------------------------------
 def main():
     here = sys.path[0]
     with open(here + "/sources.json", encoding="utf-8") as f:
         registry = json.load(f)
 
-    terms = registry["terms"]
-    locations = registry["locations"]
-    arten = registry.get("angebotsarten", [1])
-    since = registry.get("veroeffentlichtseitTage", 100)
-
     seen = {}
     seen_sig = set()
+    seen_urls = set()
     errors = []
-    report = {"ranAt": datetime.now().isoformat(timespec="seconds"), "queries": 0}
+    per_source = {}
+    ran_at = datetime.now().isoformat(timespec="seconds")
 
-    ba = next((s for s in registry["sources"]
-               if s.get("enabled") and s.get("retrievalMethod") == "api-unofficial"), None)
-    if not ba:
-        errors.append("no enabled api source in registry")
-    else:
-        for loc in locations:
-            for term in terms:
-                for art in arten:
-                    report["queries"] += 1
-                    try:
-                        for job in fetch_ba_jobs(term, loc["wo"], loc["umkreis"], art, since):
-                            refnr = job.get("referenznummer")
-                            if not refnr or refnr in seen:
-                                continue
-                            opp = to_opportunity(job)
-                            if not opp:
-                                continue
-                            sig = (opp["title"].lower().strip(),
-                                   (job.get("firma") or "").lower().strip(),
-                                   opp["location"].lower().strip())
-                            if sig in seen_sig:
-                                continue  # same posting re-listed by the agency
-                            seen_sig.add(sig)
-                            seen[refnr] = opp
-                    except Exception as e:  # keep going; log and continue
-                        errors.append("BA query failed (%s / %s / art %s): %s" % (term, loc["wo"], art, e))
-                    time.sleep(DELAY_S)
-        ba["lastChecked"] = report["ranAt"]
-        if not errors:
-            ba["lastSuccessfulRetrieval"] = report["ranAt"]
+    def add(o, employer):
+        """Dedupe and register one opportunity. Returns True when added."""
+        if o["id"] in seen:
+            return False
+        # cross-source: a portal card linking to a BA posting we already have
+        m = re.search(r"arbeitsagentur\.de/jobsuche/jobdetail/([^/?#]+)", o["url"])
+        if m and ("ba-" + m.group(1)) in seen:
+            return False
+        norm_url = o["url"].lower().rstrip("/")
+        if norm_url in seen_urls:
+            return False
+        sig = (o["title"].lower().strip(), (employer or "").lower().strip(),
+               o["location"].lower().strip())
+        if sig in seen_sig:
+            return False
+        seen[o["id"]] = o
+        seen_urls.add(norm_url)
+        seen_sig.add(sig)
+        return True
 
-    # Version must be strictly increasing as a string: the app shows the
-    # update banner only when incoming.version > the stored dataVersion.
+    enabled = {s["sourceId"]: s for s in registry["sources"] if s.get("enabled")}
+
+    if "bundesagentur-jobsuche" in enabled:
+        per_source["bundesagentur-jobsuche"] = collect_bundesagentur(registry, add, errors)
+    for sid, fn in SCRAPERS.items():
+        if sid in enabled:
+            per_source[sid] = fn(add, errors)
+            time.sleep(DELAY_S)
+
+    for s in registry["sources"]:
+        if s["sourceId"] in per_source:
+            s["lastChecked"] = ran_at
+            if not any(s["sourceId"].split("-")[0] in e or s["sourceId"] in e for e in errors):
+                s["lastSuccessfulRetrieval"] = ran_at
+
     data = {
+        # Version must be strictly increasing as a string: the app shows the
+        # update banner only when incoming.version > stored dataVersion.
         "version": datetime.now().strftime("%Y-%m-%dT%H:%M"),
-        "note": "Automatisch aktualisiert aus der Bundesagentur fuer Arbeit Jobsuche. "
+        "note": "Automatisch aktualisiert (Quellen: siehe Quellenangabe je Eintrag). "
                 "Nur neue IDs werden uebernommen, nichts wird ueberschrieben.",
         "organisations": [],
         "opportunities": sorted(seen.values(), key=lambda o: o["id"]),
@@ -171,15 +432,12 @@ def main():
     with open(here + "/sources.json", "w", encoding="utf-8") as f:
         json.dump(registry, f, ensure_ascii=False, indent=2)
 
-    report["opportunities"] = len(seen)
-    report["errors"] = errors
+    report = {"ranAt": ran_at, "opportunities": len(seen),
+              "perSource": per_source, "errors": errors}
     with open(here + "/feed-report.json", "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
-    print(json.dumps({"opportunities": len(seen), "queries": report["queries"],
-                      "errors": len(errors)}, ensure_ascii=False))
-    if errors:
-        for e in errors:
-            print("ERROR:", e, file=sys.stderr)
+    print(json.dumps({"opportunities": len(seen), "perSource": per_source,
+                      "errors": errors}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
