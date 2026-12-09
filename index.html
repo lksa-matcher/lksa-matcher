@@ -1,0 +1,1810 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1d5c52">
+<title>Leipzig Kreative Soziale Arbeit — Matcher</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --green:#1d5c52; --green-dark:#174a42; --ink:#1b2430; --muted:#3d4955;
+  --line:#d8e0e8; --bg:#f5f7fa; --card:#ffffff;
+  --amber-bg:#fff8e6; --amber-line:#e3b93f; --amber-ink:#6b4e00;
+  --red-bg:#fdecec; --red-line:#d64545; --red-ink:#8a1f1f;
+  --sky-bg:#eaf3fb; --sky-line:#5b9bd5; --sky-ink:#174a7c;
+  --ok-bg:#e9f7ef; --ok-line:#3f9d63; --ok-ink:#1c6b3a;
+}
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;font-size:1rem}
+h1{font-size:1.45rem;margin:.2rem 0}
+h2{font-size:1.2rem;margin:0 0 .6rem}
+h3{font-size:1.08rem;margin:.2rem 0}
+p{margin:.4rem 0}
+a{color:var(--green)}
+button{font:inherit}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;padding:.6rem 1rem;z-index:50}
+.skip:focus{left:.5rem;top:.5rem}
+header.top{background:var(--card);border-bottom:1px solid var(--line);padding:.7rem 1rem}
+header.top .sub{color:var(--muted);font-size:.95rem;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:.8rem .8rem 6rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:1rem;margin-bottom:1rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.55rem 1.1rem;border-radius:.55rem;border:2px solid var(--green);font-weight:600;cursor:pointer;text-decoration:none;font-size:1rem;background:var(--card);color:var(--green)}
+.btn:hover{background:#e8f1ef}
+.btn.primary{background:var(--green);color:#fff}
+.btn.primary:hover{background:var(--green-dark)}
+.btn.small{min-height:40px;padding:.3rem .8rem;font-size:.95rem}
+.btn.warn{border-color:var(--red-ink);color:var(--red-ink)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+label{display:block;font-weight:600;margin:.55rem 0 .2rem}
+input[type=text],input[type=url],input[type=date],input[type=number],select,textarea{width:100%;min-height:48px;padding:.5rem .6rem;border:1.5px solid #8a97a5;border-radius:.5rem;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:5.5rem;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem}
+.badge{display:inline-block;border-radius:999px;padding:.15rem .7rem;font-size:.95rem;font-weight:600;margin:.15rem .25rem .15rem 0}
+.b-open{background:#e8edf3;color:#33404f}
+.b-contacted{background:var(--sky-bg);color:var(--sky-ink)}
+.b-applied{background:var(--ok-bg);color:var(--ok-ink)}
+.b-followup{background:var(--amber-bg);color:var(--amber-ink)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:.4rem;padding:.05rem .5rem;font-size:.95rem;color:var(--muted);margin:.1rem .2rem .1rem 0}
+.note{border:2px solid;border-radius:.6rem;padding:.7rem .9rem;margin:.6rem 0}
+.note.info{border-color:var(--sky-line);background:var(--sky-bg);color:var(--sky-ink)}
+.note.success{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok-ink)}
+.note.warning{border-color:var(--amber-line);background:var(--amber-bg);color:var(--amber-ink)}
+.note.error{border-color:var(--red-line);background:var(--red-bg);color:var(--red-ink)}
+.unverified{border:1.5px solid var(--amber-line);background:var(--amber-bg);color:var(--amber-ink);border-radius:.45rem;padding:.25rem .6rem;font-weight:600;display:inline-block;margin:.3rem 0}
+.deadline-soon{border-left:6px solid var(--amber-line)}
+.deadline-over{border-left:6px solid var(--red-line)}
+details{margin:.5rem 0}
+summary{cursor:pointer;font-weight:600;min-height:44px;padding:.4rem 0}
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:.3rem;padding:.4rem .6rem}
+nav.tabs button{flex:1 1 auto;min-height:48px;border:none;background:none;font-weight:600;color:var(--muted);border-radius:.5rem;padding:.4rem .6rem;cursor:pointer;font-size:1rem}
+nav.tabs button[aria-current=page]{background:var(--green);color:#fff}
+footer.app{background:var(--card);border-top:1px solid var(--line);padding:.8rem 1rem;color:var(--muted);font-size:.95rem;text-align:center}
+.muted{color:var(--muted)}
+.empty{border:2px dashed #c3cdd8;border-radius:.7rem;background:var(--card);padding:1.4rem;text-align:center}
+.list-plain{list-style:none;padding:0;margin:0}
+.list-plain li{padding:.55rem 0;border-bottom:1px solid var(--line)}
+.list-plain li:last-child{border-bottom:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}}
+.overlay{position:fixed;inset:0;background:rgba(10,20,18,.55);display:flex;align-items:center;justify-content:center;z-index:40;padding:1rem}
+.dialog{background:#fff;border-radius:.8rem;max-width:560px;width:100%;padding:1.4rem;max-height:90vh;overflow:auto}
+.dots{display:flex;gap:.5rem;justify-content:center;margin:.8rem 0}
+.dots span{width:.8rem;height:.8rem;border-radius:50%;background:#c3cdd8}
+.dots span.on{background:var(--green)}
+table.plain{border-collapse:collapse;width:100%}
+table.plain th,table.plain td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left;vertical-align:top}
+pre.raw{background:#f0f3f6;padding:.6rem;border-radius:.5rem;white-space:pre-wrap;word-break:break-word;font-size:.95rem}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="top">
+  <h1>Leipzig Kreative Soziale Arbeit — Matcher</h1>
+  <p class="sub">Deine Orte, Hinweise und Notizen an einer Stelle. Alles bleibt auf diesem Gerät.</p>
+</header>
+<nav class="tabs" id="hauptnav" aria-label="Hauptbereiche"></nav>
+<main id="inhalt" class="wrap">
+  <div id="meldungen" aria-live="polite"></div>
+  <div id="datenupdate"></div>
+  <section id="ansicht" tabindex="-1"></section>
+</main>
+<footer class="app" id="fusszeile"></footer>
+<div id="willkommen"></div>
+<noscript><p style="padding:1rem">Diese App braucht JavaScript, um zu funktionieren.</p></noscript>
+<script>
+"use strict";
+/* CORE-START */
+// ===========================================================================
+// Core: data model, storage, migration, import/export, search, assessments.
+// This block is UI-free and is extracted for the Node test harness.
+// ===========================================================================
+const APP_VERSION = "3.0";
+const DATA_DATE = "2026-12-09"; // Datenstand der mitgelieferten Daten
+const LEGACY_KEY = "leipzig_ksa_crm_v1"; // v1: { [sourceId]: {status, note} }
+const V2_KEY = "leipzig_ksa_data_v2";    // v2: schemaVersion 2
+const DATA_KEY = "leipzig_ksa_data_v3";  // current
+const BACKUP_PREFIX = "leipzig_ksa_backup_";
+const UNVERIFIED_LABEL = "Ungeprüfter Hinweis – Quelle prüfen";
+const IMPORTED_LABEL = "Importiert, ungeprüft";
+const NOT_CHECKED_LABEL = "Noch nicht geprüft";
+
+const STATUS_LABELS = { open:"Offen", contacted:"Kontaktiert", applied:"Beworben", followup:"Nachfassen" };
+const STATUS_VALUES = Object.keys(STATUS_LABELS);
+function isStatus(v){ return typeof v === "string" && STATUS_VALUES.includes(v); }
+
+const TRACKS = {
+  all:         { label:"Alle Möglichkeiten", desc:"Zeigt alles ohne Richtung." },
+  replacement: { label:"Ersatz für aktuelle Stelle", desc:"Etwa 25–35 Std./Woche. Stabil und planbar, Teilzeit möglich." },
+  additional:  { label:"Zusätzliche Tätigkeit", desc:"Etwa 8–20 Std./Woche. Flexibel: Honorar, Workshops, Kultur, Inklusion, Schule, Ganztag." }
+};
+const OPP_TRACK_LABELS = { replacement:"Ersatz für aktuelle Stelle", additional:"Zusätzliche Tätigkeit", either:"Beides möglich", unclear:"Unklar" };
+
+// Seed organisations: names and URLs only. No vacancies, salaries or contacts claimed.
+const SEED_ORGANISATIONS = [
+  { id:"ba-jobsuche", name:"Bundesagentur für Arbeit – Jobsuche", category:"Stellenportal", area:"Leipzig / Sachsen", url:"https://www.arbeitsagentur.de/jobsuche/", description:"Öffentliche Stellensuche für pädagogische, soziale und kreative Stellen." },
+  { id:"vhs-leipzig", name:"Volkshochschule Leipzig", category:"Kulturelle Bildung / Kurse", area:"Leipzig", url:"https://www.vhs-leipzig.de/", description:"Bildungs- und Kursangebote in Leipzig." },
+  { id:"lkj-sachsen", name:"LKJ Sachsen e.V.", category:"Kulturelle Bildung / Kinder & Jugend", area:"Leipzig / Sachsen", url:"https://lkj-sachsen.de/", description:"Landesvereinigung Kulturelle Kinder- und Jugendbildung Sachsen." },
+  { id:"inklusiva-leipzig", name:"INKLUSIVA Leipzig e.V.", category:"Inklusion / Assistenz / Kreativ", area:"Leipzig", url:"https://join.com/companies/inklusiva-leipzig", description:"Angebote und Stellen rund um Inklusion und Begleitung in Leipzig." },
+  { id:"diakonie-leipzig", name:"Diakonie Leipzig", category:"Soziale Arbeit / Träger", area:"Leipzig", url:"https://www.diakonie-leipzig.de/", description:"Soziale Dienste und Einrichtungen in Leipzig." }
+];
+
+// Starting profile from the planning notes. Everything here is editable in the app.
+// Deliberately NO date of birth, street address, phone number or personal email.
+const SEED_PROFILE = {
+  verified: [
+    "Ausbildung/Studium und Berufserfahrung laut Lebenslauf (bitte in der App prüfen und ergänzen)."
+  ],
+  unconfirmed: [
+    { text:"Kunsttherapie-Ausbildung: Zeitraum unklar", note:"Zwei Angaben stehen im Raum: Juli 2023 – Juli 2024 ODER April 2023 – Oktober 2024. Zu klären." },
+    { text:"Privates Kunsttherapie-Zertifikat", note:"Kein staatlich anerkannter klinischer Abschluss. Gilt nicht als Approbation oder Heilerlaubnis." }
+  ],
+  skills: ["Kunstpädagogik","Kreativpädagogik","Museumspädagogik","Ganztagsangebote","Kulturelle Bildung"],
+  languages: [
+    { name:"Deutsch", level:"Fortgeschritten (TestDaF)" },
+    { name:"Ukrainisch", level:"Muttersprache" },
+    { name:"Russisch", level:"Muttersprache" },
+    { name:"Englisch", level:"Grundlagen" }
+  ],
+  clarifications: [
+    "Kunsttherapie-Zeitraum mit Zeugnissen abgleichen.",
+    "Mit Arbeitgebern klären: Welche Abschlüsse werden für die Stelle wirklich verlangt?",
+    "Anerkennung/Zulassung (z. B. Erzieher-Anerkennung) mit den Behörden klären."
+  ]
+};
+
+function uid(prefix){ return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8); }
+function nowIso(){ return new Date().toISOString(); }
+function isPlainObject(v){ return typeof v === "object" && v !== null && !Array.isArray(v); }
+function str(v, fb){ return typeof v === "string" ? v : (fb === undefined ? "" : fb); }
+function strOrNull(v){ return typeof v === "string" && v.trim() !== "" ? v : null; }
+function numOrNull(v){ if (v === null || v === undefined || v === "") return null; const n = Number(v); return Number.isFinite(n) ? n : null; }
+
+function createEmptyData(){
+  return {
+    schemaVersion: 3,
+    organisations: SEED_ORGANISATIONS.map(o => ({ ...o })),
+    opportunities: [],
+    ownProposals: [],
+    crm: {},            // key "type:id" -> {entityType, entityId, status, note, updatedAt, migratedFrom?}
+    savedSearches: [],
+    legacyUnmapped: [],
+    migration: null,
+    profile: JSON.parse(JSON.stringify(SEED_PROFILE)),
+    settings: { track:"all", welcomeSeen:false, lastBackupAt:null, dataVersion:null, postponedDataVersion:null },
+    meta: { dataVersion: DATA_DATE }
+  };
+}
+
+// Fill fields added after early v3 without touching existing content.
+function normalizeData(d){
+  if (!Array.isArray(d.ownProposals)) d.ownProposals = [];
+  d.ownProposals = d.ownProposals.filter(isPlainObject);
+  if (!Array.isArray(d.savedSearches)) d.savedSearches = [];
+  if (!Array.isArray(d.legacyUnmapped)) d.legacyUnmapped = [];
+  if (!isPlainObject(d.crm)) d.crm = {};
+  if (!isPlainObject(d.profile)) d.profile = JSON.parse(JSON.stringify(SEED_PROFILE));
+  for (const k of ["verified","unconfirmed","skills","languages","clarifications"]) {
+    if (!Array.isArray(d.profile[k])) d.profile[k] = JSON.parse(JSON.stringify(SEED_PROFILE[k]));
+  }
+  if (!isPlainObject(d.settings)) d.settings = { track:"all", welcomeSeen:false, lastBackupAt:null, dataVersion:null, postponedDataVersion:null };
+  if (!isPlainObject(d.meta)) d.meta = { dataVersion: DATA_DATE };
+  if (d.migration === undefined) d.migration = null;
+  d.opportunities = d.opportunities.filter(isPlainObject);
+  for (const o of d.opportunities) {
+    if (!OPP_TRACK_LABELS[o.track]) o.track = "unclear";
+    if (o.hoursMin === undefined) o.hoursMin = null;
+    if (o.hoursMax === undefined) o.hoursMax = null;
+    if (o.location === undefined) o.location = "";
+    if (o.description === undefined) o.description = "";
+    if (o.deadline === undefined) o.deadline = null;
+    if (o.followUpDate === undefined) o.followUpDate = null;
+    if (o.lastVerified === undefined) o.lastVerified = null;
+    if (o.assessment === undefined) o.assessment = null; // manual override {professional, objective, priority, badge, explanation}
+  }
+  return d;
+}
+
+function crmKey(t, id){ return t + ":" + id; }
+// ---------------------------------------------------------------------------
+// Migration and safe loading (ported from the previous Stage-1 scaffold)
+// ---------------------------------------------------------------------------
+function stamp(d){ return d.toISOString().replace(/[:.]/g,"-"); }
+function isValidV3Shape(v){
+  return isPlainObject(v) && v.schemaVersion === 3 &&
+    Array.isArray(v.organisations) && Array.isArray(v.opportunities) && isPlainObject(v.crm);
+}
+function ensureSeed(data){
+  let changed = false;
+  for (const org of SEED_ORGANISATIONS) {
+    if (!data.organisations.some(o => o.id === org.id)) { data.organisations.push({ ...org }); changed = true; }
+  }
+  return changed;
+}
+function writeVerified(storage, key, value){
+  try { storage.setItem(key, value); return storage.getItem(key) === value; } catch(e){ return false; }
+}
+function persistData(storage, data){ return writeVerified(storage, DATA_KEY, JSON.stringify(data)); }
+
+function convertV1(legacy, nowIsoStr){
+  const data = createEmptyData();
+  const unmapped = [];
+  let migrated = 0;
+  for (const [legacyId, entry] of Object.entries(legacy)) {
+    const knownOrg = data.organisations.some(o => o.id === legacyId);
+    if (!knownOrg || !isPlainObject(entry)) { unmapped.push({ legacyId, raw: entry }); continue; }
+    const validStatus = isStatus(entry.status);
+    data.crm[crmKey("organisation", legacyId)] = {
+      entityType:"organisation", entityId:legacyId,
+      status: validStatus ? entry.status : "open",
+      note: str(entry.note), updatedAt: nowIsoStr, migratedFrom: LEGACY_KEY
+    };
+    migrated += 1;
+    if (!validStatus && entry.status !== undefined) unmapped.push({ legacyId, raw: entry });
+  }
+  data.legacyUnmapped = unmapped;
+  data.migration = { from:"v1", at:nowIsoStr, backupKey:null, migratedCount:migrated, unmappedCount:unmapped.length };
+  return data;
+}
+function isValidV2(v){
+  return isPlainObject(v) && v.schemaVersion === 2 && Array.isArray(v.organisations) && Array.isArray(v.opportunities);
+}
+function convertV2(old, nowIsoStr){
+  const data = createEmptyData();
+  let migrated = 0;
+  const oldOrgs = old.organisations.filter(o => isPlainObject(o) && typeof o.id === "string" && typeof o.name === "string");
+  data.organisations = oldOrgs.map(o => ({ ...o }));
+  ensureSeed(data);
+  for (const raw of old.opportunities) {
+    if (!isPlainObject(raw) || typeof raw.id !== "string") { data.legacyUnmapped.push({ legacyId:"v2-opportunity", raw }); continue; }
+    const orgId = typeof raw.organisationId === "string" ? raw.organisationId : null;
+    const status = isStatus(raw.status) ? raw.status : "open";
+    const note = str(raw.note);
+    const isGeneral = orgId !== null && raw.id === "opp-" + orgId + "-general";
+    const hasContent = status !== "open" || note !== "" || typeof raw.migratedFrom === "string";
+    if (isGeneral) {
+      if (hasContent) {
+        data.crm[crmKey("organisation", orgId)] = { entityType:"organisation", entityId:orgId, status, note, updatedAt: str(raw.updatedAt, nowIsoStr), migratedFrom: V2_KEY };
+        migrated += 1;
+      }
+      continue;
+    }
+    const opp = {
+      id: raw.id, organisationId: orgId, title: str(raw.title, "Ohne Titel"), url: validHttpUrl(raw.url) ? raw.url : "",
+      verification: raw.verification === "verified" ? "verified" : "unverified",
+      createdAt: str(raw.createdAt, nowIsoStr), updatedAt: str(raw.updatedAt, nowIsoStr)
+    };
+    data.opportunities.push(opp);
+    data.crm[crmKey("opportunity", opp.id)] = { entityType:"opportunity", entityId:opp.id, status, note, updatedAt:opp.updatedAt, migratedFrom:V2_KEY };
+    migrated += 1;
+  }
+  if (Array.isArray(old.ownProposals)) data.ownProposals = old.ownProposals.filter(p => isPlainObject(p) && typeof p.id === "string").map(p => ({ ...p }));
+  if (Array.isArray(old.legacyUnmapped)) data.legacyUnmapped.push(...old.legacyUnmapped);
+  data.migration = { from:"v2", at:nowIsoStr, backupKey:null, migratedCount:migrated, unmappedCount:data.legacyUnmapped.length };
+  return data;
+}
+
+const FRIENDLY_STORAGE_BLOCKED = "Der Speicher deines Browsers ist gerade nicht erreichbar. Du kannst die Seite ansehen, aber Änderungen werden nicht gespeichert.";
+
+function loadAppData(storage, now){
+  now = now || new Date();
+  const nowIsoStr = now.toISOString();
+  const notices = [];
+  let rawV3 = null;
+  const candidates = [];
+  try {
+    rawV3 = storage.getItem(DATA_KEY);
+    const rawV2 = storage.getItem(V2_KEY);
+    const rawV1 = storage.getItem(LEGACY_KEY);
+    if (rawV2 !== null) candidates.push({ from:"v2", key:V2_KEY, raw:rawV2 });
+    if (rawV1 !== null) candidates.push({ from:"v1", key:LEGACY_KEY, raw:rawV1 });
+  } catch(e) {
+    return { data:createEmptyData(), readOnly:true, notices:[{ kind:"error", text:FRIENDLY_STORAGE_BLOCKED }] };
+  }
+  if (rawV3 !== null) {
+    let parsed = null;
+    try { parsed = JSON.parse(rawV3); } catch(e) { parsed = null; }
+    if (isPlainObject(parsed) && typeof parsed.schemaVersion === "number" && parsed.schemaVersion > 3) {
+      notices.push({ kind:"warning", text:"Diese Daten stammen aus einer neueren Version der App. Sie werden nur angezeigt, nicht verändert. Bitte die neuere App-Version verwenden." });
+      try { normalizeData(parsed); } catch(e) { return { data:createEmptyData(), notices, readOnly:true }; }
+      return { data:parsed, notices, readOnly:true };
+    }
+    if (isValidV3Shape(parsed)) {
+      normalizeData(parsed);
+      if (ensureSeed(parsed)) persistData(storage, parsed);
+      return { data:parsed, notices, readOnly:false };
+    }
+    const corruptKey = DATA_KEY + "_unlesbar_" + stamp(now);
+    const kept = writeVerified(storage, corruptKey, rawV3);
+    notices.push({ kind:"warning", text: kept
+      ? "Deine gespeicherten Daten waren nicht lesbar. Eine Kopie wurde sicherheitshalber aufbewahrt. Die Liste wird aus älteren Daten oder neu aufgebaut."
+      : "Deine gespeicherten Daten waren nicht lesbar und konnten nicht gesichert werden. Änderungen werden vorerst nicht gespeichert." });
+    if (!kept) return { data:createEmptyData(), notices, readOnly:true };
+  }
+  for (const c of candidates) {
+    const backupKey = c.key + "_backup_" + stamp(now);
+    const backedUp = writeVerified(storage, backupKey, c.raw);
+    let parsed = null;
+    try { parsed = JSON.parse(c.raw); } catch(e) { parsed = null; }
+    let converted = null;
+    if (c.from === "v2" && isValidV2(parsed)) converted = convertV2(parsed, nowIsoStr);
+    if (c.from === "v1" && isPlainObject(parsed)) converted = convertV1(parsed, nowIsoStr);
+    if (!backedUp) {
+      notices.push({ kind:"error", text:"Deine bisherigen Einträge konnten nicht sicher übernommen werden, weil keine Sicherungskopie angelegt werden konnte. Deine alten Daten wurden nicht verändert. Änderungen werden vorerst nicht gespeichert." });
+      return { data:converted || createEmptyData(), notices, readOnly:true };
+    }
+    if (!converted) {
+      notices.push({ kind:"warning", text:"Ein älterer Datenbestand war nicht lesbar. Der Originaltext wurde als Sicherungskopie aufbewahrt und nicht gelöscht." });
+      continue;
+    }
+    normalizeData(converted);
+    converted.migration.backupKey = backupKey;
+    const saved = persistData(storage, converted);
+    const m = converted.migration;
+    if (saved) {
+      notices.push({ kind:"success", text:"Deine bisherigen Einträge wurden sicher übernommen (" + m.migratedCount + " Einträge). Vorher wurde automatisch eine Sicherungskopie angelegt." + (m.unmappedCount > 0 ? " " + m.unmappedCount + " Eintrag/Einträge konnten nicht zugeordnet werden und sind aufbewahrt." : "") });
+    } else {
+      notices.push({ kind:"error", text:"Die Übernahme deiner bisherigen Einträge konnte nicht gespeichert werden. Deine alten Daten und die Sicherungskopie sind unverändert." });
+    }
+    return { data:converted, notices, readOnly:!saved };
+  }
+  const data = createEmptyData();
+  const saved = persistData(storage, data);
+  if (!saved) notices.push({ kind:"warning", text:"Speichern im Browser ist gerade nicht möglich. Änderungen gehen beim Schließen der Seite verloren." });
+  return { data, notices, readOnly:false };
+}
+// ---------------------------------------------------------------------------
+// Search generator: portals, term groups, URL building (static links only)
+// ---------------------------------------------------------------------------
+const LOCATIONS = ["Leipzig","Markkleeberg","Schkeuditz","Taucha","Halle","Ohne Ortseinschränkung"];
+// Groups keep distinct concepts distinct on purpose (Hort ≠ Ganztagsangebote, Schulassistenz ≠ Schulbegleitung).
+const TERM_GROUPS = [
+  { group:"Kunst & Kreativ", terms:["Kunstpädagogik","Kreativpädagogik","Kunsttherapie","Museumspädagogik","Kulturelle Bildung"] },
+  { group:"Schule & Ganztag", terms:["Ganztagsangebote","Hort","Schulassistenz","Schulbegleitung","Bildungsbegleitung"] },
+  { group:"Sozial & Inklusion", terms:["Inklusionsassistenz","Sozialpädagogische Assistenz","Jugendhilfe","Erzieher"] },
+  { group:"Kurse & Workshops", terms:["Workshop-Leitung","Kursleitung","Ferienprogramm","Kreativkurs"] }
+];
+// URL patterns: "verified" means the parameter pattern is known and used deliberately.
+// "basic" means we honestly only open the portal page; the term is copied for pasting.
+const PORTALS = [
+  { id:"arbeitsagentur", name:"Arbeitsagentur Jobsuche", mode:"verified",
+    note:"Suchbegriff und Ort werden als Parameter übergeben. Umkreis und Vertragsfilter bitte direkt auf der Seite setzen.",
+    build(q, loc){ const p = new URLSearchParams({ angebotsart:"1", was:q }); if (loc) p.set("wo", loc); return "https://www.arbeitsagentur.de/jobsuche/suche?" + p.toString(); } },
+  { id:"karriere-sachsen", name:"Karriere Sachsen (Landesportal)", mode:"basic",
+    note:"Öffnet die Portalseite. Die URL-Filter sind nicht zuverlässig dokumentiert; Suchbegriff bitte dort einfügen (wird kopiert).",
+    build(){ return "https://www.karriere.sachsen.de/"; } },
+  { id:"schulportal", name:"Schulportal Sachsen / GTA", mode:"basic",
+    note:"Ganztagsangebote werden oft über Schulen oder Träger ausgeschrieben. Öffnet das Schulportal; bitte dort nach GTA suchen.",
+    build(){ return "https://schulportal.sachsen.de/"; } },
+  { id:"karriere-leipzig", name:"Karriere Leipzig (Stadt)", mode:"basic",
+    note:"Öffnet das Stellenportal der Stadt Leipzig. Suche bitte dort eingeben (wird kopiert).",
+    build(){ return "https://www.leipzig.de/buergerservice-und-verwaltung/arbeiten-in-leipzig/stellenangebote/"; } },
+  { id:"jugendhilfeportal", name:"Jugendhilfeportal Stellenmarkt", mode:"basic",
+    note:"Öffnet den Stellenmarkt. Filter bitte auf der Seite setzen; Suchbegriff wird kopiert.",
+    build(){ return "https://www.jugendhilfeportal.de/karriere/stellenmarkt/"; } },
+  { id:"bkj", name:"BKJ (Kulturelle Bildung)", mode:"basic",
+    note:"Öffnet die BKJ-Seite. Der Stellenbereich wird dort verlinkt; Suchbegriff wird kopiert.",
+    build(){ return "https://www.bkj.de/"; } },
+  { id:"getbaito", name:"getbaito (Sozial-Jobs)", mode:"basic",
+    note:"Öffnet die Seite. Suche bitte dort eingeben (wird kopiert).",
+    build(){ return "https://www.getbaito.de/"; } },
+  { id:"indeed", name:"Indeed", mode:"verified",
+    note:"Suchbegriff und Ort werden als Parameter übergeben. Umkreis-Filter bitte auf der Seite prüfen.",
+    build(q, loc){ const p = new URLSearchParams({ q }); if (loc) p.set("l", loc); return "https://de.indeed.com/jobs?" + p.toString(); } },
+  { id:"stepstone", name:"StepStone", mode:"verified",
+    note:"Suchbegriff und Ort gehen in die URL. Weitere Filter bitte auf der Seite setzen.",
+    build(q, loc){ const slug = s => s.trim().toLowerCase().replace(/\s+/g,"-"); return "https://www.stepstone.de/jobs/" + encodeURIComponent(slug(q || "soziale-arbeit")) + "/in-" + encodeURIComponent(slug(loc || "leipzig")); } },
+  { id:"jooble", name:"Jooble", mode:"basic",
+    note:"Öffnet die Seite. Die URL-Parameter sind nicht stabil dokumentiert; Suchbegriff wird kopiert.",
+    build(){ return "https://de.jooble.org/"; } }
+];
+function portalById(id){ return PORTALS.find(p => p.id === id) || PORTALS[0]; }
+
+// ---------------------------------------------------------------------------
+// Suitability assessments (transparent rules, no fake percentages)
+// ---------------------------------------------------------------------------
+const PROF_LABELS = {
+  likely:"Wahrscheinlich passend", potential:"Möglicherweise passend",
+  transferable:"Übertragbare Erfahrung relevant", recognition:"Formale Anerkennung nötig",
+  unlikely:"Eher nicht passend", unknown:"Zu wenig Information"
+};
+const OBJECTIVE_LABELS = { good:"Gute Passung", possible:"Mögliche Passung", weak:"Schwache Passung", unknown:"Zu wenig Information" };
+const PRIORITY_LABELS = { high:"Hohe Priorität", check:"Prüfen lohnt sich", low:"Niedrige Priorität" };
+const BADGE_LABELS = {
+  fits:"Qualifikation passt wahrscheinlich", clarify:"Mit Arbeitgeber klären",
+  quer:"Quereinstieg möglich", recognition:"Formale Anerkennung nötig",
+  noqual:"Qualifikation reicht wahrscheinlich nicht", unknown:"Unbekannt"
+};
+const RECOGNITION_RE = /(staatlich anerkannt|erzieher|sozialarbeiter|sozialpädagog|sozialassistent|kindheitspädagog|heilerzieh|lehrkraft|lehrer|approbation|heilpädagog)/i;
+const CREATIVE_RE = /(kunst|kreativ|museum|kultur|werkstatt|theater|musik|gestalt)/i;
+const CARE_RE = /(assistenz|begleitung|ganztag|hort|betreuung|inklusion|schulbegleitung)/i;
+
+function hoursOf(o){
+  const lo = numOrNull(o.hoursMin), hi = numOrNull(o.hoursMax);
+  if (lo === null && hi === null) return null;
+  return { min: lo !== null ? lo : hi, max: hi !== null ? hi : lo };
+}
+function assessOpportunity(o, track){
+  if (isPlainObject(o.assessment) && o.assessment.professional) {
+    return {
+      professional: o.assessment.professional, professionalWhy: str(o.assessment.professionalWhy, "Von dir manuell eingeschätzt."),
+      objective: o.assessment.objective || "unknown", objectiveWhy: str(o.assessment.objectiveWhy, ""),
+      priority: o.assessment.priority || "check", priorityWhy: str(o.assessment.priorityWhy, ""),
+      badge: o.assessment.badge || "unknown", manual: true
+    };
+  }
+  let text = (o.title + " " + str(o.description)).trim();
+  // Quick-link / TXT entries carry only a domain as title and a placeholder text:
+  // do not infer suitability from a hostname.
+  if (/^Hinweis von /.test(o.title || "") && (!str(o.description) || /^Bitte Details|^Importiert, ungeprüft/.test(o.description))) text = "";
+  let professional, professionalWhy, badge;
+  if (RECOGNITION_RE.test(text)) {
+    professional = "recognition";
+    professionalWhy = "Die Ausschreibung nennt einen Abschluss, der in Sachsen formal anerkannt sein muss (z. B. Erzieher, Sozialarbeit). Ohne Anerkennung meist nicht besetzbar.";
+    badge = "recognition";
+  } else if (CREATIVE_RE.test(text)) {
+    professional = "likely";
+    professionalWhy = "Kunst-, Kreativ- oder Kulturbezug passt zu den übertragbaren Fähigkeiten im Profil (Kunst- und Kreativpädagogik, kulturelle Bildung).";
+    badge = "fits";
+  } else if (CARE_RE.test(text)) {
+    professional = "transferable";
+    professionalWhy = "Begleitungs-, Ganztags- oder Betreuungsaufgabe: Erfahrung aus kreativen Angeboten ist übertragbar, formale Anforderungen bitte klären.";
+    badge = "clarify";
+  } else if (text) {
+    professional = "potential";
+    professionalWhy = "Keine klaren Anforderungshinweise gefunden. Bitte Ausschreibung lesen und mit dem Profil abgleichen.";
+    badge = "unknown";
+  } else {
+    professional = "unknown";
+    professionalWhy = "Es gibt noch keinen Text, um die fachliche Passung einzuschätzen.";
+    badge = "unknown";
+  }
+  // Objective suitability: hours vs. chosen track, stability hints. Never auto-excludes.
+  let objective = "unknown", objectiveWhy = "Keine Stundenangabe. Bitte Umfang und Vertragsart in der Ausschreibung prüfen.";
+  const h = hoursOf(o);
+  if (h && track !== "all") {
+    const range = track === "replacement" ? [25, 35] : [8, 20];
+    const tname = TRACKS[track].label;
+    if (h.max < range[0]) {
+      objective = "weak";
+      objectiveWhy = "Angegeben: etwa " + h.min + "–" + h.max + " Std. – unter dem Rahmen für " + tname + " (" + range[0] + "–" + range[1] + " Std.). Kann trotzdem interessant sein, z. B. kombiniert.";
+    } else if (h.min > range[1]) {
+      objective = "weak";
+      objectiveWhy = "Angegeben: etwa " + h.min + "–" + h.max + " Std. – über dem Rahmen für " + tname + " (" + range[0] + "–" + range[1] + " Std.). Teilzeit ggf. erfragen.";
+    } else {
+      objective = "good";
+      objectiveWhy = "Stundenangabe (etwa " + h.min + "–" + h.max + ") liegt im Rahmen für " + tname + ".";
+    }
+  } else if (h) {
+    objective = "possible";
+    objectiveWhy = "Stundenangabe etwa " + h.min + "–" + h.max + " Std. Ohne gewählte Richtung keine weitere Einordnung.";
+  }
+  // Priority: never "high" when a mandatory qualification is clearly missing.
+  let priority, priorityWhy;
+  if (badge === "recognition" || badge === "noqual") {
+    priority = objective === "good" ? "check" : "low";
+    priorityWhy = "Keine hohe Priorität: Eine formale Anerkennung fehlt wahrscheinlich. Erst klären, ob die Stelle ohne sie besetzbar ist.";
+  } else if (professional === "likely" && (objective === "good" || objective === "unknown")) {
+    priority = "high";
+    priorityWhy = "Fachlich passend" + (objective === "good" ? " und der Umfang passt zur Richtung" : "") + ". Prüfen und ggf. bewerben.";
+  } else if (professional === "likely" || professional === "transferable" || objective === "good") {
+    priority = "check";
+    priorityWhy = "Teilweise passend. Quelle prüfen, Anforderungen klären, dann entscheiden.";
+  } else {
+    priority = "low";
+    priorityWhy = "Wenig Anhaltspunkte für Passung. Nur bei Bedarf weiter verfolgen.";
+  }
+  return { professional, professionalWhy, objective, objectiveWhy, priority, priorityWhy, badge, manual:false };
+}
+function daysUntil(dateStr, now){
+  if (!dateStr) return null;
+  const t = Date.parse(dateStr + (dateStr.length === 10 ? "T00:00:00" : ""));
+  if (Number.isNaN(t)) return null;
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  return Math.round((t - midnight) / 86400000);
+}
+// ---------------------------------------------------------------------------
+// Import: URL normalising, duplicate detection, JSON/CSV/TXT parsing
+// ---------------------------------------------------------------------------
+function normalizeUrl(u){
+  if (typeof u !== "string") return "";
+  let s = u.trim().toLowerCase();
+  s = s.replace(/^https?:\/\//, "").replace(/^www\./, "");
+  s = s.split("#")[0];
+  if (s.includes("?")) {
+    let [path, query] = s.split("?", 2);
+    if (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
+    const kept = query.split("&").filter(p => p && !p.split("=")[0].startsWith("utm_"));
+    s = kept.length ? path + "?" + kept.join("&") : path;
+  }
+  if (s.length > 1 && s.endsWith("/")) s = s.slice(0, -1);
+  return s;
+}
+function validHttpUrl(u){
+  if (typeof u !== "string") return false;
+  try { const x = new URL(u.trim()); return x.protocol === "http:" || x.protocol === "https:"; }
+  catch(e){ return false; }
+}
+function domainOf(u){
+  try { return new URL(u).hostname.replace(/^www\./, ""); } catch(e){ return null; }
+}
+function oppSignature(o){
+  return {
+    url: normalizeUrl(o.url || ""),
+    orgTitle: ((o.organisationId || "") + "|" + (o.title || "")).toLowerCase().trim()
+  };
+}
+function findDuplicate(data, cand){
+  const sig = oppSignature(cand);
+  if (sig.url) {
+    const byUrl = data.opportunities.find(o => normalizeUrl(o.url || "") === sig.url);
+    if (byUrl) return byUrl;
+  }
+  const orgId = cand.organisationId || (cand._orgName ? (findOrgByName(data, cand._orgName) || {}).id : null);
+  if (orgId && cand.title) {
+    const t = cand.title.toLowerCase().trim();
+    return data.opportunities.find(o => o.organisationId === orgId && (o.title || "").toLowerCase().trim() === t) || null;
+  }
+  return null;
+}
+function findDuplicateLegacy(data, cand){
+  if (cand.organisationId && cand.title) {
+    const t = cand.title.toLowerCase().trim();
+    return data.opportunities.find(o => o.organisationId === cand.organisationId && (o.title || "").toLowerCase().trim() === t) || null;
+  }
+  return null;
+}
+function findOrgByName(data, name){
+  const n = (name || "").toLowerCase().trim();
+  if (!n) return null;
+  return data.organisations.find(o => o.name.toLowerCase().trim() === n) || null;
+}
+
+// CSV: UTF-8, comma or semicolon auto-detected, quotes supported ("" = escaped quote).
+function parseCsv(text){
+  const firstLine = (text.split(/\r?\n/).find(l => l.trim() !== "") || "");
+  const delim = (firstLine.match(/;/g) || []).length > (firstLine.match(/,/g) || []).length ? ";" : ",";
+  const rows = [];
+  let row = [], field = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i+1] === '"') { field += '"'; i++; } else inQuotes = false;
+      } else field += c;
+    } else if (c === '"') inQuotes = true;
+    else if (c === delim) { row.push(field); field = ""; }
+    else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+    else if (c === "\r") { /* skip */ }
+    else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(cell => cell.trim() !== ""));
+}
+const CSV_COLUMNS = ["type","title","url","organisation","org_url","category","area","location","track","hours_min","hours_max","deadline","description","status","note"];
+function parseImportJson(text){
+  let parsed;
+  try { parsed = JSON.parse(text); } catch(e){ return { error:"Die JSON-Datei ist nicht lesbar: " + e.message }; }
+  const list = Array.isArray(parsed) ? parsed : (isPlainObject(parsed) && Array.isArray(parsed.records) ? parsed.records : null);
+  if (!list) return { error:"Erwartet wird eine Liste von Einträgen (Array) oder ein Objekt mit \"records\"." };
+  return { items: list };
+}
+function parseImportCsv(text){
+  const rows = parseCsv(text);
+  if (rows.length < 2) return { error:"Die CSV-Datei hat keine Datenzeilen." };
+  const header = rows[0].map(h => h.trim().toLowerCase());
+  const items = rows.slice(1).map(r => {
+    const o = {};
+    header.forEach((h, i) => { o[h] = (r[i] || "").trim(); });
+    return o;
+  });
+  return { items };
+}
+function parseImportTxt(text){
+  const items = [];
+  for (const line of text.split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t || t.startsWith("#")) continue;
+    items.push({ type:"opportunity", url:t, _fromTxt:true });
+  }
+  if (!items.length) return { error:"Keine URLs gefunden (eine URL pro Zeile, #-Zeilen werden ignoriert)." };
+  return { items };
+}
+// Turn a raw import item into preview entries. Never invents facts.
+function buildImportPreview(data, items, sourceFile){
+  const preview = [];
+  for (const raw of items) {
+    if (!isPlainObject(raw)) {
+      preview.push({ raw, kind: "unknown", action: "new", target: null, invalid: "Eintrag ist kein Objekt und wurde übersprungen.", record: null });
+      continue;
+    }
+    const type = String(raw.type || "opportunity").toLowerCase().trim();
+    const entry = { raw, kind:type, action:"new", target:null, invalid:null, record:null };
+    if (type === "organisation" || type === "org") {
+      entry.kind = "organisation";
+      const name = str(raw.name || raw.organisation || raw.title).trim();
+      const url = str(raw.url || raw.org_url).trim();
+      if (!name) entry.invalid = "Organisation ohne Namen.";
+      else if (url && !validHttpUrl(url)) entry.invalid = "URL muss mit http:// oder https:// beginnen.";
+      else {
+        entry.record = {
+          id: uid("org"), name, url,
+          category: str(raw.category, "Eigener Eintrag"), area: str(raw.area || raw.location, ""),
+          description: str(raw.description, IMPORTED_LABEL)
+        };
+        const dup = findOrgByName(data, name);
+        if (dup) { entry.action = "duplicate"; entry.target = dup; }
+      }
+    } else if (type === "opportunity" || type === "opp" || raw._fromTxt) {
+      entry.kind = "opportunity";
+      let title = str(raw.title).trim();
+      const url = str(raw.url).trim();
+      if (raw._fromTxt) {
+        if (!validHttpUrl(url)) { entry.invalid = "Keine gültige URL (muss mit http:// oder https:// beginnen)."; }
+        else {
+          const dom = domainOf(url);
+          title = "Hinweis von " + dom;
+          entry.record = {
+            id: uid("opp"), organisationId: null, _orgName: dom, title, url,
+            description: IMPORTED_LABEL + " – bitte Details ergänzen.",
+            verification: "unverified", track:"unclear", hoursMin:null, hoursMax:null,
+            location:"", deadline:null, followUpDate:null, lastVerified:null
+          };
+        }
+      } else {
+        if (url && !validHttpUrl(url)) entry.invalid = "URL muss mit http:// oder https:// beginnen.";
+        else if (!title) entry.invalid = "Möglichkeit ohne Titel.";
+        else {
+          const trackRaw = (raw.track || "").toLowerCase();
+          const track = ["replacement","additional","either","unclear"].includes(trackRaw) ? trackRaw : "unclear";
+          entry.record = {
+            id: uid("opp"), organisationId: null, _orgName: str(raw.organisation).trim() || null,
+            title, url, description: str(raw.description),
+            verification: "unverified", track,
+            hoursMin: numOrNull(raw.hours_min), hoursMax: numOrNull(raw.hours_max),
+            location: str(raw.location), deadline: strOrNull(raw.deadline),
+            followUpDate: null, lastVerified: null
+          };
+        }
+      }
+      if (!entry.invalid && entry.record) {
+        const dup = findDuplicate(data, entry.record);
+        if (dup) { entry.action = "duplicate"; entry.target = dup; }
+      }
+    } else {
+      entry.invalid = "Unbekannter Typ \"" + type + "\" (erlaubt: opportunity, organisation).";
+    }
+    preview.push(entry);
+  }
+  return preview;
+}
+// Apply a confirmed import preview. Never touches existing CRM notes/status/dates.
+// dupMode: "update_empty" (default) | "skip" | "overwrite"
+function applyImport(data, preview, dupMode, sourceFile){
+  const now = nowIso();
+  const applied = { added:0, updated:0, skipped:0, invalid:0 };
+  for (const e of preview) {
+    if (e.invalid) { applied.invalid++; continue; }
+    if (e.action === "duplicate") {
+      if (e.kind === "organisation") { applied.skipped++; continue; }
+      if (dupMode === "skip") { applied.skipped++; continue; }
+      if (e.kind === "opportunity") {
+        const t = e.target;
+        if (dupMode === "overwrite") {
+          Object.assign(t, {
+            title: e.record.title || t.title,
+            url: e.record.url || t.url,
+            description: e.record.description || t.description,
+            track: e.record.track !== "unclear" ? e.record.track : t.track,
+            hoursMin: e.record.hoursMin !== null ? e.record.hoursMin : t.hoursMin,
+            hoursMax: e.record.hoursMax !== null ? e.record.hoursMax : t.hoursMax,
+            location: e.record.location || t.location,
+            deadline: e.record.deadline || t.deadline,
+            updatedAt: now
+          });
+        } else { // update_empty: fill only empty fields
+          if (!t.url && e.record.url) t.url = e.record.url;
+          if (!t.description && e.record.description) t.description = e.record.description;
+          if ((!t.track || t.track === "unclear") && e.record.track !== "unclear") t.track = e.record.track;
+          if (t.hoursMin == null && e.record.hoursMin != null) t.hoursMin = e.record.hoursMin;
+          if (t.hoursMax == null && e.record.hoursMax != null) t.hoursMax = e.record.hoursMax;
+          if (!t.location && e.record.location) t.location = e.record.location;
+          if (!t.deadline && e.record.deadline) t.deadline = e.record.deadline;
+          t.updatedAt = now;
+        }
+        applied.updated++;
+      }
+      continue;
+    }
+    if (e.kind === "organisation") {
+      data.organisations.push(e.record);
+      applied.added++;
+    } else {
+      const rec = e.record;
+      if (rec._orgName) {
+        const org = findOrgByName(data, rec._orgName) || (function(){
+          const nu = { id: uid("org"), name: rec._orgName, category:"Eigener Eintrag", area:"", url: rec.url ? "https://" + (domainOf(rec.url) || "") + "/" : "", description: IMPORTED_LABEL };
+          data.organisations.push(nu);
+          return nu;
+        })();
+        rec.organisationId = org.id;
+        delete rec._orgName;
+      }
+      rec.importedAt = now;
+      rec.sourceFile = sourceFile || null;
+      rec.createdAt = now;
+      rec.updatedAt = now;
+      data.opportunities.push(rec);
+      applied.added++;
+    }
+  }
+  return applied;
+}
+
+// ---------------------------------------------------------------------------
+// Export helpers
+// ---------------------------------------------------------------------------
+function csvEscape(v){
+  const s = v === null || v === undefined ? "" : String(v);
+  return /[",;\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function opportunitiesCsv(data){
+  const head = ["type","title","url","organisation","location","track","hours_min","hours_max","deadline","verification","status","note"];
+  const lines = [head.join(",")];
+  for (const o of data.opportunities) {
+    const org = data.organisations.find(x => x.id === o.organisationId);
+    const rec = data.crm[crmKey("opportunity", o.id)] || {};
+    lines.push(["opportunity", o.title, o.url || "", org ? org.name : "", o.location || "", o.track || "unclear",
+      o.hoursMin == null ? "" : o.hoursMin, o.hoursMax == null ? "" : o.hoursMax, o.deadline || "",
+      o.verification || "unverified", rec.status || "open", rec.note || ""].map(csvEscape).join(","));
+  }
+  return lines.join("\r\n");
+}
+function templateJson(){
+  return JSON.stringify({ records: [
+    { type:"opportunity", title:"Beispiel: Werkstatt-Leitung (Titel frei wählen)", url:"https://beispiel.de/stelle", organisation:"Name der Einrichtung", location:"Leipzig", track:"either", hours_min:10, hours_max:20, deadline:"2027-01-15", description:"Kurzbeschreibung" },
+    { type:"organisation", name:"Beispiel-Einrichtung", url:"https://beispiel.de", category:"Kulturelle Bildung", area:"Leipzig", description:"Worum geht es?" }
+  ]}, null, 2);
+}
+function templateCsv(){
+  return "type,title,url,organisation,location,track,hours_min,hours_max,deadline,description\r\n" +
+    "opportunity,\"Beispiel-Titel\",\"https://beispiel.de/stelle\",\"Beispiel-Einrichtung\",\"Leipzig\",\"either\",10,20,\"2027-01-15\",\"Kurzbeschreibung\"\r\n" +
+    "organisation,\"Beispiel-Einrichtung\",\"https://beispiel.de\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n";
+}
+
+// ---------------------------------------------------------------------------
+// data.json update check + non-destructive merge
+// ---------------------------------------------------------------------------
+function mergeDataJson(data, incoming){
+  // incoming: { version, organisations:[], opportunities:[] } — merge adds only new ids.
+  const added = { organisations:0, opportunities:0 };
+  if (!isPlainObject(incoming)) return added;
+  if (Array.isArray(incoming.organisations)) {
+    for (const o of incoming.organisations) {
+      if (!(isPlainObject(o) && typeof o.id === "string" && typeof o.name === "string")) continue;
+      const existing = data.organisations.find(x => x.id === o.id);
+      if (existing) {
+        let touched = false;
+        if (!existing.url && validHttpUrl(o.url)) { existing.url = o.url; touched = true; }
+        if (!existing.area && str(o.area)) { existing.area = str(o.area); touched = true; }
+        if (!existing.description && str(o.description)) { existing.description = str(o.description); touched = true; }
+        if (touched) added.organisations++;
+        continue;
+      }
+      data.organisations.push({ id:o.id, name:o.name, category:str(o.category,"Hinweis"), area:str(o.area,""), url: validHttpUrl(o.url) ? o.url : "", description:str(o.description,"") });
+      added.organisations++;
+    }
+  }
+  if (Array.isArray(incoming.opportunities)) {
+    for (const p of incoming.opportunities) {
+      if (isPlainObject(p) && typeof p.id === "string" && typeof p.title === "string") {
+        const ex = data.opportunities.find(x => x.id === p.id);
+        if (ex) {
+          let touched = false;
+          if (!ex.url && validHttpUrl(p.url)) { ex.url = p.url; touched = true; }
+          if (!ex.deadline && strOrNull(p.deadline)) { ex.deadline = strOrNull(p.deadline); touched = true; }
+          if (!ex.location && str(p.location)) { ex.location = str(p.location); touched = true; }
+          if (touched) added.opportunities++;
+          continue;
+        }
+        data.opportunities.push({
+          id:p.id, organisationId: strOrNull(p.organisationId), title:p.title, url: validHttpUrl(p.url) ? p.url : "",
+          description:str(p.description,""), verification:"unverified",
+          track:["replacement","additional","either","unclear"].includes(p.track) ? p.track : "unclear",
+          hoursMin:numOrNull(p.hoursMin), hoursMax:numOrNull(p.hoursMax),
+          location:str(p.location,""), deadline:strOrNull(p.deadline), followUpDate:null, lastVerified:null,
+          createdAt:nowIso(), updatedAt:nowIso()
+        });
+        added.opportunities++;
+      }
+    }
+  }
+  return added;
+}
+/* CORE-END */
+// ===========================================================================
+// UI layer
+// ===========================================================================
+const store = (function(){
+  try { const t = "__probe__"; window.localStorage.setItem(t, t); window.localStorage.removeItem(t); return window.localStorage; }
+  catch(e){ const m = new Map(); return { getItem:k=>m.has(k)?m.get(k):null, setItem:(k,v)=>m.set(k,String(v)), removeItem:k=>m.delete(k), _memory:true }; }
+})();
+const loaded = loadAppData(store);
+let DATA = loaded.data;
+let READ_ONLY = loaded.readOnly;
+const state = {
+  view: "start",
+  filterText: "", filterStatus: "all",
+  detail: null, // {type, id}
+  importPreview: null, importFile: null, importDupMode: "update_empty",
+  seqOpen: null, // sequential portal opener state
+  search: { group:"", term:"Kunstpädagogik", location:"Leipzig", radius:"25", hours:"", portalIds:["arbeitsagentur"] },
+  backupReminderDismissed: false
+};
+const $ = sel => document.querySelector(sel);
+function esc(s){ return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function fmtDate(iso){
+  if (!iso) return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("de-DE");
+}
+function save(){
+  if (READ_ONLY) return false;
+  try { return persistData(store, DATA); } catch(e){ return false; }
+}
+function saveOrWarn(ok){
+  if (!ok) addNotice("error", "Das Speichern hat nicht geklappt. Bitte versuche es noch einmal.");
+}
+function addNotice(kind, text){
+  const box = $("#meldungen");
+  const div = document.createElement("div");
+  div.className = "note " + kind;
+  div.setAttribute("role", kind === "error" || kind === "warning" ? "alert" : "status");
+  div.innerHTML = '<span></span> <button type="button" class="btn small" style="float:right">Schließen</button>';
+  div.querySelector("span").textContent = text;
+  div.querySelector("button").addEventListener("click", () => div.remove());
+  box.appendChild(div);
+}
+function getCrm(type, id){ return DATA.crm[crmKey(type, id)] || null; }
+function setCrm(type, id, status, note){
+  const key = crmKey(type, id);
+  const prev = DATA.crm[key];
+  DATA.crm[key] = { ...(prev || {}), entityType:type, entityId:id, status, note, updatedAt: nowIso() };
+  const ok = save();
+  if (!ok) { if (prev) DATA.crm[key] = prev; else delete DATA.crm[key]; }
+  return ok;
+}
+function orgName(id){ const o = DATA.organisations.find(x => x.id === id); return o ? o.name : null; }
+
+const VIEWS = [
+  { id:"start", label:"Start" },
+  { id:"einrichtungen", label:"Einrichtungen" },
+  { id:"moeglichkeiten", label:"Möglichkeiten" },
+  { id:"eigene", label:"Eigene Möglichkeiten" },
+  { id:"suche", label:"Suche" },
+  { id:"profil", label:"Profil" },
+  { id:"mehr", label:"Mehr" }
+];
+function renderNav(){
+  const nav = $("#hauptnav");
+  nav.innerHTML = "";
+  for (const v of VIEWS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = v.label;
+    if (state.view === v.id) b.setAttribute("aria-current", "page");
+    b.addEventListener("click", () => { state.view = v.id; state.detail = null; render(); $("#ansicht").focus(); });
+    nav.appendChild(b);
+  }
+}
+function statusBadge(status){
+  return '<span class="badge b-' + esc(status) + '">' + esc(STATUS_LABELS[status] || status) + '</span>';
+}
+function crmFormHtml(type, id){
+  const rec = getCrm(type, id);
+  const s = rec ? rec.status : "open";
+  const n = rec ? rec.note : "";
+  const base = "crm-" + type + "-" + id;
+  return '<div class="card" style="background:#f8fafc;margin:.6rem 0 0">' +
+    '<div class="row"><div>' +
+    '<label for="' + base + '-status">Status</label>' +
+    '<select id="' + base + '-status">' + STATUS_VALUES.map(v => '<option value="' + v + '"' + (v === s ? " selected" : "") + '>' + STATUS_LABELS[v] + '</option>').join("") + '</select>' +
+    '</div><div>' +
+    '<label for="' + base + '-note">Notiz</label>' +
+    '<textarea id="' + base + '-note" placeholder="Notiz zur Einrichtung oder Bewerbung …">' + esc(n) + '</textarea>' +
+    '</div></div>' +
+    '<div style="margin-top:.6rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">' +
+    '<button type="button" class="btn primary" data-crm-save="' + esc(type + "|" + id) + '"' + (READ_ONLY ? " disabled" : "") + '>Speichern</button>' +
+    '<span data-crm-feedback="' + esc(type + "|" + id) + '" aria-live="polite"></span></div>' +
+    (READ_ONLY ? '<p class="muted">Speichern ist gerade gesperrt, um deine vorhandenen Daten zu schützen.</p>' : "") +
+    '</div>';
+}
+function bindCrmForms(root){
+  root.querySelectorAll("[data-crm-save]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const [type, id] = btn.getAttribute("data-crm-save").split("|");
+      const base = "crm-" + type + "-" + id;
+      const status = document.getElementById(base + "-status").value;
+      const note = document.getElementById(base + "-note").value;
+      const ok = setCrm(type, id, status, note);
+      const fb = root.querySelector('[data-crm-feedback="' + type + "|" + id + '"]');
+      if (fb) fb.innerHTML = ok ? '<strong style="color:var(--ok-ink)">Gespeichert ✓</strong>' : '<strong style="color:var(--red-ink)">Fehler beim Speichern.</strong>';
+    });
+  });
+}
+// ---------------------------------------------------------------------------
+// Views
+// ---------------------------------------------------------------------------
+function deadlineClass(o, now){
+  const dl = daysUntil(o.deadline, now);
+  const fu = daysUntil(o.followUpDate, now);
+  if ((dl !== null && dl < 0) || (fu !== null && fu < 0)) return "deadline-over";
+  if ((dl !== null && dl <= 7) || (fu !== null && fu <= 3)) return "deadline-soon";
+  return "";
+}
+function deadlineNotes(o, now){
+  const out = [];
+  const dl = daysUntil(o.deadline, now);
+  const fu = daysUntil(o.followUpDate, now);
+  if (dl !== null && dl < 0) out.push('<span class="badge" style="background:var(--red-bg);color:var(--red-ink)">Frist überschritten (' + fmtDate(o.deadline) + ')</span>');
+  else if (dl !== null && dl <= 7) out.push('<span class="badge" style="background:var(--amber-bg);color:var(--amber-ink)">Frist bald: ' + fmtDate(o.deadline) + ' (noch ' + dl + ' Tage)</span>');
+  if (fu !== null && fu < 0) out.push('<span class="badge" style="background:var(--red-bg);color:var(--red-ink)">Nachfassen überfällig (seit ' + fmtDate(o.followUpDate) + ')</span>');
+  else if (fu !== null && fu <= 3) out.push('<span class="badge" style="background:var(--amber-bg);color:var(--amber-ink)">Nachfassen am ' + fmtDate(o.followUpDate) + '</span>');
+  return out.join("");
+}
+function opportunityCard(o, now){
+  const rec = getCrm("opportunity", o.id);
+  const a = assessOpportunity(o, DATA.settings.track);
+  const verified = o.verification === "verified";
+  return '<article class="card ' + deadlineClass(o, now) + '">' +
+    '<h3>' + esc(o.title) + " " + statusBadge(rec ? rec.status : "open") + '</h3>' +
+    (o.organisationId && orgName(o.organisationId) ? '<p class="muted">bei ' + esc(orgName(o.organisationId)) + '</p>' : "") +
+    '<div>' +
+      '<span class="tag">' + esc(OPP_TRACK_LABELS[o.track] || "Unklar") + '</span>' +
+      (o.location ? '<span class="tag">' + esc(o.location) + '</span>' : "") +
+      (hoursOf(o) ? '<span class="tag">ca. ' + hoursOf(o).min + '–' + hoursOf(o).max + ' Std./Woche</span>' : "") +
+    '</div>' +
+    (!verified ? '<p class="unverified">' + esc(o.importedAt ? IMPORTED_LABEL : UNVERIFIED_LABEL) + '</p>' : "") +
+    '<p class="muted">Geprüft: ' + (o.lastVerified ? fmtDate(o.lastVerified) : NOT_CHECKED_LABEL) + '</p>' +
+    deadlineNotes(o, now) +
+    (o.description ? '<p>' + esc(o.description) + '</p>' : "") +
+    '<details><summary>Einschätzung ansehen</summary>' +
+      '<p><strong>Fachlich:</strong> ' + esc(PROF_LABELS[a.professional]) + '<br><span class="muted">' + esc(a.professionalWhy) + '</span></p>' +
+      '<p><strong>Beschäftigungsziel:</strong> ' + esc(OBJECTIVE_LABELS[a.objective]) + '<br><span class="muted">' + esc(a.objectiveWhy) + '</span></p>' +
+      '<p><strong>Priorität:</strong> ' + esc(PRIORITY_LABELS[a.priority]) + '<br><span class="muted">' + esc(a.priorityWhy) + '</span></p>' +
+      '<p><strong>Qualifikation:</strong> <span class="badge b-open">' + esc(BADGE_LABELS[a.badge]) + '</span>' + (a.manual ? ' <span class="tag">manuell</span>' : "") + '</p>' +
+    '</details>' +
+    '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem">' +
+      (o.url ? '<a class="btn small" href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer">Quelle öffnen (neues Fenster)</a>' : "") +
+      '<button type="button" class="btn small" data-opp-edit="' + esc(o.id) + '">Bearbeiten</button>' +
+      (!verified ? '<button type="button" class="btn small" data-opp-verify="' + esc(o.id) + '">Als geprüft markieren</button>' : "") +
+    '</div>' +
+    crmFormHtml("opportunity", o.id) +
+  '</article>';
+}
+function organisationCard(o){
+  const rec = getCrm("organisation", o.id);
+  return '<article class="card">' +
+    '<h3>' + esc(o.name) + " " + statusBadge(rec ? rec.status : "open") + '</h3>' +
+    '<div><span class="tag">' + esc(o.category) + '</span>' + (o.area ? '<span class="tag">' + esc(o.area) + '</span>' : "") + '</div>' +
+    (o.description ? '<p>' + esc(o.description) + '</p>' : "") +
+    (o.url ? '<a class="btn small" href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer">Seite öffnen (neues Fenster)</a>' : "") +
+    crmFormHtml("organisation", o.id) +
+  '</article>';
+}
+function matchesFilter(text, rec){
+  const ft = state.filterText.trim().toLowerCase();
+  const st = state.filterStatus;
+  const okStatus = st === "all" || (rec ? rec.status : "open") === st;
+  const okText = !ft || text.toLowerCase().includes(ft);
+  return okStatus && okText;
+}
+function trackMatches(o){
+  const t = DATA.settings.track;
+  if (t === "all") return true;
+  return o.track === t || o.track === "either" || o.track === "unclear";
+}
+function viewStart(now){
+  const track = DATA.settings.track;
+  const soon = DATA.opportunities.filter(o => deadlineClass(o, now) !== "");
+  return '<div class="card">' +
+    '<h2>Richtung</h2>' +
+    '<div class="row">' + Object.keys(TRACKS).map(t =>
+      '<button type="button" class="btn' + (track === t ? " primary" : "") + '" data-track="' + t + '" style="min-height:64px;flex-direction:column;align-items:flex-start;text-align:left">' +
+      '<span>' + esc(TRACKS[t].label) + '</span><small style="font-weight:400;font-size:.95rem">' + esc(TRACKS[t].desc) + '</small></button>').join("") +
+    '</div>' +
+    '<p class="muted" style="margin-top:.5rem">Die Richtung beeinflusst die Einschätzung und die Vorauswahl in der Liste. Über „Alle Möglichkeiten" siehst du jederzeit alles; wegen der Stunden wird nichts verworfen, Abweichungen werden erklärt.</p>' +
+  '</div>' +
+  (soon.length ? '<div class="card"><h2>Dringend</h2>' + soon.map(o => {
+      const dl = daysUntil(o.deadline, now), fu = daysUntil(o.followUpDate, now);
+      let msg = "";
+      if (dl !== null && dl < 0) msg = "Frist überschritten seit " + fmtDate(o.deadline);
+      else if (dl !== null && dl <= 7) msg = "Frist am " + fmtDate(o.deadline);
+      if (fu !== null && fu < 0) msg += (msg ? " · " : "") + "Nachfassen überfällig";
+      return '<p><strong>' + esc(o.title) + '</strong> — ' + esc(msg) + '</p>';
+    }).join("") + '</div>' : "") +
+  '<div class="card"><h2>Überblick</h2><ul class="list-plain">' +
+    '<li><strong>' + DATA.organisations.length + '</strong> Einrichtungen</li>' +
+    '<li><strong>' + DATA.opportunities.length + '</strong> Möglichkeiten (davon ' + DATA.opportunities.filter(o => o.verification !== "verified").length + ' ungeprüft)</li>' +
+    '<li><strong>' + DATA.ownProposals.length + '</strong> eigene Vorschläge</li>' +
+    '<li><strong>' + DATA.savedSearches.length + '</strong> gemerkte Suchen</li>' +
+  '</ul>' +
+  '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">' +
+    '<button type="button" class="btn primary" data-goto="suche">Suche starten</button>' +
+    '<button type="button" class="btn" data-goto="moeglichkeiten">Möglichkeiten ansehen</button>' +
+    '<button type="button" class="btn" data-goto="mehr">Eintragen / Sichern</button>' +
+  '</div></div>' +
+  '<div class="card"><h2>Wichtig zu wissen</h2>' +
+    '<p>Die App erfindet keine Stellen. Sie zeigt nur, was du selbst einträgst oder importierst. Ungeprüfte Hinweise sind deutlich markiert.</p>' +
+    '<p>Alle Daten bleiben in diesem Browser auf diesem Gerät. Sichere sie regelmäßig über „Mehr → Sicherung“.</p>' +
+  '</div>';
+}
+function viewEinrichtungen(){
+  const visible = DATA.organisations.filter(o => matchesFilter(o.name + " " + o.category + " " + o.area + " " + o.description + " " + ((getCrm("organisation", o.id) || {}).note || ""), getCrm("organisation", o.id)));
+  return '<div class="card"><h2>Einrichtungen filtern</h2><div class="row"><div>' +
+    '<label for="flt-text">Name oder Kategorie</label><input id="flt-text" type="search" value="' + esc(state.filterText) + '" placeholder="z. B. Kultur, Inklusion, Jugend …">' +
+    '</div><div><label for="flt-status">Status</label><select id="flt-status"><option value="all">Alle Status</option>' +
+    STATUS_VALUES.map(s => '<option value="' + s + '"' + (state.filterStatus === s ? " selected" : "") + '>' + STATUS_LABELS[s] + '</option>').join("") + '</select></div></div></div>' +
+    '<p class="muted" aria-live="polite">' + visible.length + ' von ' + DATA.organisations.length + ' Einrichtungen</p>' +
+    (visible.length ? visible.map(organisationCard).join("") : '<p class="empty">Zu diesem Filter gibt es keine Einrichtung.</p>');
+}
+function viewMoeglichkeiten(now){
+  const list = DATA.opportunities.filter(o => trackMatches(o) && matchesFilter(o.title + " " + (orgName(o.organisationId) || "") + " " + o.description + " " + ((getCrm("opportunity", o.id) || {}).note || ""), getCrm("opportunity", o.id)));
+  const hidden = DATA.opportunities.length - DATA.opportunities.filter(trackMatches).length;
+  return '<div class="card"><h2>Möglichkeiten</h2>' +
+    '<p class="muted">Konkrete Hinweise wie Stellen oder Angebote. Getrennt von den Einrichtungen.</p>' +
+    '<div class="row"><div><label for="flt-text">Filtern</label><input id="flt-text" type="search" value="' + esc(state.filterText) + '"></div>' +
+    '<div><label for="flt-status">Status</label><select id="flt-status"><option value="all">Alle Status</option>' +
+    STATUS_VALUES.map(s => '<option value="' + s + '"' + (state.filterStatus === s ? " selected" : "") + '>' + STATUS_LABELS[s] + '</option>').join("") + '</select></div></div>' +
+    (hidden > 0 ? '<p class="muted">' + hidden + ' Eintrag/Einträge gehören zu einer anderen Richtung und sind hier ausgeblendet (Richtung: „' + esc(TRACKS[DATA.settings.track].label) + '“). Auf „Alle Möglichkeiten“ wechseln, um sie zu sehen.</p>' : "") +
+  '</div>' +
+  (DATA.opportunities.length === 0
+    ? '<p class="empty">Noch keine Möglichkeiten eingetragen. Es werden keine Stellen automatisch gesucht oder erfunden. Trage eigene Hinweise über „Mehr → Eintragen / Importieren“ ein.</p>'
+    : (list.length ? list.map(o => opportunityCard(o, now)).join("") : '<p class="empty">Zu diesem Filter gibt es keine Möglichkeit.</p>'));
+}
+function viewEigene(){
+  const p = DATA.ownProposals;
+  return '<div class="card"><h2>Eigene Möglichkeiten</h2>' +
+    '<p class="muted">Eigene Ideen: Initiativbewerbungen, Workshops, Kurse oder Projekte, die du anbieten könntest.</p>' +
+    '<button type="button" class="btn primary" data-prop-add>Neuen Vorschlag anlegen</button></div>' +
+    (p.length === 0 ? '<p class="empty">Noch keine eigenen Vorschläge. Beispiel: „Kreativ-Workshop für den Hort XY anbieten“.</p>'
+    : p.map(x => {
+      const rec = getCrm("ownProposal", x.id);
+      const org = x.organisationId ? orgName(x.organisationId) : str(x.orgName);
+      return '<article class="card"><h3>' + esc(x.title) + " " + statusBadge(rec ? rec.status : "open") + '</h3>' +
+        (org ? '<p class="muted">bei ' + esc(org) + '</p>' : "") +
+        (x.website ? '<p><a href="' + esc(x.website) + '" target="_blank" rel="noopener noreferrer">' + esc(x.website) + '</a></p>' : "") +
+        (x.area ? '<p><strong>Bereich:</strong> ' + esc(x.area) + '</p>' : "") +
+        (x.entry ? '<p><strong>Möglicher Einstieg:</strong> ' + esc(x.entry) + '</p>' : "") +
+        (x.why ? '<p><strong>Warum könnte das interessant sein?</strong> ' + esc(x.why) + '</p>' : "") +
+        (x.approach ? '<p><strong>Kontaktweg:</strong> ' + esc(x.approach) + '</p>' : "") +
+        (x.nextAction ? '<p><strong>Nächster Schritt:</strong> ' + esc(x.nextAction) + '</p>' : "") +
+        '<button type="button" class="btn small" data-prop-edit="' + esc(x.id) + '">Bearbeiten</button>' +
+        crmFormHtml("ownProposal", x.id) + '</article>';
+    }).join(""));
+}
+function viewSuche(){
+  const s = state.search;
+  const group = TERM_GROUPS.find(g => g.group === s.group);
+  return '<div class="card"><h2>Suchlink erzeugen</h2>' +
+    '<p class="muted">Die App baut nur Links zu externen Stellenportalen. Sie sucht nicht selbst und holt keine Stellen ab.</p>' +
+    '<div class="row"><div>' +
+    '<label for="s-group">Bereich</label><select id="s-group"><option value="">Alle Bereiche</option>' +
+      TERM_GROUPS.map(g => '<option' + (g.group === s.group ? " selected" : "") + '>' + esc(g.group) + '</option>').join("") + '</select>' +
+    '</div><div>' +
+    '<label for="s-term">Suchbegriff</label>' +
+    '<input id="s-term" list="term-list" type="text" value="' + esc(s.term) + '">' +
+    '<datalist id="term-list">' + TERM_GROUPS.filter(g => !s.group || g.group === s.group).flatMap(g => g.terms).map(t => '<option value="' + esc(t) + '">').join("") + '</datalist>' +
+    (group ? '<p class="muted">Vorschläge: ' + group.terms.map(t => '<button type="button" class="btn small" data-term="' + esc(t) + '">' + esc(t) + '</button>').join(" ") + '</p>' : "") +
+    '</div><div>' +
+    '<label for="s-loc">Ort</label><select id="s-loc">' + LOCATIONS.map(l => '<option' + (l === s.location ? " selected" : "") + '>' + esc(l) + '</option>').join("") + '</select>' +
+    '</div></div>' +
+    '<div class="row"><div>' +
+    '<label for="s-radius">Umkreis (km, nur Hinweis fürs Portal)</label><select id="s-radius">' + ["10","25","50","100"].map(r => '<option' + (r === s.radius ? " selected" : "") + '>' + r + '</option>').join("") + '</select>' +
+    '</div><div>' +
+    '<label for="s-hours">Stunden / Vertrag (nur Hinweis)</label><select id="s-hours">' +
+      ['', 'Teilzeit', 'Vollzeit', 'Minijob', 'Honorar / freie Mitarbeit'].map(h => '<option' + (h === s.hours ? " selected" : "") + '>' + (h || "Egal") + '</option>').join("") + '</select>' +
+    '</div></div>' +
+    '<fieldset style="border:1px solid var(--line);border-radius:.5rem;margin-top:.6rem"><legend style="font-weight:600">Portale</legend>' +
+    PORTALS.map(p => '<label style="font-weight:400;display:flex;gap:.5rem;align-items:center;min-height:44px"><input type="checkbox" data-portal="' + p.id + '"' + (s.portalIds.includes(p.id) ? " checked" : "") + ' style="width:1.3rem;height:1.3rem;min-height:0"> ' + esc(p.name) + '</label>').join("") +
+    '</fieldset>' +
+    '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">' +
+      '<button type="button" class="btn primary" data-search-save>Suche merken &amp; starten</button>' +
+      '<button type="button" class="btn" data-search-seq>Portale nacheinander öffnen</button>' +
+    '</div>' +
+    '<div id="portal-hinweise"></div>' +
+  '</div>' +
+  '<div class="card"><h2>Gemerkte Suchen</h2>' +
+    (DATA.savedSearches.length === 0 ? '<p class="muted">Noch keine gemerkten Suchen.</p>' :
+      '<ul class="list-plain">' + DATA.savedSearches.map((x, i) =>
+        '<li><strong>' + esc(x.term) + '</strong> in ' + esc(x.location) + ' — ' + esc(portalById(x.portal).name) +
+        '<br><span class="muted">Zuletzt gesucht: ' + (x.lastSearchedAt ? fmtDate(x.lastSearchedAt) : "noch nie") + '</span> ' +
+        '<button type="button" class="btn small" data-search-open="' + i + '">Öffnen</button> ' +
+        '<button type="button" class="btn small warn" data-search-del="' + i + '">Löschen</button></li>').join("") + '</ul>') +
+  '</div>';
+}
+function portalHintsHtml(){
+  const s = state.search;
+  const loc = s.location === "Ohne Ortseinschränkung" ? "" : s.location;
+  return s.portalIds.map(id => {
+    const p = portalById(id);
+    const url = p.build(s.term, loc);
+    return '<div class="note info" style="margin-top:.6rem"><strong>' + esc(p.name) + '</strong><br>' +
+      '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url) + '</a><br>' +
+      '<span class="muted">' + esc(p.note) + (s.radius && p.mode === "verified" ? " Umkreis (" + s.radius + " km) und Vertragsart bitte auf der Seite setzen." : "") + '</span> ' +
+      (p.mode === "basic" ? '<button type="button" class="btn small" data-copy="' + esc(s.term) + '">Suchbegriff kopieren</button>' : "") +
+      '</div>';
+  }).join("");
+}
+function viewProfil(){
+  const p = DATA.profile;
+  return '<div class="card"><h2>Profil</h2>' +
+    '<p class="muted">Dein Profil hilft dir beim Einordnen. Es bleibt auf diesem Gerät. Bitte hier <strong>keine</strong> Adresse, Telefonnummer, E-Mail oder Geburtsdatum eintragen.</p>' +
+    '<h3>Sprachen</h3><ul class="list-plain">' + p.languages.map((l, i) =>
+      '<li>' + esc(l.name) + ' — ' + esc(l.level) + ' <button type="button" class="btn small warn" data-pdel="languages|' + i + '">Entfernen</button></li>').join("") + '</ul>' +
+    '<div class="row"><div><label for="p-lang-name">Sprache</label><input id="p-lang-name" type="text"></div>' +
+    '<div><label for="p-lang-level">Niveau</label><input id="p-lang-level" type="text" placeholder="z. B. Fortgeschritten"></div></div>' +
+    '<button type="button" class="btn small" data-padd="languages">Sprache hinzufügen</button>' +
+    '<h3 style="margin-top:1rem">Übertragbare Fähigkeiten</h3><ul class="list-plain">' + p.skills.map((s2, i) =>
+      '<li>' + esc(s2) + ' <button type="button" class="btn small warn" data-pdel="skills|' + i + '">Entfernen</button></li>').join("") + '</ul>' +
+    '<label for="p-skill">Fähigkeit</label><input id="p-skill" type="text">' +
+    '<button type="button" class="btn small" data-padd="skills">Hinzufügen</button>' +
+    '<h3 style="margin-top:1rem">Bestätigte Ausbildung &amp; Erfahrung</h3><ul class="list-plain">' + p.verified.map((v, i) =>
+      '<li>' + esc(v) + ' <button type="button" class="btn small warn" data-pdel="verified|' + i + '">Entfernen</button></li>').join("") + '</ul>' +
+    '<label for="p-verified">Eintrag</label><input id="p-verified" type="text">' +
+    '<button type="button" class="btn small" data-padd="verified">Hinzufügen</button>' +
+    '<h3 style="margin-top:1rem">Noch zu bestätigen</h3><ul class="list-plain">' + p.unconfirmed.map((u, i) =>
+      '<li><strong>' + esc(u.text) + '</strong>' + (u.note ? '<br><span class="badge" style="background:var(--amber-bg);color:var(--amber-ink)">Zu klären: ' + esc(u.note) + '</span>' : "") +
+      ' <button type="button" class="btn small warn" data-pdel="unconfirmed|' + i + '">Entfernen</button></li>').join("") + '</ul>' +
+    '<div class="row"><div><label for="p-unc-text">Eintrag</label><input id="p-unc-text" type="text"></div>' +
+    '<div><label for="p-unc-note">Was ist zu klären?</label><input id="p-unc-note" type="text"></div></div>' +
+    '<button type="button" class="btn small" data-padd="unconfirmed">Hinzufügen</button>' +
+    '<h3 style="margin-top:1rem">Mit Arbeitgebern / Behörden klären</h3><ul class="list-plain">' + p.clarifications.map((c, i) =>
+      '<li>' + esc(c) + ' <button type="button" class="btn small warn" data-pdel="clarifications|' + i + '">Entfernen</button></li>').join("") + '</ul>' +
+    '<label for="p-clar">Frage</label><input id="p-clar" type="text">' +
+    '<button type="button" class="btn small" data-padd="clarifications">Hinzufügen</button>' +
+  '</div>';
+}
+const QUALIF_NOTES = [
+  { title:"Ganztag vs. Hort/Kita", text:"An Ganztagsangeboten (GTA) an sächsischen Schulen arbeiten oft auch pädagogische Ergänzungskräfte und Honorarkräfte. Hort und Kita sind stärker an den Erzieher-Beruf gebunden. Regeln können je nach Träger und Kommune anders sein." },
+  { title:"Zuständige Stellen", text:"Landesdirektion Sachsen (Anerkennung ausländischer Abschlüsse), LaSuB (Sächsische Bildungsagentur, schulische Fragen), IQ Netzwerk Sachsen (Beratung zu Anerkennung und Weiterbildung)." },
+  { title:"Anerkennungszuschuss", text:"Für Anerkennungsverfahren kann es Zuschüsse geben (z. B. Anerkennungszuschuss). Bedingungen und Höhe bitte bei der Beratungsstelle erfragen." },
+  { title:"Erzieher-Anerkennung", text:"Mit bestimmten Vorbildungen kann eine Anerkennung als Erzieher möglich sein (z. B. über zusätzliche Nachweise oder Anpassungsmaßnahmen). Ob das hier passt, muss die Landesdirektion prüfen." },
+  { title:"Kostenlose Beratung (Anerkennung)", text:"Telefonische Beratung der Förderung „Integration durch Qualifizierung (IQ)\": 030-501010-939. Bitte aktuelle Erreichbarkeit prüfen." },
+  { title:"Klinische Kunsttherapie – Grenzen", text:"Ein privates Kunsttherapie-Zertifikat ist kein staatlich anerkannter klinischer Abschluss. Behandlungstätigkeiten (Heilkunde) sind damit nicht erlaubt. Kunsttherapeutische Angebote im pädagogischen, präventiven oder kulturellen Bereich sind etwas anderes und oft möglich." }
+];
+function viewQualifikation(){
+  return '<div class="card"><h2>Qualifikation in Sachsen</h2>' +
+    '<p class="note warning"><strong>Wichtig:</strong> Das sind Recherche-Notizen, keine Rechtsberatung. Jede Angabe muss an der offiziellen Quelle geprüft werden, bevor du dich darauf verlässt.</p>' +
+    QUALIF_NOTES.map(n => '<details><summary>' + esc(n.title) + '</summary><p>' + esc(n.text) + '</p></details>').join("") +
+  '</div>';
+}
+function viewMehr(now){
+  const days = DATA.settings.lastBackupAt ? Math.floor((now.getTime() - Date.parse(DATA.settings.lastBackupAt)) / 86400000) : null;
+  const backupDue = days === null || days >= 30;
+  return '<div class="card"><h2>Neu eintragen</h2>' +
+    '<div style="display:flex;gap:.5rem;flex-wrap:wrap">' +
+    '<button type="button" class="btn primary" data-quick-link>Schnell-Link eintragen</button>' +
+    '<button type="button" class="btn" data-opp-add>Möglichkeit eintragen</button>' +
+    '<button type="button" class="btn" data-org-add>Einrichtung eintragen</button></div></div>' +
+  '<div class="card"><h2>Importieren</h2>' +
+    '<p class="muted">JSON, CSV (Komma oder Semikolon, UTF-8) oder TXT (eine URL pro Zeile, #-Zeilen werden ignoriert). Vor dem Übernehmen siehst du eine Vorschau.</p>' +
+    '<input type="file" id="import-file" accept=".json,.csv,.txt" style="min-height:48px">' +
+    '<div id="import-vorschau"></div></div>' +
+  '<div class="card"><h2>Exportieren &amp; Vorlagen</h2>' +
+    '<div style="display:flex;gap:.5rem;flex-wrap:wrap">' +
+    '<button type="button" class="btn" data-export="json">JSON-Sicherung herunterladen</button>' +
+    '<button type="button" class="btn" data-export="csv">Möglichkeiten als CSV</button>' +
+    '<button type="button" class="btn" data-export="tpl-json">JSON-Vorlage</button>' +
+    '<button type="button" class="btn" data-export="tpl-csv">CSV-Vorlage</button></div></div>' +
+  '<div class="card"><h2>Sicherung</h2>' +
+    (backupDue ? '<p class="note warning">' + (days === null ? "Es gibt noch keine Sicherungskopie." : "Die letzte Sicherung ist " + days + " Tage alt.") + ' Bitte jetzt eine JSON-Sicherung herunterladen.</p>'
+      : '<p class="note success">Letzte Sicherung vor ' + days + ' Tagen (' + fmtDate(DATA.settings.lastBackupAt) + ').</p>') +
+    '<p class="muted">Bei jeder Übernahme (Import oder Daten-Aktualisierung) legt die App automatisch eine Kopie im Browser an.</p>' +
+    '<div id="sicherungen"></div>' +
+    '<button type="button" class="btn small" data-backup-list>Sicherungskopien im Browser anzeigen</button></div>' +
+  '<div class="card"><h2>Daten-Aktualisierung (data.json)</h2>' +
+    '<p class="muted">Liegt neben der App eine neuere data.json, fragt die App beim Start, ob du neue Einträge übernehmen willst. Bestehende Einträge und Notizen werden nie überschrieben.</p>' +
+    '<button type="button" class="btn small" data-datajson-check>Jetzt prüfen</button>' +
+    '<span class="muted" id="datajson-status"></span></div>' +
+  '<div class="card"><h2>Übernahme früherer Einträge</h2>' +
+    (DATA.migration ? '<p>Frühere Einträge wurden am ' + new Date(DATA.migration.at).toLocaleString("de-DE") + ' übernommen (' + DATA.migration.migratedCount + ' Einträge). Die Sicherungskopie liegt weiterhin im Browser; die Originaldaten wurden nicht gelöscht.</p>' : '<p>Es gab keine früheren Einträge zu übernehmen.</p>') +
+    (DATA.legacyUnmapped.length ? '<details><summary>Nicht zugeordnete frühere Einträge (' + DATA.legacyUnmapped.length + ')</summary>' +
+      DATA.legacyUnmapped.map(u => '<pre class="raw">' + esc(u.legacyId) + '\n' + esc(JSON.stringify(u.raw, null, 2)) + '</pre>').join("") + '</details>' : "") +
+  '</div>';
+}
+// ---------------------------------------------------------------------------
+// Dialogs (add/edit forms)
+// ---------------------------------------------------------------------------
+let DIALOG = null; // {kind, id?}
+function orgOptions(selected){
+  return '<option value="">— Keine / neue Einrichtung —</option>' +
+    DATA.organisations.map(o => '<option value="' + esc(o.id) + '"' + (o.id === selected ? " selected" : "") + '>' + esc(o.name) + '</option>').join("");
+}
+function dialogHtml(){
+  if (!DIALOG) return "";
+  const d = DIALOG;
+  if (d.kind === "quicklink") {
+    return '<h2>Schnell-Link eintragen</h2>' +
+      '<label for="dlg-url">Link (muss mit http:// oder https:// beginnen)</label><input id="dlg-url" type="url" value="' + esc(d.url || "") + '">' +
+      '<label for="dlg-org">Einrichtung (optional)</label><select id="dlg-org">' + orgOptions(d.organisationId) + '</select>' +
+      '<label for="dlg-org-new">Oder neue Einrichtung (Name)</label><input id="dlg-org-new" type="text">' +
+      '<p class="muted">Der Titel wird aus dem Link abgeleitet. Details kannst du danach ergänzen. Der Eintrag gilt als ungeprüft.</p>' +
+      '<p class="note error" id="dlg-error" style="display:none"></p>' +
+      dlgButtons("Link speichern");
+  }
+  if (d.kind === "opp") {
+    const o = d.id ? DATA.opportunities.find(x => x.id === d.id) : {};
+    return '<h2>' + (d.id ? "Möglichkeit bearbeiten" : "Möglichkeit eintragen") + '</h2>' +
+      '<label for="dlg-title">Titel *</label><input id="dlg-title" type="text" value="' + esc(o.title || "") + '">' +
+      '<label for="dlg-url">Link</label><input id="dlg-url" type="url" value="' + esc(o.url || "") + '">' +
+      '<label for="dlg-org">Einrichtung</label><select id="dlg-org">' + orgOptions(o.organisationId) + '</select>' +
+      '<label for="dlg-org-new">Oder neue Einrichtung (Name)</label><input id="dlg-org-new" type="text">' +
+      '<div class="row"><div><label for="dlg-loc">Ort</label><input id="dlg-loc" type="text" value="' + esc(o.location || "") + '"></div>' +
+      '<div><label for="dlg-track">Richtung</label><select id="dlg-track">' +
+        Object.keys(OPP_TRACK_LABELS).map(t => '<option value="' + t + '"' + ((o.track || "unclear") === t ? " selected" : "") + '>' + OPP_TRACK_LABELS[t] + '</option>').join("") + '</select></div></div>' +
+      '<div class="row"><div><label for="dlg-hmin">Stunden von</label><input id="dlg-hmin" type="number" min="0" max="60" value="' + (o.hoursMin == null ? "" : o.hoursMin) + '"></div>' +
+      '<div><label for="dlg-hmax">Stunden bis</label><input id="dlg-hmax" type="number" min="0" max="60" value="' + (o.hoursMax == null ? "" : o.hoursMax) + '"></div></div>' +
+      '<div class="row"><div><label for="dlg-deadline">Frist (z. B. Bewerbungsschluss)</label><input id="dlg-deadline" type="date" value="' + esc(o.deadline || "") + '"></div>' +
+      '<div><label for="dlg-followup">Nachfassen am</label><input id="dlg-followup" type="date" value="' + esc(o.followUpDate || "") + '"></div></div>' +
+      '<label for="dlg-desc">Beschreibung</label><textarea id="dlg-desc">' + esc(o.description || "") + '</textarea>' +
+      '<label style="font-weight:400;display:flex;gap:.5rem;align-items:center;min-height:44px"><input id="dlg-verified" type="checkbox"' + (o.verification === "verified" ? " checked" : "") + ' style="width:1.3rem;height:1.3rem;min-height:0"> Quelle geprüft (Häkchen erst setzen, wenn du die Quelle wirklich gesehen hast)</label>' +
+      '<h3>Eigene Einschätzung (optional, ersetzt die automatische)</h3>' +
+      '<div class="row"><div><label for="dlg-prof">Fachlich</label><select id="dlg-prof"><option value="">automatisch</option>' +
+        Object.keys(PROF_LABELS).map(k => '<option value="' + k + '"' + (o.assessment && o.assessment.professional === k ? " selected" : "") + '>' + PROF_LABELS[k] + '</option>').join("") + '</select></div>' +
+      '<div><label for="dlg-badge">Qualifikation</label><select id="dlg-badge"><option value="">automatisch</option>' +
+        Object.keys(BADGE_LABELS).map(k => '<option value="' + k + '"' + (o.assessment && o.assessment.badge === k ? " selected" : "") + '>' + BADGE_LABELS[k] + '</option>').join("") + '</select></div></div>' +
+      '<p class="note error" id="dlg-error" style="display:none"></p>' +
+      dlgButtons(d.id ? "Änderungen speichern" : "Möglichkeit speichern");
+  }
+  if (d.kind === "org") {
+    return '<h2>Einrichtung eintragen</h2>' +
+      '<label for="dlg-name">Name *</label><input id="dlg-name" type="text">' +
+      '<label for="dlg-url">Webseite</label><input id="dlg-url" type="url">' +
+      '<div class="row"><div><label for="dlg-cat">Kategorie</label><input id="dlg-cat" type="text" placeholder="z. B. Kulturelle Bildung"></div>' +
+      '<div><label for="dlg-area">Gebiet</label><input id="dlg-area" type="text" placeholder="z. B. Leipzig"></div></div>' +
+      '<label for="dlg-desc">Beschreibung</label><textarea id="dlg-desc"></textarea>' +
+      '<p class="note error" id="dlg-error" style="display:none"></p>' +
+      dlgButtons("Einrichtung speichern");
+  }
+  if (d.kind === "prop") {
+    const x = d.id ? DATA.ownProposals.find(p => p.id === d.id) : {};
+    return '<h2>' + (d.id ? "Vorschlag bearbeiten" : "Eigenen Vorschlag anlegen") + '</h2>' +
+      '<label for="dlg-title">Titel *</label><input id="dlg-title" type="text" value="' + esc(x.title || "") + '">' +
+      '<label for="dlg-orgname">Einrichtung / Ansprechpartner (Name)</label><input id="dlg-orgname" type="text" value="' + esc(x.orgName || (x.organisationId ? orgName(x.organisationId) : "") || "") + '">' +
+      '<label for="dlg-url">Webseite</label><input id="dlg-url" type="url" value="' + esc(x.website || "") + '">' +
+      '<label for="dlg-area">Bereich</label><input id="dlg-area" type="text" value="' + esc(x.area || "") + '" placeholder="z. B. Ganztag, Inklusion, Museum">' +
+      '<label for="dlg-entry">Möglicher Einstieg</label><input id="dlg-entry" type="text" value="' + esc(x.entry || "") + '" placeholder="z. B. Workshop anbieten, Initiativbewerbung">' +
+      '<label for="dlg-why">Warum könnte das interessant sein?</label><textarea id="dlg-why">' + esc(x.why || "") + '</textarea>' +
+      '<label for="dlg-approach">Kontaktweg</label><input id="dlg-approach" type="text" value="' + esc(x.approach || "") + '" placeholder="z. B. kurze E-Mail mit Angebot">' +
+      '<label for="dlg-next">Nächster Schritt</label><input id="dlg-next" type="text" value="' + esc(x.nextAction || "") + '">' +
+      '<p class="note error" id="dlg-error" style="display:none"></p>' +
+      dlgButtons(d.id ? "Änderungen speichern" : "Vorschlag speichern");
+  }
+  return "";
+}
+function dlgButtons(saveLabel){
+  return '<div style="display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap">' +
+    '<button type="button" class="btn primary" data-dlg-save>' + saveLabel + '</button>' +
+    '<button type="button" class="btn" data-dlg-cancel>Abbrechen</button></div>';
+}
+function dlgError(msg){
+  const e = $("#dlg-error");
+  if (e) { e.textContent = msg; e.style.display = "block"; }
+}
+function val(id){ const el = document.getElementById(id); return el ? el.value.trim() : ""; }
+function resolveOrgId(){
+  const existing = val("dlg-org");
+  const newName = val("dlg-org-new") || val("dlg-name");
+  if (existing) return existing;
+  if (newName) {
+    const org = { id: uid("org"), name: newName, category: val("dlg-cat") || "Eigener Eintrag", area: val("dlg-area") || "", url: val("dlg-org-url") || "", description: "" };
+    DATA.organisations.push(org);
+    return org.id;
+  }
+  return null;
+}
+function dialogSave(){
+  const d = DIALOG;
+  if (!d) return;
+  if (d.kind === "quicklink") {
+    const url = val("dlg-url");
+    if (!validHttpUrl(url)) return dlgError("Bitte einen gültigen Link eingeben, der mit http:// oder https:// beginnt.");
+    const orgId = resolveOrgId();
+    const dom = domainOf(url);
+    const rec = {
+      id: uid("opp"), organisationId: orgId, title: "Hinweis von " + (dom || "Link"), url,
+      description: "Bitte Details ergänzen.", verification: "unverified", track: "unclear",
+      hoursMin: null, hoursMax: null, location: "", deadline: null, followUpDate: null,
+      lastVerified: null, createdAt: nowIso(), updatedAt: nowIso()
+    };
+    DATA.opportunities.push(rec);
+    if (!save()) { DATA.opportunities.pop(); return dlgError("Speichern fehlgeschlagen."); }
+    DIALOG = null; state.view = "moeglichkeiten"; render();
+    return;
+  }
+  if (d.kind === "opp") {
+    const title = val("dlg-title");
+    if (!title) return dlgError("Bitte einen Titel eingeben.");
+    const url = val("dlg-url");
+    if (url && !validHttpUrl(url)) return dlgError("Der Link muss mit http:// oder https:// beginnen.");
+    const orgsBefore = DATA.organisations.length;
+    const orgId = resolveOrgId();
+    const existing = d.id ? DATA.opportunities.find(x => x.id === d.id) : null;
+    const snapshot = existing ? JSON.parse(JSON.stringify(existing)) : null;
+    const o = existing || { id: uid("opp"), createdAt: nowIso() };
+    const verifiedChecked = document.getElementById("dlg-verified").checked;
+    const wasVerified = o.verification === "verified";
+    const prof = val("dlg-prof"), badge = val("dlg-badge");
+    Object.assign(o, {
+      organisationId: orgId, title, url,
+      location: val("dlg-loc"), track: val("dlg-track") || "unclear",
+      hoursMin: val("dlg-hmin") === "" ? null : Number(val("dlg-hmin")),
+      hoursMax: val("dlg-hmax") === "" ? null : Number(val("dlg-hmax")),
+      deadline: val("dlg-deadline") || null, followUpDate: val("dlg-followup") || null,
+      description: val("dlg-desc"),
+      verification: verifiedChecked ? "verified" : "unverified",
+      updatedAt: nowIso()
+    });
+    if (verifiedChecked && !wasVerified) o.lastVerified = nowIso().slice(0, 10);
+    if (!verifiedChecked) o.lastVerified = null;
+    o.assessment = (prof || badge) ? {
+      professional: prof || undefined, badge: badge || undefined,
+      objective: undefined, priority: undefined,
+      professionalWhy: "Von dir manuell eingeschätzt."
+    } : null;
+    if (o.assessment && !o.assessment.professional) o.assessment.professional = "unknown";
+    if (!existing) DATA.opportunities.push(o);
+    if (!save()) {
+      if (existing && snapshot) Object.assign(existing, snapshot);
+      else DATA.opportunities.pop();
+      DATA.organisations.length = orgsBefore;
+      return dlgError("Speichern fehlgeschlagen. Deine bisherigen Daten sind unverändert.");
+    }
+    DIALOG = null; state.view = "moeglichkeiten"; render();
+    return;
+  }
+  if (d.kind === "org") {
+    const name = val("dlg-name");
+    if (!name) return dlgError("Bitte einen Namen eingeben.");
+    const url = val("dlg-url");
+    if (url && !validHttpUrl(url)) return dlgError("Die Webseite muss mit http:// oder https:// beginnen.");
+    DATA.organisations.push({ id: uid("org"), name, url, category: val("dlg-cat") || "Eigener Eintrag", area: val("dlg-area"), description: val("dlg-desc") });
+    if (!save()) { DATA.organisations.pop(); return dlgError("Speichern fehlgeschlagen."); }
+    DIALOG = null; state.view = "einrichtungen"; render();
+    return;
+  }
+  if (d.kind === "prop") {
+    const title = val("dlg-title");
+    if (!title) return dlgError("Bitte einen Titel eingeben.");
+    const url = val("dlg-url");
+    if (url && !validHttpUrl(url)) return dlgError("Die Webseite muss mit http:// oder https:// beginnen.");
+    const x = d.id ? DATA.ownProposals.find(p => p.id === d.id) : { id: uid("prop"), createdAt: nowIso() };
+    Object.assign(x, {
+      title, orgName: val("dlg-orgname"), website: url || null, area: val("dlg-area"),
+      entry: val("dlg-entry"), why: val("dlg-why"), approach: val("dlg-approach"),
+      nextAction: val("dlg-next"), updatedAt: nowIso()
+    });
+    if (!d.id) DATA.ownProposals.push(x);
+    if (!save()) return dlgError("Speichern fehlgeschlagen.");
+    DIALOG = null; state.view = "eigene"; render();
+  }
+}
+// ---------------------------------------------------------------------------
+// Import UI
+// ---------------------------------------------------------------------------
+function readImportFile(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    const text = String(reader.result || "");
+    const name = file.name.toLowerCase();
+    let res;
+    if (name.endsWith(".json")) res = parseImportJson(text);
+    else if (name.endsWith(".csv")) res = parseImportCsv(text);
+    else res = parseImportTxt(text);
+    if (res.error) { addNotice("error", res.error); return; }
+    state.importPreview = buildImportPreview(DATA, res.items, file.name);
+    state.importFile = file.name;
+    renderImportPreview();
+  };
+  reader.onerror = () => addNotice("error", "Die Datei konnte nicht gelesen werden.");
+  reader.readAsText(file, "utf-8");
+}
+function renderImportPreview(){
+  const box = $("#import-vorschau");
+  if (!box) return;
+  const pv = state.importPreview;
+  if (!pv) { box.innerHTML = ""; return; }
+  const news = pv.filter(e => !e.invalid && e.action === "new");
+  const dups = pv.filter(e => !e.invalid && e.action === "duplicate");
+  const bad = pv.filter(e => e.invalid);
+  box.innerHTML = '<h3>Vorschau (' + esc(state.importFile || "") + ')</h3>' +
+    '<p><strong>' + news.length + '</strong> neu · <strong>' + dups.length + '</strong> mögliche Doppelte · <strong>' + bad.length + '</strong> ungültig</p>' +
+    (bad.length ? '<details><summary>Ungültige Einträge</summary>' + bad.map(e => '<p class="note error">' + esc(e.invalid) + '</p>').join("") + '</details>' : "") +
+    (dups.length ? '<label for="dup-mode">Bei Doppelten:</label><select id="dup-mode">' +
+      '<option value="update_empty"' + (state.importDupMode === "update_empty" ? " selected" : "") + '>Nur leere Felder ergänzen (empfohlen)</option>' +
+      '<option value="skip"' + (state.importDupMode === "skip" ? " selected" : "") + '>Überspringen</option>' +
+      '<option value="overwrite"' + (state.importDupMode === "overwrite" ? " selected" : "") + '>Überschreiben (Notizen und Status bleiben erhalten)</option></select>' : "") +
+    '<details><summary>Alle Einträge ansehen</summary>' + pv.map(e => {
+      if (e.invalid) return '<p class="note error">Ungültig: ' + esc(e.invalid) + '</p>';
+      const r = e.record;
+      return '<p>' + (e.action === "duplicate" ? "⚠️ Mögliches Doppel: " : "➕ Neu: ") + '<strong>' + esc(r.title || r.name) + '</strong>' + (r.url ? " — " + esc(r.url) : "") + '</p>';
+    }).join("") + '</details>' +
+    '<div style="display:flex;gap:.5rem;margin-top:.6rem;flex-wrap:wrap">' +
+    '<button type="button" class="btn primary" data-import-apply>Übernehmen</button>' +
+    '<button type="button" class="btn" data-import-cancel>Verwerfen</button></div>';
+  bindImportPreview(box);
+}
+function bindImportPreview(box){
+  const dupSel = box.querySelector("#dup-mode");
+  if (dupSel) dupSel.addEventListener("change", () => { state.importDupMode = dupSel.value; });
+  const apply = box.querySelector("[data-import-apply]");
+  if (apply) apply.addEventListener("click", () => {
+    if (!state.importPreview) return;
+    const backupKey = makeAutoBackup("vor_import");
+    if (!backupKey && !confirm("Es konnte keine automatische Sicherungskopie angelegt werden. Trotzdem importieren?")) return;
+    const res = applyImport(DATA, state.importPreview, state.importDupMode, state.importFile);
+    state.importPreview = null; state.importFile = null;
+    if (save()) addNotice("success", "Import fertig: " + res.added + " neu, " + res.updated + " ergänzt, " + res.skipped + " übersprungen, " + res.invalid + " ungültig.");
+    else addNotice("error", "Der Import konnte nicht gespeichert werden. Deine bisherigen Daten im Browser-Speicher sind unverändert.");
+    render();
+  });
+  const cancel = box.querySelector("[data-import-cancel]");
+  if (cancel) cancel.addEventListener("click", () => { state.importPreview = null; state.importFile = null; renderImportPreview(); });
+}
+// ---------------------------------------------------------------------------
+// Downloads, backups, data.json
+// ---------------------------------------------------------------------------
+function download(filename, text, mime){
+  const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function makeAutoBackup(reason){
+  const key = BACKUP_PREFIX + reason + "_" + stamp(new Date());
+  const ok = writeVerified(store, key, JSON.stringify(DATA));
+  try {
+    const ours = [];
+    for (let i = 0; i < store.length; i++) { const k = store.key(i); if (k && k.startsWith(BACKUP_PREFIX)) ours.push(k); }
+    ours.sort();
+    while (ours.length > 5) { store.removeItem(ours.shift()); }
+  } catch(e) { /* pruning is best effort */ }
+  return ok ? key : null;
+}
+function listBackups(){
+  const out = [];
+  try {
+    for (let i = 0; i < store.length; i++) {
+      const k = store.key(i);
+      if (k && (k.startsWith(BACKUP_PREFIX) || k.includes("_backup_") || k.includes("_unlesbar_"))) out.push(k);
+    }
+  } catch(e) { /* memory store has no key() */ }
+  return out.sort();
+}
+function renderBackups(){
+  const box = $("#sicherungen");
+  if (!box) return;
+  const keys = listBackups();
+  box.innerHTML = keys.length ? '<ul class="list-plain">' + keys.map(k =>
+    '<li><code>' + esc(k) + '</code> <button type="button" class="btn small warn" data-restore="' + esc(k) + '">Wiederherstellen</button></li>').join("") + '</ul>'
+    : '<p class="muted">Keine Sicherungskopien gefunden.</p>';
+}
+function restoreBackup(key){
+  let raw = null;
+  try { raw = store.getItem(key); } catch(e) {}
+  if (!raw) return addNotice("error", "Diese Sicherungskopie konnte nicht gelesen werden.");
+  let parsed = null;
+  try { parsed = JSON.parse(raw); } catch(e) {}
+  if (!isValidV3Shape(parsed) && !isPlainObject(parsed)) return addNotice("error", "Die Sicherungskopie ist kein lesbarer Datenbestand.");
+  // v1 backups restore as fresh migration input
+  let next = null;
+  if (isValidV3Shape(parsed)) { next = parsed; normalizeData(next); }
+  else if (isValidV2(parsed)) { next = convertV2(parsed, nowIso()); normalizeData(next); }
+  else { next = convertV1(parsed, nowIso()); normalizeData(next); }
+  makeAutoBackup("vor_wiederherstellung");
+  const before = DATA;
+  DATA = next;
+  if (save()) addNotice("success", "Die Sicherungskopie wurde wiederhergestellt.");
+  else { DATA = before; addNotice("error", "Das Wiederherstellen konnte nicht gespeichert werden. Der aktuelle Stand bleibt bestehen."); }
+  render();
+}
+function checkDataJson(manual){
+  const statusEl = $("#datajson-status");
+  if (location.protocol === "file:") {
+    if (manual && statusEl) statusEl.textContent = " Beim direkten Öffnen als Datei (file://) ist die Prüfung nicht möglich.";
+    return;
+  }
+  fetch("data.json", { cache: "no-store" }).then(r => {
+    if (!r.ok) throw new Error("no data.json");
+    return r.json();
+  }).then(incoming => {
+    const version = str(incoming.version, "");
+    const known = DATA.settings.dataVersion || DATA.meta.dataVersion || "";
+    if (!version || version <= known || DATA.settings.postponedDataVersion === version) {
+      if (manual && statusEl) statusEl.textContent = " Keine neuen Einträge.";
+      return;
+    }
+    const count = (Array.isArray(incoming.organisations) ? incoming.organisations.length : 0) + (Array.isArray(incoming.opportunities) ? incoming.opportunities.length : 0);
+    showDataUpdate(incoming, version, count);
+  }).catch(() => {
+    if (manual && statusEl) statusEl.textContent = " Gerade keine Verbindung oder keine data.json gefunden.";
+  });
+}
+function showDataUpdate(incoming, version, count){
+  const box = $("#datenupdate");
+  box.innerHTML = '<div class="note info" role="status"><strong>Neue Einträge verfügbar. Möchtest du sie übernehmen?</strong> ' +
+    '(' + count + ' Einträge, Stand ' + esc(version) + ') ' +
+    '<div style="display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap">' +
+    '<button type="button" class="btn small primary" data-du-accept>Übernehmen</button>' +
+    '<button type="button" class="btn small" data-du-later>Später</button></div></div>';
+  box.querySelector("[data-du-accept]").addEventListener("click", () => {
+    makeAutoBackup("vor_update");
+    const added = mergeDataJson(DATA, incoming);
+    DATA.settings.dataVersion = version;
+    DATA.settings.postponedDataVersion = null;
+    if (save()) addNotice("success", "Übernommen: " + added.organisations + " Einrichtungen, " + added.opportunities + " Möglichkeiten. Nichts wurde überschrieben.");
+    else addNotice("error", "Die Übernahme konnte nicht gespeichert werden. Deine bisherigen Daten sind unverändert im Browser-Speicher.");
+    box.innerHTML = "";
+    render();
+  });
+  box.querySelector("[data-du-later]").addEventListener("click", () => {
+    DATA.settings.postponedDataVersion = version;
+    save();
+    box.innerHTML = "";
+  });
+}
+// ---------------------------------------------------------------------------
+// Sequential portal opener (reduces popup blocking)
+// ---------------------------------------------------------------------------
+function startSequential(){
+  const s = state.search;
+  const loc = s.location === "Ohne Ortseinschränkung" ? "" : s.location;
+  state.seqOpen = { items: s.portalIds.map(id => ({ portal: portalById(id), url: portalById(id).build(s.term, loc) })), idx: 0 };
+  renderSeq();
+}
+function renderSeq(){
+  const box = $("#portal-hinweise");
+  if (!box) return;
+  const sq = state.seqOpen;
+  if (!sq) { box.innerHTML = portalHintsHtml(); return; }
+  const cur = sq.items[sq.idx];
+  box.innerHTML = '<div class="note info"><strong>Schritt ' + (sq.idx + 1) + ' von ' + sq.items.length + ':</strong> ' + esc(cur.portal.name) +
+    '<br><span class="muted">' + esc(cur.portal.note) + '</span>' +
+    '<div style="display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap">' +
+    '<a class="btn small primary" href="' + esc(cur.url) + '" target="_blank" rel="noopener noreferrer">Dieses Portal öffnen</a>' +
+    (cur.portal.mode === "basic" ? '<button type="button" class="btn small" data-copy="' + esc(state.search.term) + '">Suchbegriff kopieren</button>' : "") +
+    (sq.idx + 1 < sq.items.length ? '<button type="button" class="btn small" data-seq-next>Weiter zum nächsten Portal</button>' : '<button type="button" class="btn small" data-seq-done>Fertig</button>') +
+    '</div></div>';
+}
+// ---------------------------------------------------------------------------
+// Welcome (first launch, 3 steps)
+// ---------------------------------------------------------------------------
+const WELCOME_STEPS = [
+  { title:"Was macht diese App?", text:"Sie sammelt deine Einrichtungen, Stellen-Hinweise und eigenen Ideen an einem Ort. Sie sucht nicht selbst im Netz und erfindet nichts. Alles, was du siehst, hast du eingetragen oder importiert." },
+  { title:"Zwei Richtungen", text:"Du kannst wählen: „Ersatz für aktuelle Stelle“ (etwa 25–35 Stunden, stabil) oder „Zusätzliche Tätigkeit“ (etwa 8–20 Stunden, flexibel, z. B. Honorar oder Workshops). Die App hilft dir beim Einordnen, blendet aber nichts aus." },
+  { title:"Speichern & Verfolgen", text:"Jeder Eintrag bekommt Status und Notizen. Ungeprüfte Hinweise sind deutlich markiert. Fristen und Nachfass-Termine werden hervorgehoben. Alles bleibt auf diesem Gerät — sichere regelmäßig über „Mehr → Sicherung“." }
+];
+let welcomeStep = 0;
+function renderWelcome(){
+  const box = $("#willkommen");
+  if (DATA.settings.welcomeSeen) { box.innerHTML = ""; return; }
+  const s = WELCOME_STEPS[welcomeStep];
+  box.innerHTML = '<div class="overlay"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="wl-title">' +
+    '<h2 id="wl-title">' + esc(s.title) + '</h2><p>' + esc(s.text) + '</p>' +
+    '<div class="dots">' + WELCOME_STEPS.map((_, i) => '<span class="' + (i === welcomeStep ? "on" : "") + '"></span>').join("") + '</div>' +
+    '<div style="display:flex;gap:.5rem;justify-content:space-between;flex-wrap:wrap">' +
+    '<button type="button" class="btn" data-wl-skip>Überspringen</button>' +
+    '<button type="button" class="btn primary" data-wl-next>' + (welcomeStep + 1 < WELCOME_STEPS.length ? "Weiter" : "Los geht's") + '</button>' +
+    '</div></div></div>';
+  box.querySelector("[data-wl-next]").addEventListener("click", () => {
+    if (welcomeStep + 1 < WELCOME_STEPS.length) { welcomeStep++; renderWelcome(); }
+    else { DATA.settings.welcomeSeen = true; save(); renderWelcome(); }
+  });
+  box.querySelector("[data-wl-skip]").addEventListener("click", () => { DATA.settings.welcomeSeen = true; save(); renderWelcome(); });
+  const first = box.querySelector("[data-wl-next]");
+  if (first) first.focus();
+}
+// ---------------------------------------------------------------------------
+// Render dispatcher + global event wiring
+// ---------------------------------------------------------------------------
+function render(){
+  const now = new Date();
+  renderNav();
+  const el = $("#ansicht");
+  const view = state.view;
+  if (view === "start") el.innerHTML = viewStart(now);
+  else if (view === "einrichtungen") el.innerHTML = viewEinrichtungen();
+  else if (view === "moeglichkeiten") el.innerHTML = viewMoeglichkeiten(now);
+  else if (view === "eigene") el.innerHTML = viewEigene();
+  else if (view === "suche") el.innerHTML = viewSuche();
+  else if (view === "profil") el.innerHTML = viewProfil();
+  else if (view === "mehr") el.innerHTML = viewMehr(now);
+  bindView(el);
+  bindCrmForms(el);
+  if (DIALOG) {
+    const wrap = document.createElement("div");
+    wrap.className = "overlay";
+    wrap.innerHTML = '<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">' + dialogHtml().replace("<h2>", '<h2 id="dlg-title">') + '</div>';
+    el.appendChild(wrap);
+    if (!state.dialogOpener) state.dialogOpener = document.activeElement;
+    const firstInput = wrap.querySelector("input,select,textarea,button");
+    if (firstInput) firstInput.focus();
+    wrap.addEventListener("keydown", ev => {
+      if (ev.key !== "Tab") return;
+      const items = wrap.querySelectorAll("input,select,textarea,button,a[href]");
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+    });
+  } else if (state.dialogOpener) {
+    const opener = state.dialogOpener;
+    state.dialogOpener = null;
+    if (opener && document.contains(opener)) opener.focus();
+  }
+  if (view === "suche") renderSeq();
+  if (view === "mehr") renderImportPreview();
+  $("#fusszeile").textContent = "Version " + APP_VERSION + " · Datenstand: " + fmtDate(DATA_DATE) + " · Alle Daten bleiben lokal in deinem Browser.";
+}
+function bindView(root){
+  root.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => { state.view = b.getAttribute("data-goto"); state.detail = null; render(); }));
+  root.querySelectorAll("[data-track]").forEach(b => b.addEventListener("click", () => { DATA.settings.track = b.getAttribute("data-track"); saveOrWarn(save()); render(); }));
+  const ft = root.querySelector("#flt-text");
+  if (ft) ft.addEventListener("input", () => {
+    state.filterText = ft.value;
+    render();
+    const again = document.getElementById("flt-text");
+    if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
+  });
+  const fs = root.querySelector("#flt-status");
+  if (fs) fs.addEventListener("change", () => { state.filterStatus = fs.value; render(); });
+  root.querySelectorAll("[data-opp-edit]").forEach(b => b.addEventListener("click", () => { DIALOG = { kind:"opp", id:b.getAttribute("data-opp-edit") }; render(); }));
+  root.querySelectorAll("[data-opp-verify]").forEach(b => b.addEventListener("click", () => {
+    const o = DATA.opportunities.find(x => x.id === b.getAttribute("data-opp-verify"));
+    if (o) { o.verification = "verified"; o.lastVerified = nowIso().slice(0, 10); o.updatedAt = nowIso(); saveOrWarn(save()); render(); }
+  }));
+  root.querySelectorAll("[data-opp-add]").forEach(b => b.addEventListener("click", () => { DIALOG = { kind:"opp" }; render(); }));
+  root.querySelectorAll("[data-org-add]").forEach(b => b.addEventListener("click", () => { DIALOG = { kind:"org" }; render(); }));
+  root.querySelectorAll("[data-quick-link]").forEach(b => b.addEventListener("click", () => { DIALOG = { kind:"quicklink" }; render(); }));
+  root.querySelectorAll("[data-prop-add]").forEach(b => b.addEventListener("click", () => { DIALOG = { kind:"prop" }; render(); }));
+  root.querySelectorAll("[data-prop-edit]").forEach(b => b.addEventListener("click", () => { DIALOG = { kind:"prop", id:b.getAttribute("data-prop-edit") }; render(); }));
+  root.querySelectorAll("[data-dlg-save]").forEach(b => b.addEventListener("click", dialogSave));
+  root.querySelectorAll("[data-dlg-cancel]").forEach(b => b.addEventListener("click", () => { DIALOG = null; render(); }));
+  // Suche
+  const sg = root.querySelector("#s-group");
+  if (sg) sg.addEventListener("change", () => { state.search.group = sg.value; render(); });
+  const st2 = root.querySelector("#s-term");
+  if (st2) st2.addEventListener("input", () => { state.search.term = st2.value; });
+  const sl = root.querySelector("#s-loc");
+  if (sl) sl.addEventListener("change", () => { state.search.location = sl.value; });
+  const sr = root.querySelector("#s-radius");
+  if (sr) sr.addEventListener("change", () => { state.search.radius = sr.value; });
+  const sh = root.querySelector("#s-hours");
+  if (sh) sh.addEventListener("change", () => { state.search.hours = sh.value; });
+  root.querySelectorAll("[data-portal]").forEach(c => c.addEventListener("change", () => {
+    const id = c.getAttribute("data-portal");
+    const arr = state.search.portalIds;
+    if (c.checked && !arr.includes(id)) arr.push(id);
+    if (!c.checked) state.search.portalIds = arr.filter(x => x !== id);
+    state.seqOpen = null;
+    renderSeq();
+  }));
+  root.querySelectorAll("[data-term]").forEach(b => b.addEventListener("click", () => { state.search.term = b.getAttribute("data-term"); render(); }));
+  const saveSearchBtn = root.querySelector("[data-search-save]");
+  if (saveSearchBtn) saveSearchBtn.addEventListener("click", () => {
+    const s = state.search;
+    if (!s.term.trim()) { addNotice("warning", "Bitte einen Suchbegriff eingeben."); return; }
+    if (!s.portalIds.length) { addNotice("warning", "Bitte mindestens ein Portal wählen."); return; }
+    for (const pid of s.portalIds) {
+      DATA.savedSearches.push({ id: uid("search"), term: s.term.trim(), location: s.location, portal: pid, createdAt: nowIso(), lastSearchedAt: nowIso() });
+    }
+    saveOrWarn(save());
+    state.seqOpen = null;
+    startSequential();
+    render();
+  });
+  const seqBtn = root.querySelector("[data-search-seq]");
+  if (seqBtn) seqBtn.addEventListener("click", () => {
+    if (!state.search.portalIds.length) { addNotice("warning", "Bitte mindestens ein Portal wählen."); return; }
+    startSequential();
+  });
+  root.querySelectorAll("[data-seq-next]").forEach(b => b.addEventListener("click", () => { if (state.seqOpen) { state.seqOpen.idx++; renderSeq(); } }));
+  root.querySelectorAll("[data-seq-done]").forEach(b => b.addEventListener("click", () => { state.seqOpen = null; renderSeq(); }));
+  root.querySelectorAll("[data-search-open]").forEach(b => b.addEventListener("click", () => {
+    const x = DATA.savedSearches[Number(b.getAttribute("data-search-open"))];
+    if (!x) return;
+    x.lastSearchedAt = nowIso();
+    saveOrWarn(save());
+    const loc = x.location === "Ohne Ortseinschränkung" ? "" : x.location;
+    window.open(portalById(x.portal).build(x.term, loc), "_blank", "noopener");
+    render();
+  }));
+  root.querySelectorAll("[data-search-del]").forEach(b => b.addEventListener("click", () => {
+    DATA.savedSearches.splice(Number(b.getAttribute("data-search-del")), 1);
+    saveOrWarn(save()); render();
+  }));
+  root.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
+    const text = b.getAttribute("data-copy");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => { b.textContent = "Kopiert ✓"; }).catch(() => addNotice("warning", "Kopieren nicht möglich. Bitte von Hand übernehmen: " + text));
+    } else addNotice("info", "Bitte von Hand kopieren: " + text);
+  }));
+  bindMehr(root);
+  bindProfil(root);
+}
+function bindMehr(root){
+  const fileInput = root.querySelector("#import-file");
+  if (fileInput) fileInput.addEventListener("change", () => { if (fileInput.files && fileInput.files[0]) readImportFile(fileInput.files[0]); });
+  root.querySelectorAll("[data-export]").forEach(b => b.addEventListener("click", () => {
+    const kind = b.getAttribute("data-export");
+    const date = nowIso().slice(0, 10);
+    if (kind === "json") {
+      download("leipzig-matcher-sicherung-" + date + ".json", JSON.stringify(DATA, null, 2), "application/json");
+      DATA.settings.lastBackupAt = nowIso();
+      save();
+      render();
+    } else if (kind === "csv") download("leipzig-matcher-moeglichkeiten-" + date + ".csv", opportunitiesCsv(DATA), "text/csv;charset=utf-8");
+    else if (kind === "tpl-json") download("import-vorlage.json", templateJson(), "application/json");
+    else if (kind === "tpl-csv") download("import-vorlage.csv", templateCsv(), "text/csv;charset=utf-8");
+  }));
+  const bl = root.querySelector("[data-backup-list]");
+  if (bl) bl.addEventListener("click", renderBackups);
+  root.querySelectorAll("[data-restore]").forEach(b => b.addEventListener("click", () => {
+    const k = b.getAttribute("data-restore");
+    if (confirm("Sicherungskopie \"" + k + "\" wiederherstellen? Der aktuelle Stand wird vorher ebenfalls gesichert.")) restoreBackup(k);
+  }));
+  const dj = root.querySelector("[data-datajson-check]");
+  if (dj) dj.addEventListener("click", () => checkDataJson(true));
+}
+function bindProfil(root){
+  root.querySelectorAll("[data-padd]").forEach(b => b.addEventListener("click", () => {
+    const kind = b.getAttribute("data-padd");
+    if (kind === "languages") {
+      const n = val("p-lang-name"), l = val("p-lang-level");
+      if (!n) return addNotice("warning", "Bitte eine Sprache eingeben.");
+      DATA.profile.languages.push({ name:n, level:l || "" });
+    } else if (kind === "skills") {
+      const v2 = val("p-skill"); if (!v2) return;
+      DATA.profile.skills.push(v2);
+    } else if (kind === "verified") {
+      const v3 = val("p-verified"); if (!v3) return;
+      DATA.profile.verified.push(v3);
+    } else if (kind === "unconfirmed") {
+      const t = val("p-unc-text"); if (!t) return;
+      DATA.profile.unconfirmed.push({ text:t, note:val("p-unc-note") });
+    } else if (kind === "clarifications") {
+      const c = val("p-clar"); if (!c) return;
+      DATA.profile.clarifications.push(c);
+    }
+    saveOrWarn(save()); render();
+  }));
+  root.querySelectorAll("[data-pdel]").forEach(b => b.addEventListener("click", () => {
+    const [kind, i] = b.getAttribute("data-pdel").split("|");
+    DATA.profile[kind].splice(Number(i), 1);
+    saveOrWarn(save()); render();
+  }));
+}
+// ---------------------------------------------------------------------------
+// Init
+// ---------------------------------------------------------------------------
+for (const n of loaded.notices) addNotice(n.kind, n.text);
+if (store._memory) addNotice("warning", "Speichern im Browser ist gerade nicht möglich. Änderungen gehen beim Schließen der Seite verloren.");
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && DIALOG) { DIALOG = null; render(); }
+});
+render();
+renderWelcome();
+checkDataJson(false);
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("sw.js").catch(() => { /* offline support unavailable: app still works */ });
+}
+</script>
+</body>
+</html>

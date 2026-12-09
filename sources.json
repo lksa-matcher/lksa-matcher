@@ -1,0 +1,243 @@
+{
+  "version": "2026-12-09",
+  "terms": [
+    "Schulassistenz",
+    "Schulbegleitung",
+    "Inklusionsassistenz",
+    "Pädagogische Mitarbeiter",
+    "Ganztagsangebote",
+    "Kunstpädagogik",
+    "Kunstvermittlung",
+    "Kreativpädagogik",
+    "Kursleiter Kunst",
+    "Workshopleiter",
+    "Honorarkraft",
+    "Kunsttherapie"
+  ],
+  "locations": [
+    {
+      "wo": "Leipzig",
+      "umkreis": 30
+    },
+    {
+      "wo": "Halle (Saale)",
+      "umkreis": 15
+    }
+  ],
+  "angebotsarten": [
+    1,
+    2
+  ],
+  "veroeffentlichtseitTage": 100,
+  "sources": [
+    {
+      "sourceId": "bundesagentur-jobsuche",
+      "name": "Bundesagentur für Arbeit Jobsuche",
+      "url": "https://www.arbeitsagentur.de/jobsuche/",
+      "sourceType": "Official job portal",
+      "categories": [
+        "Schulassistenz",
+        "Soziale Arbeit",
+        "Kreative Berufe",
+        "Teilzeit"
+      ],
+      "geographicCoverage": "Deutschland (Abfrage: Leipzig +30 km, Halle +15 km)",
+      "retrievalMethod": "api-unofficial",
+      "apiEndpoint": "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs",
+      "apiNote": "Inoffizieller, aber oeffentlicher Endpunkt, den die offizielle Jobsuche-Website selbst nutzt (Header X-API-Key: jobboerse-jobsuche). Kann sich aendern; alle API-Aufrufe sind in feed.py an einer Stelle isoliert (fetch_ba_jobs).",
+      "termsChecked": "Keine offizielle API der BA; Endpunkt wird von der eigenen Website verwendet. Nutzung: taeglicher Lauf, wenige Dutzend Anfragen, Pause zwischen Anfragen, Ergebnisse nur fuer die persoenliche Stellensuche.",
+      "robotsChecked": "n/a (API-Endpunkt, kein HTML-Scraping)",
+      "reliability": "hoch (groesste Stellendatenbank Deutschlands), aber inoffiziell",
+      "enabled": true,
+      "lastChecked": "2026-12-09T13:18:31",
+      "lastSuccessfulRetrieval": "2026-12-09T13:18:31"
+    },
+    {
+      "sourceId": "karriere-sachsen",
+      "name": "Karriere Sachsen (Landesdienst)",
+      "url": "https://www.karriere.sachsen.de/",
+      "sourceType": "Official job portal",
+      "categories": [
+        "Oeffentlicher Dienst",
+        "Schulen",
+        "LaSuB"
+      ],
+      "geographicCoverage": "Sachsen",
+      "retrievalMethod": "manual-link",
+      "termsChecked": "nicht geprueft",
+      "robotsChecked": "URL geprueft 2026-12-09 (200)",
+      "reliability": "hoch, offiziell",
+      "enabled": false,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "stadt-leipzig-karriere",
+      "name": "Stadt Leipzig Karriere",
+      "url": "https://karriere.leipzig.de/",
+      "sourceType": "Official job portal",
+      "categories": [
+        "Kommune",
+        "Kitas",
+        "Kultur",
+        "Verwaltung"
+      ],
+      "geographicCoverage": "Leipzig",
+      "retrievalMethod": "manual-link",
+      "termsChecked": "nicht geprueft",
+      "robotsChecked": "URL geprueft 2026-12-09 (200)",
+      "reliability": "hoch, offiziell",
+      "enabled": false,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "lasub",
+      "name": "Schulassistenz-Info Sachsen (schule.sachsen.de, LaSuB-Bereich)",
+      "url": "https://www.schule.sachsen.de/schulassistenz-6864.html",
+      "sourceType": "Official job portal",
+      "categories": [
+        "Schulassistenz",
+        "Sprach- und Integrationsmittlung"
+      ],
+      "geographicCoverage": "Sachsen",
+      "retrievalMethod": "manual-link",
+      "termsChecked": "nicht geprueft",
+      "robotsChecked": "lasub.sachsen.de loest nicht auf; offizielle Infoseite geprueft 2026-12-09 (200)",
+      "reliability": "hoch, offiziell",
+      "enabled": false,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "bkj-jobs",
+      "name": "BKJ Jobs (Kulturelle Bildung)",
+      "url": "https://www.bkj.de/jobs/",
+      "sourceType": "Job board",
+      "categories": [
+        "Kulturelle Bildung",
+        "Kinder- und Jugendkultur"
+      ],
+      "geographicCoverage": "Deutschland",
+      "retrievalMethod": "manual-link",
+      "termsChecked": "nicht geprueft",
+      "robotsChecked": "URL geprueft 2026-12-09 (200)",
+      "reliability": "hoch, fachspezifisch",
+      "enabled": false,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "getbaito",
+      "name": "getbaito",
+      "url": "https://www.getbaito.de/",
+      "sourceType": "Job board",
+      "categories": [
+        "NGO",
+        "Social Impact",
+        "Kultur",
+        "Bildung",
+        "Teilzeit"
+      ],
+      "geographicCoverage": "Deutschland",
+      "retrievalMethod": "manual-link",
+      "termsChecked": "nicht geprueft",
+      "robotsChecked": "Domain existiert (429 Rate-Limit bei Pruefung 2026-12-09)",
+      "reliability": "mittel",
+      "enabled": false,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "slice-jobboerse",
+      "name": "SLICE Kunst- und Kulturjobboerse",
+      "url": "https://www.yourslice.de/jobs-finden/",
+      "sourceType": "Job board",
+      "categories": [
+        "Museen",
+        "Kultur",
+        "Kunst",
+        "Projektarbeit"
+      ],
+      "geographicCoverage": "DACH",
+      "retrievalMethod": "manual-link",
+      "termsChecked": "nicht geprueft",
+      "robotsChecked": "slice.kulturmanagement.net nicht erreichbar; yourslice.de geprueft 2026-12-09 (200)",
+      "reliability": "mittel",
+      "enabled": false,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "korff-care-leipzig",
+      "name": "Korff Care Leipzig (Arbeitgeber)",
+      "url": "https://leipzig.korff-care.de/jobs",
+      "sourceType": "Employer career page",
+      "categories": [
+        "Schulassistenz",
+        "Inklusion"
+      ],
+      "geographicCoverage": "Leipzig",
+      "retrievalMethod": "manual-link",
+      "termsChecked": "nicht geprueft",
+      "robotsChecked": "URL geprueft 2026-12-09 (200)",
+      "reliability": "direkter Arbeitgeber",
+      "enabled": false,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "diakonie-leipzig",
+      "name": "Diakonie Leipzig (Arbeitgeber)",
+      "url": "https://www.diakonie-leipzig.de/",
+      "sourceType": "Employer career page",
+      "categories": [
+        "Soziale Arbeit"
+      ],
+      "geographicCoverage": "Leipzig",
+      "retrievalMethod": "manual-link",
+      "termsChecked": "nicht geprueft",
+      "robotsChecked": "URL geprueft 2026-12-09 (200)",
+      "reliability": "direkter Arbeitgeber",
+      "enabled": false,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "lebenshilfe-leipzig",
+      "name": "Lebenshilfe Leipzig (Arbeitgeber)",
+      "url": "https://www.lebenshilfe-leipzig.de/",
+      "sourceType": "Employer career page",
+      "categories": [
+        "Inklusion",
+        "Assistenz"
+      ],
+      "geographicCoverage": "Leipzig",
+      "retrievalMethod": "manual-link",
+      "termsChecked": "nicht geprueft",
+      "robotsChecked": "URL geprueft 2026-12-09 (200)",
+      "reliability": "direkter Arbeitgeber",
+      "enabled": false,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "awo-leipzig",
+      "name": "AWO Leipzig (Stadtverband, Arbeitgeber)",
+      "url": "https://www.awo-leipzig-stadt.de/karriere/aktuelle-stellenausschreibungen/",
+      "sourceType": "Employer career page",
+      "categories": [
+        "Soziale Arbeit",
+        "Kitas"
+      ],
+      "geographicCoverage": "Leipzig",
+      "retrievalMethod": "manual-link",
+      "termsChecked": "nicht geprueft",
+      "robotsChecked": "awo-leipzig.de nicht erreichbar; awo-leipzig-stadt.de geprueft 2026-12-09 (200)",
+      "reliability": "direkter Arbeitgeber",
+      "enabled": false,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    }
+  ]
+}
