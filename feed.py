@@ -129,7 +129,7 @@ EXCLUDE_TITLE = re.compile(
     r"erwachsenenbildung|theaterp[aä]dagog|tanzp[aä]dagog|tanzlehrer|theaterlehrer|"
     r"kita-leit|kitaleit|einrichtungsleit|bereichsleit|teamleit|gruppenleit|"
     r"stellvertretende|geschäftsführ|geschaeftsfuehr|direktor|koordinator|referent|"
-    r"gefl[uü]chtet|asyl|pers[oö]nliche assistenz|b[aä]der|marketing|software|\bmaler|konzepter|digital|beratung|schulbegleit|schulassistenz|schulhelfer|schulbetreu|integrationshelf|integrationsbegleit|"
+    r"sicherheit|aufsicht|intensivp|gefl[uü]chtet|asyl|pers[oö]nliche assistenz|b[aä]der|marketing|software|\bmaler|konzepter|digital|beratung|schulbegleit|schulassistenz|schulhelfer|schulbetreu|integrationshelf|integrationsbegleit|"
     r"inklusionsassist|inklusionshelf|inklusionsbegleit|einzelfallhilf|kitabegleit|lernbegleit|lernhilfe|"
     r"ganztag|nachhilfe|schulsozial|erwachsene|senior|altenbetreu|demenz|facharzt|[aä]rztin|[aä]rzt\b|\bleiter(?:in)?\b|\bleitung\b|programmverantwortlich|kaufm[aä]nnisch|sanit[aä]r|fenster|trockenbau|innenausbau|governance|technische|veranstaltungstechnik|praktikum|praktikant|ausbildung\b|auszubildend|freiwilligendienst|bundesfreiwillig|fsj",
     re.I)
