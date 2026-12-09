@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-09T12:58",
+  "version": "2026-12-09T14:03",
   "note": "Automatisch aktualisiert (Quellen: siehe Quellenangabe je Eintrag). Nur neue IDs werden uebernommen, nichts wird ueberschrieben.",
   "organisations": [],
   "opportunities": [
@@ -106,7 +106,7 @@
       "firstSeen": "2026-12-09T12:58:36Z"
     },
     {
-      "id": "slice-landesb-hnen-sachsen-gmbh-besetzt-ab-dem-01-08-2-38915",
+      "id": "slice-landesb-hnen-sachsen-gmbh-besetzt-ab-dem-01-08-2-88139",
       "organisationId": null,
       "title": "Landesbühnen Sachsen GmbH besetzt ab dem 01.08.2027 die Position Leiter*in Tanzcompany (m/w/d).",
       "url": "https://jobs.landesbuehnen-sachsen.de/Leiterin-Tanzcompany-mwd-de-j118.html",
@@ -120,7 +120,7 @@
       "qualLevel": "unknown",
       "qualNote": "Anforderung steht nur in der Anzeige (hier nur der Titel gelesen). Bitte dort pruefen.",
       "rank": 31,
-      "firstSeen": "2026-12-09T12:58:36Z"
+      "firstSeen": "2026-12-09T13:03:06Z"
     },
     {
       "id": "sozio-soziokulturellen-zentrum-kuhstall-e-v-programmverantwortlich",
@@ -155,16 +155,14 @@
     "sozio": "Soziokultur Sachsen"
   },
   "retire": [
-    "slice-landesb-hnen-sachsen-gmbh-besetzt-ab-dem-01-08-2-7487"
+    "slice-landesb-hnen-sachsen-gmbh-besetzt-ab-dem-01-08-2-38915"
   ],
   "haul": {
-    "ranAt": "2026-12-09T12:58:36Z",
+    "ranAt": "2026-12-09T13:03:06Z",
     "total": 8,
-    "newCount": 3,
+    "newCount": 1,
     "newIds": [
-      "km-66934",
-      "slice-landesb-hnen-sachsen-gmbh-besetzt-ab-dem-01-08-2-38915",
-      "sozio-soziokulturellen-zentrum-kuhstall-e-v-programmverantwortlich"
+      "slice-landesb-hnen-sachsen-gmbh-besetzt-ab-dem-01-08-2-88139"
     ],
     "removedCount": 1,
     "droppedByFilter": 41,
