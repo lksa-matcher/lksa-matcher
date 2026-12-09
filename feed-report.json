@@ -1,17 +1,17 @@
 {
-  "ranAt": "2026-12-09T12:45:15",
-  "opportunities": 38,
+  "ranAt": "2026-12-09T12:50:27",
+  "opportunities": 6,
   "perSource": {
-    "bundesagentur-jobsuche": 16,
-    "stadt-leipzig-karriere": 11,
+    "bundesagentur-jobsuche": 5,
+    "stadt-leipzig-karriere": 0,
     "bkj-jobs": 0,
-    "slice-jobboerse": 2,
-    "awo-leipzig": 1,
-    "lebenshilfe-leipzig": 5,
+    "slice-jobboerse": 1,
+    "awo-leipzig": 0,
+    "lebenshilfe-leipzig": 0,
     "diakonie-leipzig": 0,
-    "stadt-halle": 1,
-    "fiz-leipzig": 1,
-    "geyserhaus": 1,
+    "stadt-halle": 0,
+    "fiz-leipzig": 0,
+    "geyserhaus": 0,
     "kulturmanagement": 0
   },
   "errors": [
