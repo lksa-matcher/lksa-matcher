@@ -129,7 +129,9 @@ EXCLUDE_TITLE = re.compile(
     r"erwachsenenbildung|theaterp[aä]dagog|tanzp[aä]dagog|tanzlehrer|theaterlehrer|"
     r"kita-leit|kitaleit|einrichtungsleit|bereichsleit|teamleit|gruppenleit|"
     r"stellvertretende|geschäftsführ|geschaeftsfuehr|direktor|koordinator|referent|"
-    r"senior|altenbetreu|demenz|facharzt|[aä]rztin|[aä]rzt\b|\bleiter(?:in)?\b|\bleitung\b|programmverantwortlich|kaufm[aä]nnisch|sanit[aä]r|fenster|trockenbau|innenausbau|governance|technische|veranstaltungstechnik|praktikum|praktikant|ausbildung\b|auszubildend|freiwilligendienst|bundesfreiwillig|fsj",
+    r"schulbegleit|schulassistenz|schulhelfer|schulbetreu|integrationshelf|integrationsbegleit|"
+    r"inklusionsassist|inklusionshelf|inklusionsbegleit|einzelfallhilf|kitabegleit|lernbegleit|lernhilfe|"
+    r"ganztag|nachhilfe|schulsozial|erwachsene|senior|altenbetreu|demenz|facharzt|[aä]rztin|[aä]rzt\b|\bleiter(?:in)?\b|\bleitung\b|programmverantwortlich|kaufm[aä]nnisch|sanit[aä]r|fenster|trockenbau|innenausbau|governance|technische|veranstaltungstechnik|praktikum|praktikant|ausbildung\b|auszubildend|freiwilligendienst|bundesfreiwillig|fsj",
     re.I)
 CREATIVE = re.compile(
     r"kunst|kreativ|k[uü]nstler|museum|theater|kultur|workshop|werkstatt|atelier|"
@@ -152,12 +154,9 @@ OPEN_RE = re.compile(
 
 
 ROLE_TITLE = re.compile(
-    r"schulbegleit|schulassistenz|schulhelfer|integrationshelf|integrationsbegleit|"
-    r"inklusionsassist|inklusionshelf|inklusionsbegleit|einzelfallhilf|kitabegleit|"
-    r"lernbegleit|ganztag|hortbetreu|nachmittagsbetreu|kinderbetreu|ferienprogramm|"
-    r"ferienbetreu|ferienangebot|kunst|kreativ|k[uü]nstler|museumsp|kulturvermittl|"
-    r"kursleit|workshop|atelier|malkurs|malschule|p[aä]dagogische[rn]?\s+(?:mitarbeit|hilfs|assistenz)|"
-    r"betreuung|betreuer", re.I)
+    r"mentor|\bpate\b|patenschaft|freizeit|jugendtreff|jugendclub|ferienprogramm|"
+    r"ferienbetreu|ferienangebot|ferienspiel|kunst|kreativ|k[uü]nstler|museumsp|kulturvermittl|"
+    r"kursleit|workshop|atelier|malkurs|malschule|betreuung|betreuer", re.I)
 PROJECT_ASSIST = re.compile(r"projektassistenz|projektmitarbeit", re.I)
 NONPROFIT = re.compile(
     r"\bverein|e\.\s?v\.|diakon|caritas|ggmbh|gemeinn[uü]tzig|stiftung|\bawo\b|\bdrk\b|"
