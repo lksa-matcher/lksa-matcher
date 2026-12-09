@@ -119,8 +119,8 @@ function isStatus(v){ return typeof v === "string" && STATUS_VALUES.includes(v);
 
 const TRACKS = {
   all:         { label:"Alle Möglichkeiten", desc:"Zeigt alles ohne Richtung." },
-  replacement: { label:"Ersatz für aktuelle Stelle", desc:"Etwa 25–35 Std./Woche. Stabil und planbar, Teilzeit möglich." },
-  additional:  { label:"Zusätzliche Tätigkeit", desc:"Etwa 8–20 Std./Woche. Flexibel: Honorar, Workshops, Kultur, Inklusion, Schule, Ganztag." }
+  replacement: { label:"Ersatz für aktuelle Stelle", desc:"Etwa 25–35 Std./Woche. Stabil und planbar, Teilzeit möglich. Voller Einstieg ab Sommer 2027, langsamer Start schon jetzt." },
+  additional:  { label:"Zusätzliche Tätigkeit", desc:"Derzeit bis ca. 10–12 Std./Woche, mehr in den Schulferien. Flexibel: Honorar, Workshops, Kultur, Inklusion, Schule, Ganztag." }
 };
 const OPP_TRACK_LABELS = { replacement:"Ersatz für aktuelle Stelle", additional:"Zusätzliche Tätigkeit", either:"Beides möglich", unclear:"Unklar" };
 
@@ -130,20 +130,24 @@ const SEED_ORGANISATIONS = [
   { id:"vhs-leipzig", name:"Volkshochschule Leipzig", category:"Kulturelle Bildung / Kurse", area:"Leipzig", url:"https://www.vhs-leipzig.de/", description:"Bildungs- und Kursangebote in Leipzig." },
   { id:"lkj-sachsen", name:"LKJ Sachsen e.V.", category:"Kulturelle Bildung / Kinder & Jugend", area:"Leipzig / Sachsen", url:"https://lkj-sachsen.de/", description:"Landesvereinigung Kulturelle Kinder- und Jugendbildung Sachsen." },
   { id:"inklusiva-leipzig", name:"INKLUSIVA Leipzig e.V.", category:"Inklusion / Assistenz / Kreativ", area:"Leipzig", url:"https://join.com/companies/inklusiva-leipzig", description:"Angebote und Stellen rund um Inklusion und Begleitung in Leipzig." },
-  { id:"diakonie-leipzig", name:"Diakonie Leipzig", category:"Soziale Arbeit / Träger", area:"Leipzig", url:"https://www.diakonie-leipzig.de/", description:"Soziale Dienste und Einrichtungen in Leipzig." }
+  { id:"diakonie-leipzig", name:"Diakonie Leipzig", category:"Soziale Arbeit / Träger", area:"Leipzig", url:"https://www.diakonie-leipzig.de/", description:"Soziale Dienste und Einrichtungen in Leipzig." },
+  { id:"villa-leipzig", name:"VILLA gGmbH", category:"Kinder- & Jugendhilfe / Soziales", area:"Leipzig", url:"https://www.villa-leipzig.de/", description:"Träger von Jugendhilfe, Ganztags- und Betreuungsangeboten in Leipzig." },
+  { id:"buchkinder-leipzig", name:"Freundeskreis Buchkinder e.V.", category:"Buch- & Kreativprojekte mit Kindern", area:"Leipzig", url:"https://www.buchkinder.de/", description:"Verein für Buch- und Druckprojekte mit Kindern und Jugendlichen in Leipzig." }
 ];
 
 // Starting profile from the planning notes. Everything here is editable in the app.
 // Deliberately NO date of birth, street address, phone number or personal email.
 const SEED_PROFILE = {
   verified: [
-    "Ausbildung/Studium und Berufserfahrung laut Lebenslauf (bitte in der App prüfen und ergänzen)."
+    "Kunsttherapie-Ausbildung 2023–2024 abgeschlossen (Privatakademie, Zertifikat vorhanden; keine Heilpraktiker-Erlaubnis).",
+    "Erfahrung: Mentorin an einer Ganztagsschule, Kunst-AG, Kurse und Buchprojekte mit Kindern (Linolschnitt, Holzschnitt), DaZ-Kleingruppe, Sprachmittlung für Eltern.",
+    "Deutsch fortgeschritten (TestDaF). Erweitertes Führungszeugnis: kein Problem."
   ],
   unconfirmed: [
-    { text:"Kunsttherapie-Ausbildung: Zeitraum unklar", note:"Zwei Angaben stehen im Raum: Juli 2023 – Juli 2024 ODER April 2023 – Oktober 2024. Zu klären." },
-    { text:"Privates Kunsttherapie-Zertifikat", note:"Kein staatlich anerkannter klinischer Abschluss. Gilt nicht als Approbation oder Heilerlaubnis." }
+    { text:"Anerkennung der ausländischen Abschlüsse", note:"Keine Anerkennung beantragt; Beratung angefragt. Ohne Anerkennung sind Erzieher-, Lehr- und Sozialarbeits-Stellen meist nicht besetzbar." },
+    { text:"Privates Kunsttherapie-Zertifikat", note:"Kein staatlich anerkannter klinischer Abschluss. Gilt nicht als Approbation oder Heilerlaubnis. Status „staatlich akzeptiert“ des Kurses noch unklar." }
   ],
-  skills: ["Kunstpädagogik","Kreativpädagogik","Museumspädagogik","Ganztagsangebote","Kulturelle Bildung"],
+  skills: ["Kunstpädagogik","Kreativpädagogik","Museumspädagogik","Ganztagsangebote","Kulturelle Bildung","Linolschnitt & Holzschnitt","Buchprojekte mit Kindern","Malen & Zeichnen","Grafik & Illustration","Gruppen leiten","Mentoring & Lernbegleitung","Projektorganisation","DaZ-Grundlagen"],
   languages: [
     { name:"Deutsch", level:"Fortgeschritten (TestDaF)" },
     { name:"Ukrainisch", level:"Muttersprache" },
@@ -151,9 +155,12 @@ const SEED_PROFILE = {
     { name:"Englisch", level:"Grundlagen" }
   ],
   clarifications: [
-    "Kunsttherapie-Zeitraum mit Zeugnissen abgleichen.",
-    "Mit Arbeitgebern klären: Welche Abschlüsse werden für die Stelle wirklich verlangt?",
-    "Anerkennung/Zulassung (z. B. Erzieher-Anerkennung) mit den Behörden klären."
+    "Mit Arbeitgebern klären: Welche Abschlüsse werden für die Stelle wirklich verlangt? Quereinstieg ist oft möglich.",
+    "Anerkennung/Zulassung (z. B. Erzieher-Anerkennung) mit den Behörden klären.",
+    "Offen: Honorar-Untergrenze – brutto oder netto?",
+    "Offen: befristete Stellen und bezahlte Praktika – grundsätzlich okay?",
+    "Offen: Kündigungsfrist beim aktuellen Arbeitgeber.",
+    "Offen: Arbeit mit Musik, Senioren, Geflüchteten und gemischten Gruppen noch nicht entschieden."
   ]
 };
 
@@ -360,13 +367,13 @@ function loadAppData(storage, now){
 // ---------------------------------------------------------------------------
 // Search generator: portals, term groups, URL building (static links only)
 // ---------------------------------------------------------------------------
-const LOCATIONS = ["Leipzig","Markkleeberg","Schkeuditz","Taucha","Halle","Ohne Ortseinschränkung"];
+const LOCATIONS = ["Leipzig","Markkleeberg","Schkeuditz","Taucha","Halle","Grimma","Merseburg","Wurzen","Ohne Ortseinschränkung"];
 // Groups keep distinct concepts distinct on purpose (Hort ≠ Ganztagsangebote, Schulassistenz ≠ Schulbegleitung).
 const TERM_GROUPS = [
-  { group:"Kunst & Kreativ", terms:["Kunstpädagogik","Kreativpädagogik","Kunsttherapie","Museumspädagogik","Kulturelle Bildung"] },
-  { group:"Schule & Ganztag", terms:["Ganztagsangebote","Hort","Schulassistenz","Schulbegleitung","Bildungsbegleitung"] },
-  { group:"Sozial & Inklusion", terms:["Inklusionsassistenz","Sozialpädagogische Assistenz","Jugendhilfe","Erzieher"] },
-  { group:"Kurse & Workshops", terms:["Workshop-Leitung","Kursleitung","Ferienprogramm","Kreativkurs"] }
+  { group:"Kunst & Kreativ", terms:["Kunstpädagogik","Kreativpädagogik","Kunstvermittlung","Museumspädagogik","Kulturelle Bildung","Kunsttherapie"] },
+  { group:"Schule & Ganztag", terms:["Ganztagsangebote","Ganztagsbetreuung","Hort","Schulassistenz","Schulbegleitung","Integrationshelfer","Lernbegleitung"] },
+  { group:"Sozial & Inklusion", terms:["Inklusionsassistenz","Jugendhilfe","Projektassistenz","Mentoring"] },
+  { group:"Kurse & Workshops", terms:["Workshop-Leitung","Kursleitung","Kursleiter Kunst","Ferienprogramm","Kreativkurs","Kunstdozent"] }
 ];
 // URL patterns: "verified" means the parameter pattern is known and used deliberately.
 // "basic" means we honestly only open the portal page; the term is copied for pasting.
@@ -467,7 +474,7 @@ function assessOpportunity(o, track){
   let objective = "unknown", objectiveWhy = "Keine Stundenangabe. Bitte Umfang und Vertragsart in der Ausschreibung prüfen.";
   const h = hoursOf(o);
   if (h && track !== "all") {
-    const range = track === "replacement" ? [25, 35] : [8, 20];
+    const range = track === "replacement" ? [25, 35] : [2, 12];
     const tname = TRACKS[track].label;
     if (h.max < range[0]) {
       objective = "weak";
@@ -1678,7 +1685,7 @@ function renderSeq(){
 // ---------------------------------------------------------------------------
 const WELCOME_STEPS = [
   { title:"Was macht diese App?", text:"Sie sammelt deine Einrichtungen, Stellen-Hinweise und eigenen Ideen an einem Ort. Sie sucht nicht selbst im Netz und erfindet nichts. Alles, was du siehst, hast du eingetragen oder importiert." },
-  { title:"Zwei Richtungen", text:"Du kannst wählen: „Ersatz für aktuelle Stelle“ (etwa 25–35 Stunden, stabil) oder „Zusätzliche Tätigkeit“ (etwa 8–20 Stunden, flexibel, z. B. Honorar oder Workshops). Die App hilft dir beim Einordnen, blendet aber nichts aus." },
+  { title:"Zwei Richtungen", text:"Du kannst wählen: „Ersatz für aktuelle Stelle“ (etwa 25–35 Stunden, stabil, voll ab Sommer 2027) oder „Zusätzliche Tätigkeit“ (derzeit bis ca. 10–12 Stunden, flexibel, z. B. Honorar oder Workshops). Die App hilft dir beim Einordnen, blendet aber nichts aus." },
   { title:"Speichern & Verfolgen", text:"Jeder Eintrag bekommt Status und Notizen. Ungeprüfte Hinweise sind deutlich markiert. Fristen und Nachfass-Termine werden hervorgehoben. Alles bleibt auf diesem Gerät — sichere regelmäßig über „Mehr → Sicherung“." }
 ];
 let welcomeStep = 0;

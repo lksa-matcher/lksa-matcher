@@ -14,23 +14,24 @@
     "Honorarkraft",
     "Kunsttherapie",
     "Museumspädagogik",
-    "Theaterpädagogik",
     "Kulturvermittlung",
     "Kunstschule",
     "Kreativ Workshop",
     "Atelier Kinder",
     "Malkurs",
     "Kunstdozent",
-    "Freiberufliche Kursleitung"
+    "Freiberufliche Kursleitung",
+    "Integrationshelfer",
+    "Ganztagsbetreuung",
+    "Lernbegleitung",
+    "Projektassistenz",
+    "Ferienprogramm",
+    "Kunstvermittlerin"
   ],
   "locations": [
     {
       "wo": "Leipzig",
-      "umkreis": 30
-    },
-    {
-      "wo": "Halle (Saale)",
-      "umkreis": 15
+      "umkreis": 60
     }
   ],
   "angebotsarten": [
@@ -50,7 +51,7 @@
         "Kreative Berufe",
         "Teilzeit"
       ],
-      "geographicCoverage": "Deutschland (Abfrage: Leipzig +30 km, Halle +15 km)",
+      "geographicCoverage": "Deutschland (Abfrage: Leipzig +60 km)",
       "retrievalMethod": "api-unofficial",
       "apiEndpoint": "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs",
       "apiNote": "Inoffizieller, aber oeffentlicher Endpunkt, den die offizielle Jobsuche-Website selbst nutzt (Header X-API-Key: jobboerse-jobsuche). Kann sich aendern; alle API-Aufrufe sind in feed.py an einer Stelle isoliert (fetch_ba_jobs).",

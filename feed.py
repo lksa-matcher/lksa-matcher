@@ -34,6 +34,7 @@ RELEVANCE = [
     "kunst", "kreativ", "kultur", "museum", "theater", "werkstatt",
     "kurs", "workshop", "honorar", "therap", "ganztag", "erzieher",
     "sozial", "kita", "integration", "bildung", "jugend", "freizeit", "hort",
+    "mentor", "ferien", "dozent",
 ]
 
 # Places the search covers (Leipzig 30 km + Halle 15 km per the user plan).
@@ -115,7 +116,8 @@ def is_relevant(*texts):
 # Fit and qualification classifier (feedback from the user: show creative and
 # cultural work first, drop clearly unsuitable roles, show the qualification
 # requirement per opening). Profile: transferable skills in art and creative
-# education, no confirmed state-recognised qualification.
+# education with children, no confirmed state-recognised qualification, no
+# teaching/theatre/dance roles, no adult education.
 # ---------------------------------------------------------------------------
 EXCLUDE_TITLE = re.compile(
     r"schulleit|schuldirekt|rektor|schulleiter|sozialarbeiter|sozialp[aä]dagog|"
@@ -124,6 +126,7 @@ EXCLUDE_TITLE = re.compile(
     r"sachbearbeit|ingenieur|g[aä]rtner|fahrer|reinigung|hausmeister|heilp[aä]dagog|"
     r"heilerzieh|kinderpfleg|sozialassistent|ergotherap|logop|[aä]rztin|\barzt\b|"
     r"bibliothek|verwaltung|jurist|betreuungskraft|alltagsbegleit|erzieherin|"
+    r"erwachsenenbildung|theaterp[aä]dagog|tanzp[aä]dagog|tanzlehrer|theaterlehrer|"
     r"kita-leit|kitaleit|einrichtungsleit|bereichsleit|teamleit|gruppenleit|"
     r"stellvertretende|geschäftsführ|geschaeftsfuehr|direktor|koordinator|referent|"
     r"technische|veranstaltungstechnik|praktikum|praktikant|ausbildung\b|auszubildend|freiwilligendienst|bundesfreiwillig|fsj",
@@ -137,7 +140,7 @@ SUPPORT = re.compile(
     r"integrationsbegleit|schulbegleit|p[aä]dagogische mitarbeit|unterst[uü]tz", re.I)
 DEGREE_RE = re.compile(
     r"studium|hochschulabschluss|fachhochschul|bachelor|master\b|diplom|"
-    r"universit[aä]tsabschluss|staatlich anerkannt|abgeschlossene[nrs]?\s+(?:\w+\s+){0,3}"
+    r"universit[aä]tsabschluss|staatlich anerkannt|heilpraktiker|abgeschlossene[nrs]?\s+(?:\w+\s+){0,3}"
     r"(?:berufs)?(?:ausbildung|studium)|berufsabschluss|fachschul|abgeschlossene "
     r"(?:qualifikation|ausbildung)|qualifizierte[rn]? abschluss|anerkannte[rn]? abschluss", re.I)
 OPEN_RE = re.compile(
