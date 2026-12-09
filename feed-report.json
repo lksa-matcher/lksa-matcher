@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-09T17:00:41",
-  "opportunities": 1,
+  "ranAt": "2026-12-09T17:04:58",
+  "opportunities": 6,
   "perSource": {
-    "bundesagentur-jobsuche": 0,
+    "bundesagentur-jobsuche": 6,
     "stadt-leipzig-karriere": 0,
     "bkj-jobs": 0,
     "slice-jobboerse": 0,
@@ -12,7 +12,7 @@
     "stadt-halle": 0,
     "fiz-leipzig": 0,
     "geyserhaus": 0,
-    "kulturmanagement": 1,
+    "kulturmanagement": 0,
     "soziokultur-sachsen": 0
   },
   "errors": []
