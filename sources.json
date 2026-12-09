@@ -318,6 +318,24 @@
       "enabled": true,
       "lastChecked": "2026-12-09T12:50:27",
       "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "soziokultur-sachsen",
+      "name": "Soziokultur Sachsen Stellenboerse",
+      "url": "https://soziokultur-sachsen.de/service-foerderung/stellen-und-ausschreibungen",
+      "sourceType": "Landesverband Kultur",
+      "categories": [
+        "Soziokultur",
+        "Kulturelle Bildung"
+      ],
+      "geographicCoverage": "Sachsen (gefiltert: Raum Leipzig)",
+      "retrievalMethod": "html-page",
+      "termsChecked": "Oeffentliche Stellenseite des Landesverbands, ein Abruf pro Tag.",
+      "robotsChecked": "robots.txt sperrt nur /typo3/ (2026-12-09)",
+      "reliability": "mittel bis hoch",
+      "enabled": true,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
     }
   ]
 }

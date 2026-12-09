@@ -40,7 +40,7 @@ TARGET_PLACES = [
     "leipzig", "halle", "markkleeberg", "schkeuditz", "taucha", "grimma",
     "wurzen", "rötha", "rotha", "rackwitz", "landsberg", "merseburg",
     "eisleben", "delitzsch", "borna", "geithain", "bennewitz", "borsdorf",
-    "zwenkau", "markranstädt", "böhlen", "boehlen", "naunhof", "brandis",
+    "zwenkau", "gro\u00dfp\u00f6sna", "grosspoesna", "p\u00f6sna", "markranstädt", "böhlen", "boehlen", "naunhof", "brandis",
     "krostitz", "wiedemar", "trebsen", "sachsen",
 ]
 
@@ -595,6 +595,38 @@ def collect_kulturmanagement(add, errors):
     return n
 
 
+# ---------------------------------------------------------------------------
+# Soziokultur Sachsen (Landesverband) - Stellenboerse of socio-cultural centres
+# One page, text blocks "Stellenausschreibung <Titel> Anbieter: .. Ort: .. "
+# ---------------------------------------------------------------------------
+SOZIO_URL = "https://soziokultur-sachsen.de/service-foerderung/stellen-und-ausschreibungen"
+SOZIO_RE = re.compile(
+    r"Stellenausschreibung\s+(.+?)\s+Anbieter:\s+(.+?)\s+Ort:\s+(.+?)\s+(?:Beginn|Bewerbung bis|Arbeitszeit)", re.S)
+
+
+def collect_soziokultur(add, errors):
+    n = 0
+    try:
+        html = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", http_get(SOZIO_URL), flags=re.S)
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+        for title, provider, place in SOZIO_RE.findall(text):
+            title, provider, place = title.strip(), provider.strip(), place.strip()
+            if len(title) > 140 or not in_target_area(place, provider):
+                continue
+            blk = text[text.find(title):text.find(title) + 500]
+            dm = re.search(r"Bewerbung bis:\s*(\d{2}\.\d{2}\.\d{4})", blk)
+            o = opp("sozio", "Soziokultur Sachsen", slugify(provider + "-" + title, 60),
+                    title + " (" + provider + ")", SOZIO_URL,
+                    provider + ", " + place + ".", place,
+                    parse_de_date(dm.group(1)) if dm else None)
+            o["_text"] = blk
+            if add(o, provider):
+                n += 1
+    except Exception as e:
+        errors.append("soziokultur-sachsen: %s" % e)
+    return n
+
+
 SCRAPERS = {
     "stadt-leipzig-karriere": collect_stadt_leipzig,
     "bkj-jobs": collect_bkj,
@@ -606,13 +638,14 @@ SCRAPERS = {
     "fiz-leipzig": collect_fiz,
     "geyserhaus": collect_geyserhaus,
     "kulturmanagement": collect_kulturmanagement,
+    "soziokultur-sachsen": collect_soziokultur,
 }
 
 SOURCE_LABELS = {"ba": "Bundesagentur", "stadt": "Stadt Leipzig",
                  "lh": "Lebenshilfe", "slice": "SLICE", "awo": "AWO",
                  "bkj": "BKJ", "diakonie": "Diakonie", "halle": "Stadt Halle",
                  "fiz": "FIZ Leipzig", "geyser": "GeyserHaus",
-                 "km": "kulturmanagement.net"}
+                 "km": "kulturmanagement.net", "sozio": "Soziokultur Sachsen"}
 
 
 # ---------------------------------------------------------------------------
