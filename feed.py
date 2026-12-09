@@ -710,9 +710,12 @@ def main():
 
     # firstSeen bookkeeping: keep the first-seen time of known ids, stamp new ones
     old = {}
+    old_retire = set()
     try:
         with open(here + "/data.json", encoding="utf-8") as f:
-            for o in json.load(f).get("opportunities", []):
+            prev = json.load(f)
+            old_retire = set(prev.get("retire", []))
+            for o in prev.get("opportunities", []):
                 old[o["id"]] = o.get("firstSeen")
     except Exception:
         pass
@@ -734,7 +737,7 @@ def main():
         "organisations": [],
         "opportunities": sorted(seen.values(), key=lambda o: o["id"]),
         "sourceLabels": SOURCE_LABELS,
-        "retire": sorted(i for i in old if i not in seen),
+        "retire": sorted((old_retire | {i for i in old if i not in seen}) - set(seen)),
         "haul": {
             "ranAt": now_iso,
             "total": len(seen),
