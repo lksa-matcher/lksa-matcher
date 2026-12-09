@@ -134,7 +134,7 @@ EXCLUDE_TITLE = re.compile(
     r"ganztag|nachhilfe|schulsozial|erwachsene|senior|altenbetreu|demenz|facharzt|[aä]rztin|[aä]rzt\b|\bleiter(?:in)?\b|\bleitung\b|programmverantwortlich|kaufm[aä]nnisch|sanit[aä]r|fenster|trockenbau|innenausbau|governance|technische|veranstaltungstechnik|praktikum|praktikant|ausbildung\b|auszubildend|freiwilligendienst|bundesfreiwillig|fsj",
     re.I)
 CREATIVE = re.compile(
-    r"kunst|kreativ|k[uü]nstler|museum|theater|kultur|workshop|werkstatt|atelier|"
+    r"kunst(?!stoff)|kreativ|k[uü]nstler|museum|theater|kultur|workshop|werkstatt|atelier|"
     r"musik|tanz|gestalt|malen|mal(kurs|schule)|t[oö]pfer|handwerk|ausstellung|"
     r"kursleit|dozent|honorar|freiberuf|vermittl|film|foto|design", re.I)
 SUPPORT = re.compile(
@@ -155,8 +155,10 @@ OPEN_RE = re.compile(
 
 ROLE_TITLE = re.compile(
     r"mentor|\bpate\b|patenschaft|freizeit|jugendtreff|jugendclub|ferienprogramm|"
-    r"ferienbetreu|ferienangebot|ferienspiel|kunst|kreativ|k[uü]nstler|museumsp|kulturvermittl|"
-    r"kursleit|workshop|atelier|malkurs|malschule|betreuung|betreuer", re.I)
+    r"ferienbetreu|ferienangebot|ferienspiel|kunst(?!stoff)|kreativ|k[uü]nstler|museumsp|kulturvermittl|"
+    r"kursleit|workshop|atelier|malkurs|malschule", re.I)
+BETREU = re.compile(r"betreuung|betreuer", re.I)
+CHILD_CTX = re.compile(r"kinder|jugend|freizeit|ferien|wohngruppe|kita\b|heim\b|unterkunft|unterkünfte|lebenshilfe|diakonie", re.I)
 PROJECT_ASSIST = re.compile(r"projektassistenz|projektmitarbeit", re.I)
 NONPROFIT = re.compile(
     r"\bverein|e\.\s?v\.|diakon|caritas|ggmbh|gemeinn[uü]tzig|stiftung|\bawo\b|\bdrk\b|"
@@ -177,11 +179,13 @@ def classify(title, text, source_has_text):
     hay = title + " " + text
     # Default-deny: the TITLE must positively name one of the wanted role families.
     if not ROLE_TITLE.search(title):
-        if not (PROJECT_ASSIST.search(title) and NONPROFIT.search(hay)):
+        ok = (PROJECT_ASSIST.search(title) and NONPROFIT.search(hay)) or \
+             (BETREU.search(title) and CHILD_CTX.search(hay))
+        if not ok:
             return True, 0, "", "", 0
     if CREATIVE.search(hay):
         fit = 3 if CREATIVE.search(title) else 2
-    elif ROLE_TITLE.search(title):
+    elif True:
         fit = 2
     else:
         fit = 0
