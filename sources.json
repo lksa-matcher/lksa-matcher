@@ -31,7 +31,7 @@
   "locations": [
     {
       "wo": "Leipzig",
-      "umkreis": 60
+      "umkreis": 25
     }
   ],
   "angebotsarten": [
@@ -338,5 +338,10 @@
       "lastChecked": "2026-12-09T16:37:09",
       "lastSuccessfulRetrieval": "2026-12-09T16:37:09"
     }
-  ]
+  ],
+  "homeArea": {
+    "wo": "Leipzig",
+    "umkreis": 25,
+    "hinweis": "Heimatregion und Radius in km (Luftlinie ab Ort). Konservativ fuer ca. 1 Stunde oeffentliche Verkehrsmittel. Aenderbar ohne Code: hier oder beim manuellen Start des Workflows."
+  }
 }

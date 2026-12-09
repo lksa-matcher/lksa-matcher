@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: "30 5 * * *"   # every morning, 06:30 CET / 07:30 CEST
   workflow_dispatch:
+    inputs:
+      home:
+        description: "Heimatort (leer = sources.json)"
+        required: false
+        default: ""
+      radius_km:
+        description: "Radius in km (leer = sources.json)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -17,6 +26,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run feed
+        env:
+          FEED_HOME: ${{ github.event.inputs.home }}
+          FEED_RADIUS_KM: ${{ github.event.inputs.radius_km }}
         run: python3 feed.py
       - name: Commit updated data
         run: |

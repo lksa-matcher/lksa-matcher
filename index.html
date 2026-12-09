@@ -1668,7 +1668,13 @@ function checkDataJson(manual){
       return;
     }
     const count = (Array.isArray(incoming.organisations) ? incoming.organisations.length : 0) + (Array.isArray(incoming.opportunities) ? incoming.opportunities.length : 0);
-    showDataUpdate(incoming, version, count);
+    // Auto-apply: the merge is non-destructive (adds new ids, retires only untouched listings) and a backup is made first.
+    makeAutoBackup("vor_update");
+    const added = mergeDataJson(DATA, incoming);
+    DATA.settings.dataVersion = version;
+    DATA.settings.postponedDataVersion = null;
+    if (save()) addNotice("success", "Automatisch aktualisiert: " + added.opportunities + " Änderungen in der Liste. Eigene Notizen und Status bleiben erhalten.");
+    render();
   }).catch(() => {
     if (manual && statusEl) statusEl.textContent = " Gerade keine Verbindung oder keine data.json gefunden.";
   });

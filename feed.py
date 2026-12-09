@@ -19,6 +19,7 @@ Manual sources stay in sources.json as manual-link records and are not
 retrieved; their registry entries say why.
 """
 import json
+import os
 import re
 import sys
 import time
@@ -37,13 +38,12 @@ RELEVANCE = [
     "mentor", "ferien", "dozent",
 ]
 
-# Places the search covers (Leipzig 30 km + Halle 15 km per the user plan).
+# Places the non-BA sources may cover: only close to Leipzig (about one hour or less by public transport, conservative).
 TARGET_PLACES = [
-    "leipzig", "halle", "markkleeberg", "schkeuditz", "taucha", "grimma",
-    "wurzen", "rötha", "rotha", "rackwitz", "landsberg", "merseburg",
-    "eisleben", "delitzsch", "borna", "geithain", "bennewitz", "borsdorf",
-    "zwenkau", "gro\u00dfp\u00f6sna", "grosspoesna", "p\u00f6sna", "markranstädt", "böhlen", "boehlen", "naunhof", "brandis",
-    "krostitz", "wiedemar", "trebsen", "sachsen",
+    "leipzig", "markkleeberg", "schkeuditz", "taucha", "rackwitz", "rötha",
+    "rotha", "delitzsch", "borsdorf", "zwenkau", "gro\u00dfp\u00f6sna",
+    "grosspoesna", "p\u00f6sna", "markranstädt", "böhlen", "boehlen",
+    "naunhof", "brandis", "krostitz", "wiedemar", "bennewitz",
 ]
 
 GERMAN_MONTHS = {
@@ -129,7 +129,7 @@ EXCLUDE_TITLE = re.compile(
     r"erwachsenenbildung|theaterp[aä]dagog|tanzp[aä]dagog|tanzlehrer|theaterlehrer|"
     r"kita-leit|kitaleit|einrichtungsleit|bereichsleit|teamleit|gruppenleit|"
     r"stellvertretende|geschäftsführ|geschaeftsfuehr|direktor|koordinator|referent|"
-    r"technische|veranstaltungstechnik|praktikum|praktikant|ausbildung\b|auszubildend|freiwilligendienst|bundesfreiwillig|fsj",
+    r"senior|altenbetreu|demenz|facharzt|[aä]rztin|[aä]rzt\b|\bleiter(?:in)?\b|\bleitung\b|programmverantwortlich|kaufm[aä]nnisch|sanit[aä]r|fenster|trockenbau|innenausbau|governance|technische|veranstaltungstechnik|praktikum|praktikant|ausbildung\b|auszubildend|freiwilligendienst|bundesfreiwillig|fsj",
     re.I)
 CREATIVE = re.compile(
     r"kunst|kreativ|k[uü]nstler|museum|theater|kultur|workshop|werkstatt|atelier|"
@@ -151,6 +151,19 @@ OPEN_RE = re.compile(
     r"erfahrung\s+(?:in|mit)\s+[^.]{0,40}\s+gen[uü]gt|keine vorkenntnisse", re.I)
 
 
+ROLE_TITLE = re.compile(
+    r"schulbegleit|schulassistenz|schulhelfer|integrationshelf|integrationsbegleit|"
+    r"inklusionsassist|inklusionshelf|inklusionsbegleit|einzelfallhilf|kitabegleit|"
+    r"lernbegleit|ganztag|hortbetreu|nachmittagsbetreu|kinderbetreu|ferienprogramm|"
+    r"ferienbetreu|ferienangebot|kunst|kreativ|k[uü]nstler|museumsp|kulturvermittl|"
+    r"kursleit|workshop|atelier|malkurs|malschule|p[aä]dagogische[rn]?\s+(?:mitarbeit|hilfs|assistenz)|"
+    r"betreuung|betreuer", re.I)
+PROJECT_ASSIST = re.compile(r"projektassistenz|projektmitarbeit", re.I)
+NONPROFIT = re.compile(
+    r"\bverein|e\.\s?v\.|diakon|caritas|ggmbh|gemeinn[uü]tzig|stiftung|\bawo\b|\bdrk\b|"
+    r"lebenshilfe|soziokultur|jugendhilfe|jugendarbeit|kinder|inklusion|kulturverein", re.I)
+
+
 def snippet(m, text, width=70):
     if not m:
         return ""
@@ -163,6 +176,10 @@ def classify(title, text, source_has_text):
     if EXCLUDE_TITLE.search(title):
         return True, 0, "", "", 0
     hay = title + " " + text
+    # Default-deny: the TITLE must positively name one of the wanted role families.
+    if not ROLE_TITLE.search(title):
+        if not (PROJECT_ASSIST.search(title) and NONPROFIT.search(hay)):
+            return True, 0, "", "", 0
     if CREATIVE.search(hay):
         fit = 3 if CREATIVE.search(title) else 2
     elif SUPPORT.search(hay):
@@ -276,6 +293,11 @@ def ba_to_opportunity(job):
 def collect_bundesagentur(registry, add, errors):
     terms = registry["terms"]
     locations = registry["locations"]
+    home = registry.get("homeArea") or {}
+    wo = os.environ.get("FEED_HOME") or home.get("wo")
+    km = os.environ.get("FEED_RADIUS_KM") or home.get("umkreis")
+    if wo and km:
+        locations = [{"wo": wo, "umkreis": int(km)}]
     arten = registry.get("angebotsarten", [1])
     since = registry.get("veroeffentlichtseitTage", 100)
     n = 0
