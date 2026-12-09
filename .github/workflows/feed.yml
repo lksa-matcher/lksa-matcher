@@ -17,6 +17,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: feed
+  cancel-in-progress: false
+
 jobs:
   feed:
     runs-on: ubuntu-latest
@@ -39,5 +43,6 @@ jobs:
             echo "no changes"
           else
             git commit -m "Daily feed update $(date -u +%Y-%m-%d)"
+            git pull --rebase origin main
             git push
           fi
