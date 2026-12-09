@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-09T12:53",
+  "version": "2026-12-09T12:58",
   "note": "Automatisch aktualisiert (Quellen: siehe Quellenangabe je Eintrag). Nur neue IDs werden uebernommen, nichts wird ueberschrieben.",
   "organisations": [],
   "opportunities": [
@@ -89,7 +89,24 @@
       "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
-      "id": "slice-landesb-hnen-sachsen-gmbh-besetzt-ab-dem-01-08-2-7487",
+      "id": "km-66934",
+      "organisationId": null,
+      "title": "Mitarbeiter*in Besucherservice, Ticketing und Großkundenbetreuung",
+      "url": "https://www.kulturmanagement.net/Stellenmarkt/Mitarbeiter-in-Besucherservice-Ticketing-und-Grosskundenbetreuung,66934",
+      "description": "Kultur-Stellenmarkt, Region Sachsen (genauer Ort in der Anzeige). Quelle: kulturmanagement.net (automatisch uebernommen, bitte pruefen).",
+      "track": "unclear",
+      "hoursMin": null,
+      "hoursMax": null,
+      "location": "Sachsen",
+      "deadline": "2026-12-16",
+      "fit": 2,
+      "qualLevel": "unknown",
+      "qualNote": "Anforderung steht nur in der Anzeige (hier nur der Titel gelesen). Bitte dort pruefen.",
+      "rank": 21,
+      "firstSeen": "2026-12-09T12:58:36Z"
+    },
+    {
+      "id": "slice-landesb-hnen-sachsen-gmbh-besetzt-ab-dem-01-08-2-38915",
       "organisationId": null,
       "title": "Landesbühnen Sachsen GmbH besetzt ab dem 01.08.2027 die Position Leiter*in Tanzcompany (m/w/d).",
       "url": "https://jobs.landesbuehnen-sachsen.de/Leiterin-Tanzcompany-mwd-de-j118.html",
@@ -103,7 +120,24 @@
       "qualLevel": "unknown",
       "qualNote": "Anforderung steht nur in der Anzeige (hier nur der Titel gelesen). Bitte dort pruefen.",
       "rank": 31,
-      "firstSeen": "2026-12-09T12:53:10Z"
+      "firstSeen": "2026-12-09T12:58:36Z"
+    },
+    {
+      "id": "sozio-soziokulturellen-zentrum-kuhstall-e-v-programmverantwortlich",
+      "organisationId": null,
+      "title": "Programmverantwortliche/r (m/w/d (Soziokulturellen Zentrum KuHstall e. V)",
+      "url": "https://soziokultur-sachsen.de/service-foerderung/stellen-und-ausschreibungen",
+      "description": "Soziokulturellen Zentrum KuHstall e. V, Großpösna. Quelle: Soziokultur Sachsen (automatisch uebernommen, bitte pruefen).",
+      "track": "unclear",
+      "hoursMin": null,
+      "hoursMax": null,
+      "location": "Großpösna",
+      "deadline": "2026-12-31",
+      "fit": 3,
+      "qualLevel": "unknown",
+      "qualNote": "In der Anzeige steht keine klare Anforderung. Beim Arbeitgeber nachfragen.",
+      "rank": 31,
+      "firstSeen": "2026-12-09T12:58:36Z"
     }
   ],
   "sourceLabels": {
@@ -117,52 +151,23 @@
     "halle": "Stadt Halle",
     "fiz": "FIZ Leipzig",
     "geyser": "GeyserHaus",
-    "km": "kulturmanagement.net"
+    "km": "kulturmanagement.net",
+    "sozio": "Soziokultur Sachsen"
   },
   "retire": [
-    "awo-pflegefachkraft-im-ambulanten-bereich-m-w-d",
-    "ba-10000-1206033794-S",
-    "ba-10000-1208604786-S",
-    "ba-10001-1000260482-S",
-    "ba-10001-1004006142-S",
-    "ba-10001-1004078047-S",
-    "ba-10001-1004101141-S",
-    "ba-10001-1004111293-S",
-    "ba-10001-1004129140-S",
-    "ba-14751-386A357-S",
-    "ba-17998-k60099.3856-S",
-    "ba-17998-k60099.3893-S",
-    "fiz-p-dagogische-fachkraft-mit-heilp-dagogischer-qua",
-    "geyser-stelle-sozialarbeiter-sozialp-dagoge",
-    "halle-6WH34ESPK",
-    "lh-109",
-    "lh-139",
-    "lh-154",
-    "lh-183",
-    "lh-184",
-    "slice-landesb-hnen-sachsen-gmbh-besetzt-ab-dem-01-08-2-65612",
-    "slice-theater-der-jungen-welt-leipzig-sucht-technische-43347",
-    "stadt-j2470",
-    "stadt-j2490",
-    "stadt-j2518",
-    "stadt-j2532",
-    "stadt-j2540",
-    "stadt-j2559",
-    "stadt-j2563",
-    "stadt-j2565",
-    "stadt-j2568",
-    "stadt-j2571",
-    "stadt-j2573"
+    "slice-landesb-hnen-sachsen-gmbh-besetzt-ab-dem-01-08-2-7487"
   ],
   "haul": {
-    "ranAt": "2026-12-09T12:53:10Z",
-    "total": 6,
-    "newCount": 1,
+    "ranAt": "2026-12-09T12:58:36Z",
+    "total": 8,
+    "newCount": 3,
     "newIds": [
-      "slice-landesb-hnen-sachsen-gmbh-besetzt-ab-dem-01-08-2-7487"
+      "km-66934",
+      "slice-landesb-hnen-sachsen-gmbh-besetzt-ab-dem-01-08-2-38915",
+      "sozio-soziokulturellen-zentrum-kuhstall-e-v-programmverantwortlich"
     ],
-    "removedCount": 33,
-    "droppedByFilter": 40,
+    "removedCount": 1,
+    "droppedByFilter": 41,
     "perSource": {
       "bundesagentur-jobsuche": 5,
       "stadt-leipzig-karriere": 0,
@@ -174,7 +179,8 @@
       "stadt-halle": 0,
       "fiz-leipzig": 0,
       "geyserhaus": 0,
-      "kulturmanagement": 0
+      "kulturmanagement": 1,
+      "soziokultur-sachsen": 1
     }
   }
 }
