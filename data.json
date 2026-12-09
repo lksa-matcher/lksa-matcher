@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-09T13:30",
+  "version": "2026-12-09T12:47",
   "note": "Automatisch aktualisiert (Quellen: siehe Quellenangabe je Eintrag). Nur neue IDs werden uebernommen, nichts wird ueberschrieben.",
   "organisations": [],
   "opportunities": [
@@ -13,7 +13,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-10000-1206033564-S",
@@ -25,7 +26,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Landsberg bei Halle, Saale",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-10000-1206033794-S",
@@ -37,7 +39,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Halle (Saale)",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-10000-1208604786-S",
@@ -49,7 +52,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Halle (Saale)",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-10001-1000260482-S",
@@ -61,7 +65,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-10001-1003380714-S",
@@ -73,7 +78,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-10001-1003724268-S",
@@ -85,7 +91,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-10001-1003794624-S",
@@ -97,7 +104,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-10001-1003956754-S",
@@ -109,7 +117,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Halle (Saale)",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-10001-1004006142-S",
@@ -121,7 +130,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Grimma",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-10001-1004078047-S",
@@ -133,7 +143,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Grimma",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-10001-1004101141-S",
@@ -145,7 +156,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Wurzen",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-10001-1004111293-S",
@@ -157,7 +169,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-10001-1004129140-S",
@@ -169,7 +182,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-14751-386A357-S",
@@ -181,7 +195,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Rötha",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-17998-k60099.3856-S",
@@ -193,7 +208,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "ba-17998-k60099.3893-S",
@@ -205,7 +221,47 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Halle (Saale)",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
+    },
+    {
+      "id": "fiz-p-dagogische-fachkraft-mit-heilp-dagogischer-qua",
+      "organisationId": null,
+      "title": "Pädagogische Fachkraft mit heilpädagogischer Qualifikation (m/w/d)",
+      "url": "https://fiz-leipzig.de/jobs/paedagogische-fachkraft-mit-heilpaedagogischer-qualifikation-m-w-d/",
+      "description": "FIZ Leipzig (Kinder- und Jugendhilfe). Quelle: FIZ Leipzig (automatisch uebernommen, bitte pruefen).",
+      "track": "unclear",
+      "hoursMin": null,
+      "hoursMax": null,
+      "location": "Leipzig",
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
+    },
+    {
+      "id": "geyser-stelle-sozialarbeiter-sozialp-dagoge",
+      "organisationId": null,
+      "title": "Schulsozialarbeit: Sozialarbeiter/Sozialpädagoge (w/m/d) (GeyserHaus e.V.)",
+      "url": "https://www.geyserhaus.de/stellenausschreibung/",
+      "description": "GeyserHaus e.V., Leipziger Norden. Beginn ab 01.01.2027. Quelle: GeyserHaus Leipzig (automatisch uebernommen, bitte pruefen).",
+      "track": "unclear",
+      "hoursMin": null,
+      "hoursMax": null,
+      "location": "Leipzig",
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
+    },
+    {
+      "id": "halle-6WH34ESPK",
+      "organisationId": null,
+      "title": "Bibliotheksangestellter (m/w/d) und Assistenz (E 5 TVöD) (334/2026)",
+      "url": "https://halle.de/6WH34ESPK/bibliotheksangestellter-mwd-und-assistenz-e-5-tvoed-3342026",
+      "description": "Stadt Halle (Saale). Quelle: Stadt Halle (Saale) (automatisch uebernommen, bitte pruefen).",
+      "track": "unclear",
+      "hoursMin": null,
+      "hoursMax": null,
+      "location": "Halle (Saale)",
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "lh-109",
@@ -217,7 +273,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "lh-139",
@@ -229,7 +286,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "lh-154",
@@ -241,7 +299,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "lh-183",
@@ -253,7 +312,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "lh-184",
@@ -265,10 +325,11 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
-      "id": "slice-landesb-hnen-sachsen-gmbh-besetzt-ab-dem-01-08-2-74646",
+      "id": "slice-landesb-hnen-sachsen-gmbh-besetzt-ab-dem-01-08-2-65612",
       "organisationId": null,
       "title": "Landesbühnen Sachsen GmbH besetzt ab dem 01.08.2027 die Position Leiter*in Tanzcompany (m/w/d).",
       "url": "https://jobs.landesbuehnen-sachsen.de/Leiterin-Tanzcompany-mwd-de-j118.html",
@@ -277,10 +338,11 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Radebeul",
-      "deadline": "2026-12-10"
+      "deadline": "2026-12-10",
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
-      "id": "slice-theater-der-jungen-welt-leipzig-sucht-technische-47409",
+      "id": "slice-theater-der-jungen-welt-leipzig-sucht-technische-43347",
       "organisationId": null,
       "title": "Theater der Jungen Welt Leipzig sucht Technische Leitung (m/w/d)",
       "url": "https://www.theaterderjungenweltleipzig.de/ueber-uns/jobs",
@@ -289,7 +351,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": "2027-01-10"
+      "deadline": "2027-01-10",
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "stadt-j2470",
@@ -301,7 +364,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "stadt-j2490",
@@ -313,7 +377,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "stadt-j2518",
@@ -325,7 +390,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "stadt-j2532",
@@ -337,7 +403,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "stadt-j2540",
@@ -349,7 +416,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "stadt-j2559",
@@ -361,7 +429,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "stadt-j2563",
@@ -373,7 +442,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "stadt-j2565",
@@ -385,7 +455,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "stadt-j2568",
@@ -397,7 +468,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "stadt-j2571",
@@ -409,7 +481,8 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     },
     {
       "id": "stadt-j2573",
@@ -421,7 +494,47 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Leipzig",
-      "deadline": null
+      "deadline": null,
+      "firstSeen": "2026-12-09T12:47:16Z"
     }
-  ]
+  ],
+  "sourceLabels": {
+    "ba": "Bundesagentur",
+    "stadt": "Stadt Leipzig",
+    "lh": "Lebenshilfe",
+    "slice": "SLICE",
+    "awo": "AWO",
+    "bkj": "BKJ",
+    "diakonie": "Diakonie",
+    "halle": "Stadt Halle",
+    "fiz": "FIZ Leipzig",
+    "geyser": "GeyserHaus",
+    "km": "kulturmanagement.net"
+  },
+  "haul": {
+    "ranAt": "2026-12-09T12:47:16Z",
+    "total": 38,
+    "newCount": 5,
+    "newIds": [
+      "fiz-p-dagogische-fachkraft-mit-heilp-dagogischer-qua",
+      "geyser-stelle-sozialarbeiter-sozialp-dagoge",
+      "halle-6WH34ESPK",
+      "slice-landesb-hnen-sachsen-gmbh-besetzt-ab-dem-01-08-2-65612",
+      "slice-theater-der-jungen-welt-leipzig-sucht-technische-43347"
+    ],
+    "removedCount": 2,
+    "perSource": {
+      "bundesagentur-jobsuche": 16,
+      "stadt-leipzig-karriere": 11,
+      "bkj-jobs": 0,
+      "slice-jobboerse": 2,
+      "awo-leipzig": 1,
+      "lebenshilfe-leipzig": 5,
+      "diakonie-leipzig": 0,
+      "stadt-halle": 1,
+      "fiz-leipzig": 1,
+      "geyserhaus": 1,
+      "kulturmanagement": 0
+    }
+  }
 }

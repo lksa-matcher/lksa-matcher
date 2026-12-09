@@ -49,8 +49,8 @@
       "robotsChecked": "n/a (API-Endpunkt, kein HTML-Scraping)",
       "reliability": "hoch (groesste Stellendatenbank Deutschlands), aber inoffiziell",
       "enabled": true,
-      "lastChecked": "2026-12-09T13:29:22",
-      "lastSuccessfulRetrieval": "2026-12-09T13:29:22"
+      "lastChecked": "2026-12-09T12:45:15",
+      "lastSuccessfulRetrieval": "2026-12-09T12:45:15"
     },
     {
       "sourceId": "karriere-sachsen",
@@ -88,8 +88,8 @@
       "robotsChecked": "robots.txt erlaubt / (geprueft 2026-12-09); nur saubere Pfade abgerufen",
       "reliability": "hoch, offiziell",
       "enabled": true,
-      "lastChecked": "2026-12-09T13:29:22",
-      "lastSuccessfulRetrieval": "2026-12-09T13:29:22"
+      "lastChecked": "2026-12-09T12:45:15",
+      "lastSuccessfulRetrieval": "2026-12-09T12:45:15"
     },
     {
       "sourceId": "lasub",
@@ -124,8 +124,8 @@
       "robotsChecked": "keine robots.txt vorhanden (404) = keine robots-Auflagen; Liste oeffentlich (2026-12-09)",
       "reliability": "hoch, fachspezifisch",
       "enabled": true,
-      "lastChecked": "2026-12-09T13:29:22",
-      "lastSuccessfulRetrieval": "2026-12-09T13:29:22"
+      "lastChecked": "2026-12-09T12:45:15",
+      "lastSuccessfulRetrieval": "2026-12-09T12:45:15"
     },
     {
       "sourceId": "getbaito",
@@ -165,8 +165,8 @@
       "robotsChecked": "robots.txt erlaubt alles ausser wp-admin (geprueft 2026-12-09)",
       "reliability": "mittel",
       "enabled": true,
-      "lastChecked": "2026-12-09T13:29:22",
-      "lastSuccessfulRetrieval": "2026-12-09T13:29:22"
+      "lastChecked": "2026-12-09T12:45:15",
+      "lastSuccessfulRetrieval": "2026-12-09T12:45:15"
     },
     {
       "sourceId": "korff-care-leipzig",
@@ -200,8 +200,8 @@
       "robotsChecked": "robots.txt: alles erlaubt (2026-12-09)",
       "reliability": "direkter Arbeitgeber",
       "enabled": true,
-      "lastChecked": null,
-      "lastSuccessfulRetrieval": null
+      "lastChecked": "2026-12-09T12:45:15",
+      "lastSuccessfulRetrieval": "2026-12-09T12:45:15"
     },
     {
       "sourceId": "lebenshilfe-leipzig",
@@ -218,8 +218,8 @@
       "robotsChecked": "robots.txt sperrt nur Backend-Pfade (/administrator, /api u.a.); /jobs erlaubt (2026-12-09)",
       "reliability": "direkter Arbeitgeber",
       "enabled": true,
-      "lastChecked": "2026-12-09T13:29:22",
-      "lastSuccessfulRetrieval": "2026-12-09T13:29:22"
+      "lastChecked": "2026-12-09T12:45:15",
+      "lastSuccessfulRetrieval": "2026-12-09T12:45:15"
     },
     {
       "sourceId": "awo-leipzig",
@@ -236,8 +236,8 @@
       "robotsChecked": "robots.txt: Disallow leer = alles erlaubt (geprueft 2026-12-09)",
       "reliability": "direkter Arbeitgeber",
       "enabled": true,
-      "lastChecked": "2026-12-09T13:29:22",
-      "lastSuccessfulRetrieval": "2026-12-09T13:29:22"
+      "lastChecked": "2026-12-09T12:45:15",
+      "lastSuccessfulRetrieval": "2026-12-09T12:45:15"
     },
     {
       "sourceId": "stadt-halle",
@@ -253,8 +253,8 @@
       "robotsChecked": "robots.txt sperrt nur /typo3/ (2026-12-09)",
       "reliability": "hoch, offiziell",
       "enabled": true,
-      "lastChecked": null,
-      "lastSuccessfulRetrieval": null
+      "lastChecked": "2026-12-09T12:45:15",
+      "lastSuccessfulRetrieval": "2026-12-09T12:45:15"
     },
     {
       "sourceId": "fiz-leipzig",
@@ -271,8 +271,8 @@
       "robotsChecked": "robots.txt ohne Sperre (2026-12-09)",
       "reliability": "mittel",
       "enabled": true,
-      "lastChecked": null,
-      "lastSuccessfulRetrieval": null
+      "lastChecked": "2026-12-09T12:45:15",
+      "lastSuccessfulRetrieval": "2026-12-09T12:45:15"
     },
     {
       "sourceId": "geyserhaus",
@@ -289,8 +289,8 @@
       "robotsChecked": "robots.txt sperrt nur /wp-admin/ (2026-12-09)",
       "reliability": "mittel",
       "enabled": true,
-      "lastChecked": null,
-      "lastSuccessfulRetrieval": null
+      "lastChecked": "2026-12-09T12:45:15",
+      "lastSuccessfulRetrieval": "2026-12-09T12:45:15"
     },
     {
       "sourceId": "kulturmanagement",
@@ -307,7 +307,7 @@
       "robotsChecked": "robots.txt sperrt fuer allgemeine Agenten nur /*crawl=no (2026-12-09)",
       "reliability": "mittel (Ort steht nur in der Anzeige)",
       "enabled": true,
-      "lastChecked": null,
+      "lastChecked": "2026-12-09T12:45:15",
       "lastSuccessfulRetrieval": null
     }
   ]
