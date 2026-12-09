@@ -1,7 +1,7 @@
 /* Service worker: offline support for the Leipzig KSA Matcher.
    Strategy: app shell cached (cache-first, update in background),
    data.json always network-first so updates are never blocked. */
-const CACHE = "lksa-matcher-v3.0";
+const CACHE = "lksa-matcher-v3.1";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", event => {

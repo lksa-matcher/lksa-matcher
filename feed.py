@@ -32,7 +32,7 @@ RELEVANCE = [
     "schul", "assistenz", "begleitung", "inklusion", "pädagog", "paedagog",
     "kunst", "kreativ", "kultur", "museum", "theater", "werkstatt",
     "kurs", "workshop", "honorar", "therap", "ganztag", "erzieher",
-    "sozial", "integration", "bildung", "jugend", "freizeit", "hort",
+    "sozial", "kita", "integration", "bildung", "jugend", "freizeit", "hort",
 ]
 
 # Places the search covers (Leipzig 30 km + Halle 15 km per the user plan).
@@ -61,13 +61,13 @@ PAGE_SIZE = 50
 MAX_PAGES = 4
 
 
-def http_get(url, headers=None, timeout=30):
+def http_get(url, headers=None, timeout=30, encoding="utf-8"):
     h = dict(UA)
     if headers:
         h.update(headers)
     req = urllib.request.Request(url, headers=h)
     with urllib.request.urlopen(req, timeout=timeout) as res:
-        return res.read().decode("utf-8", errors="replace")
+        return res.read().decode(encoding, errors="replace")
 
 
 def strip_tags(s):
@@ -361,13 +361,165 @@ def collect_lebenshilfe(add, errors):
     return n
 
 
+# ---------------------------------------------------------------------------
+# Diakonie Leipzig - schema.org JobPosting feed (jobs.feed.json), robots: all
+# allowed, site publishes llms.txt pointing to the feed on purpose
+# ---------------------------------------------------------------------------
+DIAKONIE_FEED = "https://akademiker.soziale-arbeit-leipzig.de/jobs.feed.json"
+
+
+def collect_diakonie(add, errors):
+    n = 0
+    try:
+        data = json.loads(http_get(DIAKONIE_FEED, headers={"Accept": "application/json"}))
+        for el in data.get("dataFeedElement", []):
+            it = el.get("item") or {}
+            title = (it.get("title") or "").strip()
+            url = it.get("url") or ""
+            jid = (it.get("identifier") or {}).get("value")
+            if not title or not url or not is_relevant(title):
+                continue
+            loc = "Leipzig"
+            o = opp("diakonie", "Diakonie Leipzig", str(jid or slugify(title)),
+                    title, url, "Diakonisches Werk Innere Mission Leipzig.", loc)
+            if add(o, "Diakonie Leipzig"):
+                n += 1
+    except Exception as e:
+        errors.append("diakonie-leipzig: %s" % e)
+    return n
+
+
+# ---------------------------------------------------------------------------
+# Stadt Halle (Saale) - server-rendered job cards on halle.de/karriere
+# ---------------------------------------------------------------------------
+HALLE_URL = "https://halle.de/karriere/stellenangebote"
+HALLE_RE = re.compile(r'<h3 class="card-title"><a [^>]*href="(/[A-Z0-9]+/[^"]+)"[^>]*>(.*?)</a>', re.S)
+
+
+def collect_halle(add, errors):
+    n = 0
+    try:
+        html = http_get(HALLE_URL)
+        for path, raw in HALLE_RE.findall(html):
+            title = strip_tags(raw)
+            low = title.lower()
+            if (not is_relevant(title) or "praktikum" in low
+                    or "beigeordnet" in low or "fachbereichsleit" in low):
+                continue
+            o = opp("halle", "Stadt Halle (Saale)", path.split("/")[1], title,
+                    "https://halle.de" + path, "Stadt Halle (Saale).", "Halle (Saale)")
+            if add(o, "Stadt Halle"):
+                n += 1
+    except Exception as e:
+        errors.append("stadt-halle: %s" % e)
+    return n
+
+
+# ---------------------------------------------------------------------------
+# FIZ Leipzig (Kinder- und Jugendhilfe) - job cards on /jobs/
+# ---------------------------------------------------------------------------
+FIZ_URL = "https://fiz-leipzig.de/jobs/"
+FIZ_RE = re.compile(r'<a class="job-card-link[^"]*" href="([^"]+)">\s*Zur Stelle\s*<span class="visually-hidden">:\s*(.*?)</span>', re.S)
+
+
+def collect_fiz(add, errors):
+    n = 0
+    try:
+        html = http_get(FIZ_URL)
+        for url, raw in FIZ_RE.findall(html):
+            title = strip_tags(raw)
+            if not title or "praktikum" in title.lower():
+                continue
+            o = opp("fiz", "FIZ Leipzig", slugify(title), title, url,
+                    "FIZ Leipzig (Kinder- und Jugendhilfe).", "Leipzig")
+            if add(o, "FIZ Leipzig"):
+                n += 1
+    except Exception as e:
+        errors.append("fiz-leipzig: %s" % e)
+    return n
+
+
+# ---------------------------------------------------------------------------
+# GeyserHaus Leipzig (soziokulturelles Zentrum, Schulsozialarbeit)
+# One static page with the current call, no list.
+# ---------------------------------------------------------------------------
+GEYSER_URL = "https://www.geyserhaus.de/stellenausschreibung/"
+
+
+def collect_geyserhaus(add, errors):
+    n = 0
+    try:
+        html = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", http_get(GEYSER_URL), flags=re.S)
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+        m = re.search(r"suchen wir\s+(?:ab[^(]{0,40}?)?(?:eine\(n\)\s+|einen\s+|eine\s+)?(.{0,160}?\((?:w/m/d|m/w/d)\))", text, re.I)
+        if m:
+            role = re.sub(r"^Ab \d[\d./]*\s*(eine\(n\)\s*)?", "", m.group(1).strip(), flags=re.I)
+            role = re.sub(r"^[\d./\s]*(eine\(n\)\s*)?", "", role)
+            title = "Schulsozialarbeit: " + role + " (GeyserHaus e.V.)"
+            dm = re.search(r"Ab (\d{2}\.\d{2}\.\d{4})", text)
+            o = opp("geyser", "GeyserHaus Leipzig", "stelle-" + slugify(role, 30), title,
+                    GEYSER_URL, "GeyserHaus e.V., Leipziger Norden." +
+                    (" Beginn ab " + dm.group(1) + "." if dm else ""), "Leipzig")
+            if add(o, "GeyserHaus"):
+                n += 1
+    except Exception as e:
+        errors.append("geyserhaus: %s" % e)
+    return n
+
+
+# ---------------------------------------------------------------------------
+# kulturmanagement.net Stellenmarkt - regional filter (Sachsen, Sachsen-Anhalt)
+# robots: only /*crawl=no is disallowed for generic agents
+# ---------------------------------------------------------------------------
+KM_URL = "https://www.kulturmanagement.net/Stellenmarkt,1,%d"
+KM_TILE = re.compile(r'<div class="hl"><a href="(/Stellenmarkt/[^"]+,(\d+))"\s*>(.*?)</a></div>\s*<div class="text">(.*?)</div>', re.S)
+
+
+def collect_kulturmanagement(add, errors):
+    n = 0
+    try:
+        for page in range(1, 7):
+            html = http_get(KM_URL % page, encoding="cp1252")
+            tiles = KM_TILE.findall(html)
+            if not tiles:
+                break
+            for path, jid, raw_title, raw_text in tiles:
+                region = re.search(r"Region:\s*([^<\n]+)", raw_text)
+                region = strip_tags(region.group(1)) if region else ""
+                if region.lower() not in ("sachsen", "sachsen-anhalt"):
+                    continue
+                title = strip_tags(raw_title)
+                dl = re.search(r"Bewerbungsende:\s*([0-9.]+)", raw_text)
+                o = opp("km", "kulturmanagement.net", jid, title,
+                        "https://www.kulturmanagement.net" + path,
+                        "Kultur-Stellenmarkt, Region " + region + " (genauer Ort in der Anzeige).",
+                        region, parse_de_date(dl.group(1)) if dl else None)
+                if add(o, ""):
+                    n += 1
+            time.sleep(DELAY_S)
+    except Exception as e:
+        errors.append("kulturmanagement: %s" % e)
+    return n
+
+
 SCRAPERS = {
     "stadt-leipzig-karriere": collect_stadt_leipzig,
     "bkj-jobs": collect_bkj,
     "slice-jobboerse": collect_slice,
     "awo-leipzig": collect_awo,
     "lebenshilfe-leipzig": collect_lebenshilfe,
+    "diakonie-leipzig": collect_diakonie,
+    "stadt-halle": collect_halle,
+    "fiz-leipzig": collect_fiz,
+    "geyserhaus": collect_geyserhaus,
+    "kulturmanagement": collect_kulturmanagement,
 }
+
+SOURCE_LABELS = {"ba": "Bundesagentur", "stadt": "Stadt Leipzig",
+                 "lh": "Lebenshilfe", "slice": "SLICE", "awo": "AWO",
+                 "bkj": "BKJ", "diakonie": "Diakonie", "halle": "Stadt Halle",
+                 "fiz": "FIZ Leipzig", "geyser": "GeyserHaus",
+                 "km": "kulturmanagement.net"}
 
 
 # ---------------------------------------------------------------------------
@@ -418,6 +570,23 @@ def main():
             if not any(s["sourceId"].split("-")[0] in e or s["sourceId"] in e for e in errors):
                 s["lastSuccessfulRetrieval"] = ran_at
 
+    # firstSeen bookkeeping: keep the first-seen time of known ids, stamp new ones
+    old = {}
+    try:
+        with open(here + "/data.json", encoding="utf-8") as f:
+            for o in json.load(f).get("opportunities", []):
+                old[o["id"]] = o.get("firstSeen")
+    except Exception:
+        pass
+    now_iso = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+    new_ids = []
+    for oid, o in seen.items():
+        if oid in old:
+            o["firstSeen"] = old[oid] or now_iso
+        else:
+            o["firstSeen"] = now_iso
+            new_ids.append(oid)
+    first_run = not old
     data = {
         # Version must be strictly increasing as a string: the app shows the
         # update banner only when incoming.version > stored dataVersion.
@@ -426,6 +595,15 @@ def main():
                 "Nur neue IDs werden uebernommen, nichts wird ueberschrieben.",
         "organisations": [],
         "opportunities": sorted(seen.values(), key=lambda o: o["id"]),
+        "sourceLabels": SOURCE_LABELS,
+        "haul": {
+            "ranAt": now_iso,
+            "total": len(seen),
+            "newCount": len(new_ids) if not first_run else len(seen),
+            "newIds": sorted(new_ids) if not first_run else sorted(seen),
+            "removedCount": len([i for i in old if i not in seen]),
+            "perSource": per_source,
+        },
     }
     with open(here + "/data.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)

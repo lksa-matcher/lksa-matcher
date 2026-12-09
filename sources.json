@@ -189,17 +189,17 @@
     {
       "sourceId": "diakonie-leipzig",
       "name": "Diakonie Leipzig (Arbeitgeber)",
-      "url": "https://www.diakonie-leipzig.de/",
+      "url": "https://www.soziale-arbeit-leipzig.de/jobs/",
       "sourceType": "Employer career page",
       "categories": [
         "Soziale Arbeit"
       ],
       "geographicCoverage": "Leipzig",
-      "retrievalMethod": "manual-link",
-      "termsChecked": "Auf diakonie-leipzig.de keine Stellenliste gefunden (Karriere-Seiten 404). Manuell.",
-      "robotsChecked": "URL geprueft 2026-12-09 (200)",
+      "retrievalMethod": "json-feed",
+      "termsChecked": "Die Jobseite des Diakonischen Werks Innere Mission Leipzig bietet ausdruecklich einen maschinenlesbaren schema.org-Feed (jobs.feed.json, llms.txt). Ein Abruf pro Tag.",
+      "robotsChecked": "robots.txt: alles erlaubt (2026-12-09)",
       "reliability": "direkter Arbeitgeber",
-      "enabled": false,
+      "enabled": true,
       "lastChecked": null,
       "lastSuccessfulRetrieval": null
     },
@@ -238,6 +238,77 @@
       "enabled": true,
       "lastChecked": "2026-12-09T13:29:22",
       "lastSuccessfulRetrieval": "2026-12-09T13:29:22"
+    },
+    {
+      "sourceId": "stadt-halle",
+      "name": "Stadt Halle (Saale) Karriere",
+      "url": "https://halle.de/karriere/stellenangebote",
+      "sourceType": "Kommune",
+      "categories": [
+        "Oeffentlicher Dienst"
+      ],
+      "geographicCoverage": "Halle (Saale)",
+      "retrievalMethod": "html-list",
+      "termsChecked": "Oeffentliche Stellenliste der Stadtverwaltung; ein Abruf pro Tag, keine Formulare.",
+      "robotsChecked": "robots.txt sperrt nur /typo3/ (2026-12-09)",
+      "reliability": "hoch, offiziell",
+      "enabled": true,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "fiz-leipzig",
+      "name": "FIZ Leipzig (Kinder- und Jugendhilfe)",
+      "url": "https://fiz-leipzig.de/jobs/",
+      "sourceType": "Freier Traeger",
+      "categories": [
+        "Paedagogik",
+        "Jugendhilfe"
+      ],
+      "geographicCoverage": "Leipzig",
+      "retrievalMethod": "html-list",
+      "termsChecked": "Oeffentliche Stellenliste, ein Abruf pro Tag.",
+      "robotsChecked": "robots.txt ohne Sperre (2026-12-09)",
+      "reliability": "mittel",
+      "enabled": true,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "geyserhaus",
+      "name": "GeyserHaus Leipzig (Schulsozialarbeit)",
+      "url": "https://www.geyserhaus.de/stellenausschreibung/",
+      "sourceType": "Freier Traeger",
+      "categories": [
+        "Schulsozialarbeit",
+        "Soziokultur"
+      ],
+      "geographicCoverage": "Leipzig Nord",
+      "retrievalMethod": "html-page",
+      "termsChecked": "Oeffentliche Einzelseite mit der aktuellen Ausschreibung, ein Abruf pro Tag.",
+      "robotsChecked": "robots.txt sperrt nur /wp-admin/ (2026-12-09)",
+      "reliability": "mittel",
+      "enabled": true,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "kulturmanagement",
+      "name": "kulturmanagement.net Stellenmarkt",
+      "url": "https://www.kulturmanagement.net/Stellenmarkt",
+      "sourceType": "Fachportal Kultur",
+      "categories": [
+        "Kultur",
+        "Museum"
+      ],
+      "geographicCoverage": "Deutschland (gefiltert: Sachsen, Sachsen-Anhalt)",
+      "retrievalMethod": "html-list",
+      "termsChecked": "Oeffentlicher Stellenmarkt, 6 Listenseiten pro Tag mit Pausen; nur Region Sachsen/Sachsen-Anhalt.",
+      "robotsChecked": "robots.txt sperrt fuer allgemeine Agenten nur /*crawl=no (2026-12-09)",
+      "reliability": "mittel (Ort steht nur in der Anzeige)",
+      "enabled": true,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
     }
   ]
 }

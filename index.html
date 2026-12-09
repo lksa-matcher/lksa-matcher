@@ -89,6 +89,7 @@ pre.raw{background:#f0f3f6;padding:.6rem;border-radius:.5rem;white-space:pre-wra
 <nav class="tabs" id="hauptnav" aria-label="Hauptbereiche"></nav>
 <main id="inhalt" class="wrap">
   <div id="meldungen" aria-live="polite"></div>
+  <div id="rueckblick"></div>
   <div id="datenupdate"></div>
   <section id="ansicht" tabindex="-1"></section>
 </main>
@@ -1515,6 +1516,64 @@ function restoreBackup(key){
   else { DATA = before; addNotice("error", "Das Wiederherstellen konnte nicht gespeichert werden. Der aktuelle Stand bleibt bestehen."); }
   render();
 }
+
+// ---------------------------------------------------------------------------
+// Rückblick: what did the latest search haul bring? (shown on every open)
+// ---------------------------------------------------------------------------
+const SESSION_PREV_VISIT = (DATA.settings && DATA.settings.lastVisitAt) || null;
+if (DATA.settings) { DATA.settings.lastVisitAt = new Date().toISOString(); save(); }
+const SOURCE_LABELS = { ba:"Bundesagentur", stadt:"Stadt Leipzig", lh:"Lebenshilfe", slice:"SLICE", awo:"AWO", bkj:"BKJ" };
+function sourceLabel(id){
+  const k = String(id).split("-")[0];
+  return SOURCE_LABELS[k] || (window.__SRC_LABELS && window.__SRC_LABELS[k]) || k;
+}
+function showHaulReview(incoming){
+  const box = $("#rueckblick");
+  if (!box || !incoming || !Array.isArray(incoming.opportunities)) return;
+  const now = new Date();
+  const opps = incoming.opportunities.filter(o => o && typeof o.id === "string" && typeof o.title === "string");
+  if (incoming.sourceLabels) window.__SRC_LABELS = incoming.sourceLabels;
+  const haul = incoming.haul || {};
+  const newIds = new Set(Array.isArray(haul.newIds) ? haul.newIds : []);
+  const prev = SESSION_PREV_VISIT ? Date.parse(SESSION_PREV_VISIT) : null;
+  const sinceVisit = opps.filter(o => {
+    const t = o.firstSeen ? Date.parse(o.firstSeen) : NaN;
+    return prev !== null && !Number.isNaN(t) && t > prev;
+  });
+  const latest = opps.filter(o => newIds.has(o.id));
+  const shown = (prev === null ? opps : (sinceVisit.length ? sinceVisit : latest));
+  const known = new Set(DATA.opportunities.map(x => x.id));
+  const notMerged = opps.filter(o => !known.has(o.id)).length;
+  const urgent = opps.filter(o => { const d = daysUntil(o.deadline, now); return d !== null && d >= 0 && d <= 7; })
+    .sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)));
+  const bySource = {};
+  for (const o of opps) { const l = sourceLabel(o.id); bySource[l] = (bySource[l] || 0) + 1; }
+  const when = haul.ranAt ? new Date(haul.ranAt) : null;
+  const whenTxt = when && !Number.isNaN(when.getTime()) ? when.toLocaleDateString("de-DE") + ", " + when.toLocaleTimeString("de-DE", { hour:"2-digit", minute:"2-digit" }) + " Uhr" : "";
+  let head;
+  if (prev === null) head = "Willkommen. Die automatische Suche hat aktuell " + opps.length + " Möglichkeiten gefunden.";
+  else if (sinceVisit.length) head = sinceVisit.length + " neue " + (sinceVisit.length === 1 ? "Möglichkeit" : "Möglichkeiten") + " seit deinem letzten Besuch.";
+  else head = "Seit deinem letzten Besuch ist nichts Neues dazugekommen.";
+  const list = shown.slice(0, 8).map(o =>
+    '<li><strong>' + esc(o.title) + '</strong><br><span class="muted">' + esc(sourceLabel(o.id)) + (o.location ? ' · ' + esc(o.location) : '') +
+    (o.deadline ? ' · Frist ' + esc(fmtDate(o.deadline)) : '') + '</span>' +
+    (validHttpUrl(o.url) ? ' · <a href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer">Quelle öffnen</a>' : '') + '</li>').join("");
+  const srcTxt = Object.keys(bySource).map(k => esc(k) + " " + bySource[k]).join(" · ");
+  box.innerHTML = '<div class="card" role="region" aria-label="Rückblick auf die neue Suche">' +
+    '<h2>Rückblick: was die Suche gebracht hat</h2>' +
+    '<p><strong>' + esc(head) + '</strong></p>' +
+    '<p class="muted">' + (whenTxt ? 'Letzte Suche: ' + esc(whenTxt) + '. ' : '') +
+      (typeof haul.newCount === "number" ? haul.newCount + ' neu in der letzten Suche, ' : '') + opps.length + ' insgesamt. ' +
+      (srcTxt ? 'Quellen: ' + srcTxt + '.' : '') + '</p>' +
+    (urgent.length ? '<p><strong>Bald fällig:</strong> ' + urgent.slice(0, 3).map(o => esc(o.title) + ' (Frist ' + esc(fmtDate(o.deadline)) + ')').join('; ') + '</p>' : '') +
+    (list ? '<ul class="list-plain">' + list + '</ul>' + (shown.length > 8 ? '<p class="muted">… und ' + (shown.length - 8) + ' weitere.</p>' : '') : '') +
+    (notMerged ? '<p class="note info">' + notMerged + ' davon sind noch nicht in deiner Liste. Tippe unten auf „Übernehmen“.</p>' : '') +
+    '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem">' +
+    '<button type="button" class="btn small primary" data-rb-list>Alle Möglichkeiten ansehen</button>' +
+    '<button type="button" class="btn small" data-rb-close>Schließen</button></div></div>';
+  box.querySelector("[data-rb-close]").addEventListener("click", () => { box.innerHTML = ""; });
+  box.querySelector("[data-rb-list]").addEventListener("click", () => { box.innerHTML = ""; state.view = "moeglichkeiten"; render(); });
+}
 function checkDataJson(manual){
   const statusEl = $("#datajson-status");
   if (location.protocol === "file:") {
@@ -1525,6 +1584,7 @@ function checkDataJson(manual){
     if (!r.ok) throw new Error("no data.json");
     return r.json();
   }).then(incoming => {
+    try { showHaulReview(incoming); } catch(e) { /* review is optional */ }
     const version = str(incoming.version, "");
     const known = DATA.settings.dataVersion || DATA.meta.dataVersion || "";
     if (!version || version <= known || DATA.settings.postponedDataVersion === version) {
