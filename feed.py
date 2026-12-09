@@ -110,6 +110,80 @@ def is_relevant(*texts):
     return any(k in hay for k in RELEVANCE)
 
 
+# ---------------------------------------------------------------------------
+# Fit and qualification classifier (feedback from the user: show creative and
+# cultural work first, drop clearly unsuitable roles, show the qualification
+# requirement per opening). Profile: transferable skills in art and creative
+# education, no confirmed state-recognised qualification.
+# ---------------------------------------------------------------------------
+EXCLUDE_TITLE = re.compile(
+    r"schulleit|schuldirekt|rektor|schulleiter|sozialarbeiter|sozialp[aä]dagog|"
+    r"sozialarbeit|erzieher|lehrer|lehrkraft|referendar|psycholog|therapeut|"
+    r"pflege|k[uü]chen|koch\b|beigeordnet|fachbereichsleit|amtsleit|abteilungsleit|"
+    r"sachbearbeit|ingenieur|g[aä]rtner|fahrer|reinigung|hausmeister|heilp[aä]dagog|"
+    r"heilerzieh|kinderpfleg|sozialassistent|ergotherap|logop|[aä]rztin|\barzt\b|"
+    r"bibliothek|verwaltung|jurist|betreuungskraft|alltagsbegleit|erzieherin|"
+    r"kita-leit|kitaleit|einrichtungsleit|bereichsleit|teamleit|gruppenleit|"
+    r"stellvertretende|geschäftsführ|geschaeftsfuehr|direktor|koordinator|referent|"
+    r"technische|veranstaltungstechnik|praktikum|praktikant|ausbildung\b|auszubildend|freiwilligendienst|bundesfreiwillig|fsj",
+    re.I)
+CREATIVE = re.compile(
+    r"kunst|kreativ|k[uü]nstler|museum|theater|kultur|workshop|werkstatt|atelier|"
+    r"musik|tanz|gestalt|malen|mal(kurs|schule)|t[oö]pfer|handwerk|ausstellung|"
+    r"kursleit|dozent|honorar|freiberuf|vermittl|film|foto|design", re.I)
+SUPPORT = re.compile(
+    r"assistenz|begleitung|begleiter|ganztag|hort|betreuung|inklusion|"
+    r"integrationsbegleit|schulbegleit|p[aä]dagogische mitarbeit|unterst[uü]tz", re.I)
+DEGREE_RE = re.compile(
+    r"studium|hochschulabschluss|fachhochschul|bachelor|master\b|diplom|"
+    r"universit[aä]tsabschluss|staatlich anerkannt|abgeschlossene[nrs]?\s+(?:\w+\s+){0,3}"
+    r"(?:berufs)?(?:ausbildung|studium)|berufsabschluss|fachschul|abgeschlossene "
+    r"(?:qualifikation|ausbildung)|qualifizierte[rn]? abschluss|anerkannte[rn]? abschluss", re.I)
+OPEN_RE = re.compile(
+    r"ohne\s+(?:formale[nr]?\s+|abgeschlossene[nr]?\s+|besondere[nr]?\s+)?"
+    r"(?:berufs)?(?:ausbildung|qualifikation|abschluss|vorkenntnis)|quereinstei|"
+    r"keine\s+(?:formale|besondere|spezielle)[nr]?\s+(?:vorkenntnis|qualifikation|ausbildung)|"
+    r"auch ohne|studierende|nebenberuflich|auf honorarbasis|honorarkraft|"
+    r"erfahrung\s+(?:in|mit)\s+[^.]{0,40}\s+gen[uü]gt|keine vorkenntnisse", re.I)
+
+
+def snippet(m, text, width=70):
+    if not m:
+        return ""
+    a, b = max(0, m.start() - width), min(len(text), m.end() + width)
+    return "…" + re.sub(r"\s+", " ", text[a:b]).strip() + "…"
+
+
+def classify(title, text, source_has_text):
+    """Return (excluded, fit 0-3, qualLevel, qualNote, rank)."""
+    if EXCLUDE_TITLE.search(title):
+        return True, 0, "", "", 0
+    hay = title + " " + text
+    if CREATIVE.search(hay):
+        fit = 3 if CREATIVE.search(title) else 2
+    elif SUPPORT.search(hay):
+        fit = 1
+    else:
+        fit = 0
+    if fit == 0:
+        return True, 0, "", "", 0
+    deg, opn = DEGREE_RE.search(hay), OPEN_RE.search(hay)
+    if deg and opn:
+        level, note = "check", "Abschluss genannt, aber auch Quereinstieg moeglich: " + snippet(opn, hay)
+    elif opn:
+        level, note = "open", "Laut Anzeige ohne formalen Abschluss moeglich: " + snippet(opn, hay)
+    elif deg:
+        level, note = "degree", "Laut Anzeige verlangt: " + snippet(deg, hay)
+    elif source_has_text:
+        level, note = "unknown", "In der Anzeige steht keine klare Anforderung. Beim Arbeitgeber nachfragen."
+    else:
+        level, note = "unknown", "Anforderung steht nur in der Anzeige (hier nur der Titel gelesen). Bitte dort pruefen."
+    if level == "degree" and fit < 3:
+        return True, fit, level, note, 0
+    rank = fit * 10 + {"open": 5, "check": 2, "unknown": 1, "degree": 0}[level]
+    return False, fit, level, note, rank
+
+
 def opp(source_id, source_name, uid, title, url, description, location,
         deadline=None):
     return {
@@ -147,6 +221,22 @@ def fetch_ba_jobs(term, wo, umkreis, angebotsart, published_since_days):
         if len(items) < PAGE_SIZE:
             break
         time.sleep(DELAY_S)
+
+
+BA_DETAIL_API = BA_BASE + "/pc/v4/jobdetails/"
+
+
+def fetch_ba_text(refnr):
+    import base64
+    try:
+        u = BA_DETAIL_API + base64.b64encode(refnr.encode()).decode()
+        j = json.loads(http_get(u, headers={"X-API-Key": BA_KEY, "Accept": "application/json"}))
+        time.sleep(0.3)
+        parts = [j.get("stellenangebotsBeschreibung") or "", j.get("hauptberuf") or "",
+                 j.get("alternativBeruf1") or "", j.get("alternativBeruf2") or ""]
+        return " ".join(strip_tags(x) for x in parts if x)
+    except Exception:
+        return ""
 
 
 def ba_to_opportunity(job):
@@ -192,6 +282,9 @@ def collect_bundesagentur(registry, add, errors):
                     for job in fetch_ba_jobs(term, loc["wo"], loc["umkreis"],
                                              art, since):
                         o = ba_to_opportunity(job)
+                        if o and o["id"] not in registry.setdefault("_seen", set()):
+                            registry["_seen"].add(o["id"])
+                            o["_text"] = fetch_ba_text(o["id"][3:])
                         if o and add(o, job.get("firma") or ""):
                             n += 1
                 except Exception as e:
@@ -532,6 +625,7 @@ def main():
     seen_sig = set()
     seen_urls = set()
     errors = []
+    dropped = []
     per_source = {}
     ran_at = datetime.now().isoformat(timespec="seconds")
 
@@ -539,6 +633,16 @@ def main():
         """Dedupe and register one opportunity. Returns True when added."""
         if o["id"] in seen:
             return False
+        text = o.pop("_text", "") or ""
+        excluded, fit, level, note, rank = classify(
+            o["title"], o.get("description", "") + " " + text, bool(text))
+        if excluded:
+            dropped.append(o["id"])
+            return False
+        o["fit"] = fit
+        o["qualLevel"] = level
+        o["qualNote"] = note
+        o["rank"] = rank
         # cross-source: a portal card linking to a BA posting we already have
         m = re.search(r"arbeitsagentur\.de/jobsuche/jobdetail/([^/?#]+)", o["url"])
         if m and ("ba-" + m.group(1)) in seen:
@@ -596,19 +700,21 @@ def main():
         "organisations": [],
         "opportunities": sorted(seen.values(), key=lambda o: o["id"]),
         "sourceLabels": SOURCE_LABELS,
+        "retire": sorted(i for i in old if i not in seen),
         "haul": {
             "ranAt": now_iso,
             "total": len(seen),
             "newCount": len(new_ids) if not first_run else len(seen),
             "newIds": sorted(new_ids) if not first_run else sorted(seen),
             "removedCount": len([i for i in old if i not in seen]),
+            "droppedByFilter": len(dropped),
             "perSource": per_source,
         },
     }
     with open(here + "/data.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
     with open(here + "/sources.json", "w", encoding="utf-8") as f:
-        json.dump(registry, f, ensure_ascii=False, indent=2)
+        json.dump({k: v for k, v in registry.items() if k != "_seen"}, f, ensure_ascii=False, indent=2)
 
     report = {"ranAt": ran_at, "opportunities": len(seen),
               "perSource": per_source, "errors": errors}

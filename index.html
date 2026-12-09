@@ -808,6 +808,7 @@ function mergeDataJson(data, incoming){
           if (!ex.url && validHttpUrl(p.url)) { ex.url = p.url; touched = true; }
           if (!ex.deadline && strOrNull(p.deadline)) { ex.deadline = strOrNull(p.deadline); touched = true; }
           if (!ex.location && str(p.location)) { ex.location = str(p.location); touched = true; }
+          if (p.qualLevel && !ex.manualAssessed) { ex.qualLevel = p.qualLevel; ex.qualNote = str(p.qualNote, ""); ex.fit = numOrNull(p.fit); ex.rank = numOrNull(p.rank); }
           if (touched) added.opportunities++;
           continue;
         }
@@ -817,11 +818,24 @@ function mergeDataJson(data, incoming){
           track:["replacement","additional","either","unclear"].includes(p.track) ? p.track : "unclear",
           hoursMin:numOrNull(p.hoursMin), hoursMax:numOrNull(p.hoursMax),
           location:str(p.location,""), deadline:strOrNull(p.deadline), followUpDate:null, lastVerified:null,
+          qualLevel: ["open","check","degree","unknown"].includes(p.qualLevel) ? p.qualLevel : null, qualNote:str(p.qualNote,""),
+          fit:numOrNull(p.fit), rank:numOrNull(p.rank),
           createdAt:nowIso(), updatedAt:nowIso()
         });
         added.opportunities++;
       }
     }
+  }
+  // Feed retires listings it no longer carries (filtered out or expired), but only
+  // untouched ones: unverified, no status, no note.
+  if (Array.isArray(incoming.retire) && incoming.retire.length) {
+    const gone = new Set(incoming.retire.filter(x => typeof x === "string"));
+    data.opportunities = data.opportunities.filter(o => {
+      if (!gone.has(o.id) || o.verification === "verified") return true;
+      const rec = data.crm[crmKey("opportunity", o.id)];
+      if (rec && ((rec.status && rec.status !== "open") || rec.note)) return true;
+      return false;
+    });
   }
   return added;
 }
@@ -956,6 +970,20 @@ function deadlineNotes(o, now){
   else if (fu !== null && fu <= 3) out.push('<span class="badge" style="background:var(--amber-bg);color:var(--amber-ink)">Nachfassen am ' + fmtDate(o.followUpDate) + '</span>');
   return out.join("");
 }
+const QUAL_UI = {
+  open:    { label:"Ohne formalen Abschluss möglich", style:"background:var(--ok-bg);color:var(--ok-ink)" },
+  check:   { label:"Abschluss oder Quereinstieg: klären", style:"background:var(--amber-bg);color:var(--amber-ink)" },
+  degree:  { label:"Abschluss verlangt", style:"background:var(--red-bg);color:var(--red-ink)" },
+  unknown: { label:"Anforderung unklar: Anzeige prüfen", style:"background:var(--amber-bg);color:var(--amber-ink)" }
+};
+function qualLineHtml(o){
+  const lvl = QUAL_UI[o.qualLevel] ? o.qualLevel : (RECOGNITION_RE.test(o.title + " " + str(o.description)) ? "degree" : "unknown");
+  const q = QUAL_UI[lvl];
+  const fitTxt = o.fit >= 3 ? "Kreativ / Kultur" : (o.fit === 2 ? "Nähe zu Kreativ / Kultur" : "");
+  return '<p style="margin:.3rem 0"><strong>Qualifikation:</strong> <span class="badge" style="' + q.style + '">' + esc(q.label) + '</span>' +
+    (fitTxt ? ' <span class="tag">' + esc(fitTxt) + '</span>' : '') +
+    (o.qualNote ? '<br><span class="muted">' + esc(o.qualNote) + '</span>' : '') + '</p>';
+}
 function opportunityCard(o, now){
   const rec = getCrm("opportunity", o.id);
   const a = assessOpportunity(o, DATA.settings.track);
@@ -963,6 +991,7 @@ function opportunityCard(o, now){
   return '<article class="card ' + deadlineClass(o, now) + '">' +
     '<h3>' + esc(o.title) + " " + statusBadge(rec ? rec.status : "open") + '</h3>' +
     (o.organisationId && orgName(o.organisationId) ? '<p class="muted">bei ' + esc(orgName(o.organisationId)) + '</p>' : "") +
+    qualLineHtml(o) +
     '<div>' +
       '<span class="tag">' + esc(OPP_TRACK_LABELS[o.track] || "Unklar") + '</span>' +
       (o.location ? '<span class="tag">' + esc(o.location) + '</span>' : "") +
@@ -1064,7 +1093,7 @@ function viewMoeglichkeiten(now){
   '</div>' +
   (DATA.opportunities.length === 0
     ? '<p class="empty">Noch keine Möglichkeiten eingetragen. Es werden keine Stellen automatisch gesucht oder erfunden. Trage eigene Hinweise über „Mehr → Eintragen / Importieren“ ein.</p>'
-    : (list.length ? list.map(o => opportunityCard(o, now)).join("") : '<p class="empty">Zu diesem Filter gibt es keine Möglichkeit.</p>'));
+    : (list.length ? list.slice().sort((a, b) => (numOrNull(b.rank) || 0) - (numOrNull(a.rank) || 0)).map(o => opportunityCard(o, now)).join("") : '<p class="empty">Zu diesem Filter gibt es keine Möglichkeit.</p>'));
 }
 function viewEigene(){
   const p = DATA.ownProposals;
@@ -1554,8 +1583,9 @@ function showHaulReview(incoming){
   if (prev === null) head = "Willkommen. Die automatische Suche hat aktuell " + opps.length + " Möglichkeiten gefunden.";
   else if (sinceVisit.length) head = sinceVisit.length + " neue " + (sinceVisit.length === 1 ? "Möglichkeit" : "Möglichkeiten") + " seit deinem letzten Besuch.";
   else head = "Seit deinem letzten Besuch ist nichts Neues dazugekommen.";
+  shown.sort((a, b) => (numOrNull(b.rank) || 0) - (numOrNull(a.rank) || 0));
   const list = shown.slice(0, 8).map(o =>
-    '<li><strong>' + esc(o.title) + '</strong><br><span class="muted">' + esc(sourceLabel(o.id)) + (o.location ? ' · ' + esc(o.location) : '') +
+    '<li><strong>' + esc(o.title) + '</strong><br><span class="muted">' + (QUAL_UI[o.qualLevel] ? esc(QUAL_UI[o.qualLevel].label) + ' · ' : '') + esc(sourceLabel(o.id)) + (o.location ? ' · ' + esc(o.location) : '') +
     (o.deadline ? ' · Frist ' + esc(fmtDate(o.deadline)) : '') + '</span>' +
     (validHttpUrl(o.url) ? ' · <a href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer">Quelle öffnen</a>' : '') + '</li>').join("");
   const srcTxt = Object.keys(bySource).map(k => esc(k) + " " + bySource[k]).join(" · ");
