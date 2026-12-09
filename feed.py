@@ -181,8 +181,8 @@ def classify(title, text, source_has_text):
             return True, 0, "", "", 0
     if CREATIVE.search(hay):
         fit = 3 if CREATIVE.search(title) else 2
-    elif SUPPORT.search(hay):
-        fit = 1
+    elif ROLE_TITLE.search(title):
+        fit = 2
     else:
         fit = 0
     if fit == 0:
