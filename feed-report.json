@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-09T17:11:14",
-  "opportunities": 0,
+  "ranAt": "2026-12-09T17:16:59",
+  "opportunities": 2,
   "perSource": {
-    "bundesagentur-jobsuche": 0,
+    "bundesagentur-jobsuche": 2,
     "stadt-leipzig-karriere": 0,
     "bkj-jobs": 0,
     "slice-jobboerse": 0,
@@ -15,7 +15,5 @@
     "kulturmanagement": 0,
     "soziokultur-sachsen": 0
   },
-  "errors": [
-    "lebenshilfe: <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1011)>"
-  ]
+  "errors": []
 }

@@ -1,8 +1,43 @@
 {
-  "version": "2026-12-09T18:14",
+  "version": "2026-12-09T18:22",
   "note": "Automatisch aktualisiert (Quellen: siehe Quellenangabe je Eintrag). Nur neue IDs werden uebernommen, nichts wird ueberschrieben.",
   "organisations": [],
-  "opportunities": [],
+  "opportunities": [
+    {
+      "id": "ba-10001-1004056648-S",
+      "organisationId": null,
+      "title": "Sicherheit, Sicherheitszentrale, Museumsaufsicht, Kunstmuseum Moritzburg, Teilzeit",
+      "url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1004056648-S",
+      "description": "SubsiDiariuS GmbH. Beruf: Sicherheitsmitarbeiter/in. Veroeffentlicht: 2026-11-23. Quelle: Bundesagentur fuer Arbeit (automatisch uebernommen, bitte pruefen).",
+      "track": "unclear",
+      "hoursMin": null,
+      "hoursMax": null,
+      "location": "Halle (Saale)",
+      "deadline": null,
+      "fit": 3,
+      "qualLevel": "unknown",
+      "qualNote": "In der Anzeige steht keine klare Anforderung. Beim Arbeitgeber nachfragen.",
+      "rank": 31,
+      "firstSeen": "2026-12-09T17:22:03Z"
+    },
+    {
+      "id": "ba-10001-1004060705-S",
+      "organisationId": null,
+      "title": "Pädagogische Fachkräfte / Betreuer:innen in einer intensivpädagogischen Wohngruppe",
+      "url": "https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1004060705-S",
+      "description": "Bunte Feuer GmbH Magdeburg. Beruf: Erzieher/in. Veroeffentlicht: 2026-11-24. Quelle: Bundesagentur fuer Arbeit (automatisch uebernommen, bitte pruefen).",
+      "track": "unclear",
+      "hoursMin": null,
+      "hoursMax": null,
+      "location": "Halle (Saale)",
+      "deadline": null,
+      "fit": 2,
+      "qualLevel": "unknown",
+      "qualNote": "Anforderung steht nur in der Anzeige (hier nur der Titel gelesen). Bitte dort pruefen.",
+      "rank": 21,
+      "firstSeen": "2026-12-09T17:22:03Z"
+    }
+  ],
   "sourceLabels": {
     "ba": "Bundesagentur",
     "stadt": "Stadt Leipzig",
@@ -91,14 +126,17 @@
     "stadt-j2573"
   ],
   "haul": {
-    "ranAt": "2026-12-09T17:14:39Z",
-    "total": 0,
-    "newCount": 0,
-    "newIds": [],
-    "removedCount": 6,
-    "droppedByFilter": 132,
+    "ranAt": "2026-12-09T17:22:03Z",
+    "total": 2,
+    "newCount": 2,
+    "newIds": [
+      "ba-10001-1004056648-S",
+      "ba-10001-1004060705-S"
+    ],
+    "removedCount": 0,
+    "droppedByFilter": 209,
     "perSource": {
-      "bundesagentur-jobsuche": 0,
+      "bundesagentur-jobsuche": 2,
       "stadt-leipzig-karriere": 0,
       "bkj-jobs": 0,
       "slice-jobboerse": 0,
