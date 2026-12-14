@@ -1,0 +1,383 @@
+{
+  "version": "2026-12-09",
+  "terms": [
+    "Mentor Kinder",
+    "Mentorin Jugendliche",
+    "Patenschaft Kinder",
+    "Freizeitpädagogik",
+    "Freizeitpädagogische Betreuung",
+    "Ferienprogramm",
+    "Ferienbetreuung",
+    "Jugendtreff",
+    "Kinder- und Jugendtreff",
+    "Kreativ Wohngruppe",
+    "Kinderheim kreativ",
+    "Kunstpädagogik",
+    "Kreativpädagogik",
+    "Kunstvermittlung",
+    "Kursleiter Kunst",
+    "Kursleitung Kreativ",
+    "Workshopleiter Kinder",
+    "Museumspädagogik",
+    "Kunstschule",
+    "Projektassistenz Verein",
+    "Projektassistenz Kultur",
+    "Betreuer Kinder Verein",
+    "Freizeitgruppe Lebenshilfe",
+    "Honorarkraft Kinder",
+    "Malkurs",
+    "Atelier Kinder",
+    "Kreativ Workshop",
+    "Kunstdozent",
+    "Kunst",
+    "Kreativ",
+    "Mentor",
+    "Betreuer",
+    "Kursleitung",
+    "Freizeit",
+    "Ferien",
+    "Workshop",
+    "Atelier",
+    "Museum",
+    "Projektassistenz"
+  ],
+  "locations": [
+    {
+      "wo": "Leipzig",
+      "umkreis": 25
+    }
+  ],
+  "angebotsarten": [
+    1,
+    2
+  ],
+  "veroeffentlichtseitTage": 100,
+  "sources": [
+    {
+      "sourceId": "bundesagentur-jobsuche",
+      "name": "Bundesagentur für Arbeit Jobsuche",
+      "url": "https://www.arbeitsagentur.de/jobsuche/",
+      "sourceType": "Official job portal",
+      "categories": [
+        "Schulassistenz",
+        "Soziale Arbeit",
+        "Kreative Berufe",
+        "Teilzeit"
+      ],
+      "geographicCoverage": "Deutschland (Abfrage: Leipzig +60 km)",
+      "retrievalMethod": "api-unofficial",
+      "apiEndpoint": "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs",
+      "apiNote": "Inoffizieller, aber oeffentlicher Endpunkt, den die offizielle Jobsuche-Website selbst nutzt (Header X-API-Key: jobboerse-jobsuche). Kann sich aendern; alle API-Aufrufe sind in feed.py an einer Stelle isoliert (fetch_ba_jobs).",
+      "termsChecked": "Keine offizielle API der BA; Endpunkt wird von der eigenen Website verwendet. Nutzung: taeglicher Lauf, wenige Dutzend Anfragen, Pause zwischen Anfragen, Ergebnisse nur fuer die persoenliche Stellensuche.",
+      "robotsChecked": "n/a (API-Endpunkt, kein HTML-Scraping)",
+      "reliability": "hoch (groesste Stellendatenbank Deutschlands), aber inoffiziell",
+      "enabled": true,
+      "lastChecked": "2026-12-14T07:26:09",
+      "lastSuccessfulRetrieval": "2026-12-14T07:26:09"
+    },
+    {
+      "sourceId": "karriere-sachsen",
+      "name": "Karriere Sachsen (Landesdienst)",
+      "url": "https://www.karriere.sachsen.de/",
+      "sourceType": "Official job portal",
+      "categories": [
+        "Oeffentlicher Dienst",
+        "Schulen",
+        "LaSuB"
+      ],
+      "geographicCoverage": "Sachsen",
+      "retrievalMethod": "manual-link",
+      "termsChecked": "Stellensuche laeuft ueber ein nicht dokumentiertes REST-Backend (karriere-verwaltung/rest); keine oeffentliche Liste gefunden. Manuell.",
+      "robotsChecked": "keine robots.txt auffindbar (2026-12-09)",
+      "reliability": "hoch, offiziell",
+      "enabled": false,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "stadt-leipzig-karriere",
+      "name": "Stadt Leipzig Karriere",
+      "url": "https://karriere.leipzig.de/stellenangebote",
+      "sourceType": "Official job portal",
+      "categories": [
+        "Kommune",
+        "Kitas",
+        "Kultur",
+        "Verwaltung"
+      ],
+      "geographicCoverage": "Leipzig",
+      "retrievalMethod": "html-scrape",
+      "termsChecked": "Oeffentliche Stellenliste; Abruf der Listenseiten (1 Request/Seite, Pausen), keine Formulare.",
+      "robotsChecked": "robots.txt erlaubt / (geprueft 2026-12-09); nur saubere Pfade abgerufen",
+      "reliability": "hoch, offiziell",
+      "enabled": true,
+      "lastChecked": "2026-12-14T07:26:09",
+      "lastSuccessfulRetrieval": "2026-12-14T07:26:09"
+    },
+    {
+      "sourceId": "lasub",
+      "name": "Schulassistenz-Info Sachsen (schule.sachsen.de, LaSuB-Bereich)",
+      "url": "https://www.schule.sachsen.de/schulassistenz-6864.html",
+      "sourceType": "Official job portal",
+      "categories": [
+        "Schulassistenz",
+        "Sprach- und Integrationsmittlung"
+      ],
+      "geographicCoverage": "Sachsen",
+      "retrievalMethod": "manual-link",
+      "termsChecked": "Reine Infoseite ohne eigene Stellenliste (verweist auf kommunale Traeger). Manuell.",
+      "robotsChecked": "lasub.sachsen.de loest nicht auf; offizielle Infoseite geprueft 2026-12-09 (200)",
+      "reliability": "hoch, offiziell",
+      "enabled": false,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "bkj-jobs",
+      "name": "BKJ Jobs (Kulturelle Bildung)",
+      "url": "https://www.bkj.de/jobs/",
+      "sourceType": "Job board",
+      "categories": [
+        "Kulturelle Bildung",
+        "Kinder- und Jugendkultur"
+      ],
+      "geographicCoverage": "Deutschland",
+      "retrievalMethod": "html-scrape",
+      "termsChecked": "Oeffentliche Jobliste; taeglicher Einzelabruf, keine Formulare.",
+      "robotsChecked": "keine robots.txt vorhanden (404) = keine robots-Auflagen; Liste oeffentlich (2026-12-09)",
+      "reliability": "hoch, fachspezifisch",
+      "enabled": true,
+      "lastChecked": "2026-12-14T07:26:09",
+      "lastSuccessfulRetrieval": "2026-12-14T07:26:09"
+    },
+    {
+      "sourceId": "getbaito",
+      "name": "getbaito",
+      "url": "https://www.getbaito.de/",
+      "sourceType": "Job board",
+      "categories": [
+        "NGO",
+        "Social Impact",
+        "Kultur",
+        "Bildung",
+        "Teilzeit"
+      ],
+      "geographicCoverage": "Deutschland",
+      "retrievalMethod": "manual-link",
+      "termsChecked": "robots.txt erlaubt /, aber der Server beantwortet automatisierte Abrufe mit 429 (Rate-Limit). Manuell, um die Sperre zu respektieren.",
+      "robotsChecked": "robots.txt gelesen 2026-12-09; Server-Ratelimit 429 bei Abruf",
+      "reliability": "mittel",
+      "enabled": false,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "slice-jobboerse",
+      "name": "SLICE Kunst- und Kulturjobboerse",
+      "url": "https://www.yourslice.de/jobs-finden/",
+      "sourceType": "Job board",
+      "categories": [
+        "Museen",
+        "Kultur",
+        "Kunst",
+        "Projektarbeit"
+      ],
+      "geographicCoverage": "DACH",
+      "retrievalMethod": "html-scrape",
+      "termsChecked": "Oeffentliche Jobliste (AWSM-Plugin); taeglicher Abruf weniger Listenseiten, keine Formulare.",
+      "robotsChecked": "robots.txt erlaubt alles ausser wp-admin (geprueft 2026-12-09)",
+      "reliability": "mittel",
+      "enabled": true,
+      "lastChecked": "2026-12-14T07:26:09",
+      "lastSuccessfulRetrieval": "2026-12-14T07:26:09"
+    },
+    {
+      "sourceId": "korff-care-leipzig",
+      "name": "Korff Care Leipzig (Arbeitgeber)",
+      "url": "https://leipzig.korff-care.de/jobs",
+      "sourceType": "Employer career page",
+      "categories": [
+        "Schulassistenz",
+        "Inklusion"
+      ],
+      "geographicCoverage": "Leipzig",
+      "retrievalMethod": "manual-link",
+      "termsChecked": "Jobs-Seite enthaelt nur ein Bewerbungsformular (Typeform), keine Stellenliste. Manuell.",
+      "robotsChecked": "URL geprueft 2026-12-09 (200)",
+      "reliability": "direkter Arbeitgeber",
+      "enabled": false,
+      "lastChecked": null,
+      "lastSuccessfulRetrieval": null
+    },
+    {
+      "sourceId": "diakonie-leipzig",
+      "name": "Diakonie Leipzig (Arbeitgeber)",
+      "url": "https://www.soziale-arbeit-leipzig.de/jobs/",
+      "sourceType": "Employer career page",
+      "categories": [
+        "Soziale Arbeit"
+      ],
+      "geographicCoverage": "Leipzig",
+      "retrievalMethod": "json-feed",
+      "termsChecked": "Die Jobseite des Diakonischen Werks Innere Mission Leipzig bietet ausdruecklich einen maschinenlesbaren schema.org-Feed (jobs.feed.json, llms.txt). Ein Abruf pro Tag.",
+      "robotsChecked": "robots.txt: alles erlaubt (2026-12-09)",
+      "reliability": "direkter Arbeitgeber",
+      "enabled": true,
+      "lastChecked": "2026-12-14T07:26:09",
+      "lastSuccessfulRetrieval": "2026-12-14T07:26:09"
+    },
+    {
+      "sourceId": "lebenshilfe-leipzig",
+      "name": "Lebenshilfe Leipzig (Arbeitgeber)",
+      "url": "https://www.lebenshilfe-leipzig.de/jobs",
+      "sourceType": "Employer career page",
+      "categories": [
+        "Inklusion",
+        "Assistenz"
+      ],
+      "geographicCoverage": "Leipzig",
+      "retrievalMethod": "html-scrape",
+      "termsChecked": "Oeffentliche Jobliste (Joomla); taeglicher Einzelabruf.",
+      "robotsChecked": "robots.txt sperrt nur Backend-Pfade (/administrator, /api u.a.); /jobs erlaubt (2026-12-09)",
+      "reliability": "direkter Arbeitgeber",
+      "enabled": true,
+      "lastChecked": "2026-12-14T07:26:09",
+      "lastSuccessfulRetrieval": "2026-12-14T07:26:09"
+    },
+    {
+      "sourceId": "awo-leipzig",
+      "name": "AWO Leipzig (Stadtverband, Arbeitgeber)",
+      "url": "https://www.awo-leipzig-stadt.de/karriere/aktuelle-stellenausschreibungen/",
+      "sourceType": "Employer career page",
+      "categories": [
+        "Soziale Arbeit",
+        "Kitas"
+      ],
+      "geographicCoverage": "Leipzig",
+      "retrievalMethod": "html-scrape",
+      "termsChecked": "Oeffentliche Karriereseite (Accordion-Liste); taeglicher Einzelabruf.",
+      "robotsChecked": "robots.txt: Disallow leer = alles erlaubt (geprueft 2026-12-09)",
+      "reliability": "direkter Arbeitgeber",
+      "enabled": true,
+      "lastChecked": "2026-12-14T07:26:09",
+      "lastSuccessfulRetrieval": "2026-12-14T07:26:09"
+    },
+    {
+      "sourceId": "stadt-halle",
+      "name": "Stadt Halle (Saale) Karriere",
+      "url": "https://halle.de/karriere/stellenangebote",
+      "sourceType": "Kommune",
+      "categories": [
+        "Oeffentlicher Dienst"
+      ],
+      "geographicCoverage": "Halle (Saale)",
+      "retrievalMethod": "html-list",
+      "termsChecked": "Oeffentliche Stellenliste der Stadtverwaltung; ein Abruf pro Tag, keine Formulare.",
+      "robotsChecked": "robots.txt sperrt nur /typo3/ (2026-12-09)",
+      "reliability": "hoch, offiziell",
+      "enabled": true,
+      "lastChecked": "2026-12-14T07:26:09",
+      "lastSuccessfulRetrieval": "2026-12-14T07:26:09"
+    },
+    {
+      "sourceId": "fiz-leipzig",
+      "name": "FIZ Leipzig (Kinder- und Jugendhilfe)",
+      "url": "https://fiz-leipzig.de/jobs/",
+      "sourceType": "Freier Traeger",
+      "categories": [
+        "Paedagogik",
+        "Jugendhilfe"
+      ],
+      "geographicCoverage": "Leipzig",
+      "retrievalMethod": "html-list",
+      "termsChecked": "Oeffentliche Stellenliste, ein Abruf pro Tag.",
+      "robotsChecked": "robots.txt ohne Sperre (2026-12-09)",
+      "reliability": "mittel",
+      "enabled": true,
+      "lastChecked": "2026-12-14T07:26:09",
+      "lastSuccessfulRetrieval": "2026-12-14T07:26:09"
+    },
+    {
+      "sourceId": "geyserhaus",
+      "name": "GeyserHaus Leipzig (Schulsozialarbeit)",
+      "url": "https://www.geyserhaus.de/stellenausschreibung/",
+      "sourceType": "Freier Traeger",
+      "categories": [
+        "Schulsozialarbeit",
+        "Soziokultur"
+      ],
+      "geographicCoverage": "Leipzig Nord",
+      "retrievalMethod": "html-page",
+      "termsChecked": "Oeffentliche Einzelseite mit der aktuellen Ausschreibung, ein Abruf pro Tag.",
+      "robotsChecked": "robots.txt sperrt nur /wp-admin/ (2026-12-09)",
+      "reliability": "mittel",
+      "enabled": true,
+      "lastChecked": "2026-12-14T07:26:09",
+      "lastSuccessfulRetrieval": "2026-12-14T07:26:09"
+    },
+    {
+      "sourceId": "kulturmanagement",
+      "name": "kulturmanagement.net Stellenmarkt",
+      "url": "https://www.kulturmanagement.net/Stellenmarkt",
+      "sourceType": "Fachportal Kultur",
+      "categories": [
+        "Kultur",
+        "Museum"
+      ],
+      "geographicCoverage": "Deutschland (gefiltert: Sachsen, Sachsen-Anhalt)",
+      "retrievalMethod": "html-list",
+      "termsChecked": "Oeffentlicher Stellenmarkt, 6 Listenseiten pro Tag mit Pausen; nur Region Sachsen/Sachsen-Anhalt.",
+      "robotsChecked": "robots.txt sperrt fuer allgemeine Agenten nur /*crawl=no (2026-12-09)",
+      "reliability": "mittel (Ort steht nur in der Anzeige)",
+      "enabled": true,
+      "lastChecked": "2026-12-14T07:26:09",
+      "lastSuccessfulRetrieval": "2026-12-12T06:48:55"
+    },
+    {
+      "sourceId": "soziokultur-sachsen",
+      "name": "Soziokultur Sachsen Stellenboerse",
+      "url": "https://soziokultur-sachsen.de/service-foerderung/stellen-und-ausschreibungen",
+      "sourceType": "Landesverband Kultur",
+      "categories": [
+        "Soziokultur",
+        "Kulturelle Bildung"
+      ],
+      "geographicCoverage": "Sachsen (gefiltert: Raum Leipzig)",
+      "retrievalMethod": "html-page",
+      "termsChecked": "Oeffentliche Stellenseite des Landesverbands, ein Abruf pro Tag.",
+      "robotsChecked": "robots.txt sperrt nur /typo3/ (2026-12-09)",
+      "reliability": "mittel bis hoch",
+      "enabled": true,
+      "lastChecked": "2026-12-14T07:26:09",
+      "lastSuccessfulRetrieval": "2026-12-14T07:26:09"
+    }
+  ],
+  "homeArea": {
+    "wo": "Leipzig",
+    "umkreis": 25,
+    "hinweis": "Heimatregion und Radius in km (Luftlinie ab Ort). Konservativ fuer ca. 1 Stunde oeffentliche Verkehrsmittel. Aenderbar ohne Code: hier oder beim manuellen Start des Workflows."
+  },
+  "termsSkills": [
+    "Ukrainisch",
+    "Russisch",
+    "Ukrainischsprachig",
+    "Russischsprachig",
+    "Ukraine",
+    "Kundenbetreuung",
+    "Kundenservice",
+    "Customer Support",
+    "Kundenberater",
+    "Vertriebsmitarbeiter",
+    "Vertriebsassistenz",
+    "Account Manager",
+    "Business Development",
+    "Vertriebsinnendienst",
+    "Sprachmittler",
+    "Dolmetscher",
+    "Übersetzer",
+    "Community Manager",
+    "Interkulturelle Assistenz",
+    "Office Manager"
+  ],
+  "termsSkillsNote": "Zweite Suche (Skills-Suche): Rollen aus dem Skills-Profil der App (Sprachen, Kundenkontakt, Vertrieb/Business Development, Sprachmittlung, Ukraine-Markt/Community). Laueft ueber denselben BA-Endpunkt mit dem Skills-Klassifikator in feed.py; Ergebnisse bekommen search=skills in data.json."
+}
