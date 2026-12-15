@@ -2,30 +2,35 @@
 <title>Stellenkarten (Kandidat, echte Daten)</title><style>
 :root{--mint:#8fd6b4;--sun:#f5c86e;--sky:#8fc7e8;--pink:#e8a7bf;--ink:#2b2140;--paper:#fffaf0;--bg:#3d3156;}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);font-family:system-ui,-apple-system,sans-serif;color:var(--ink);max-width:390px;margin:0 auto;padding:14px 12px 40px}
-header{color:var(--paper);margin:6px 2px 12px}
-header h1{font-size:20px}
+body{background:linear-gradient(160deg,#453765 0%,#3d3156 45%,#372c4e 100%);font-family:system-ui,-apple-system,sans-serif;color:var(--ink);max-width:390px;margin:0 auto;padding:14px 12px 40px;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(620px 320px at 12% -4%,rgba(143,214,180,.14),transparent 60%),radial-gradient(720px 360px at 92% -2%,rgba(232,167,191,.12),transparent 62%),radial-gradient(500px 500px at 50% 110%,rgba(143,199,232,.10),transparent 60%)}
+body>*{position:relative;z-index:1}
+header{color:var(--paper);margin:6px 2px 14px}
+header h1{font-size:21px;letter-spacing:-.01em}
 header p{font-size:12.5px;opacity:.85;margin-top:3px}
-.packs{display:flex;flex-wrap:nowrap;gap:6px;margin:0 -12px 14px;padding:8px 12px;position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 6px 8px -6px rgba(0,0,0,.5)}
-.pack{flex:1 1 0;justify-content:center;text-align:center;background:#524470;color:var(--paper);border-radius:12px;padding:6px 4px;font-size:12px;font-weight:600;border:2px dashed transparent;min-height:48px;flex-direction:column;display:flex;align-items:center;gap:6px;line-height:1.15}
+header a{color:var(--sun)}
+.packs{display:flex;flex-wrap:nowrap;gap:8px;margin:0 -12px 14px;padding:9px 12px;position:sticky;top:0;z-index:20;background:rgba(61,49,86,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 24px -12px rgba(0,0,0,.55)}
+.pack{flex:1 1 0;justify-content:center;text-align:center;background:#524470;color:var(--paper);border-radius:12px;padding:7px 4px;font-size:12px;font-weight:600;border:2px dashed transparent;min-height:48px;flex-direction:column;display:flex;align-items:center;gap:6px;line-height:1.15;transition:background .15s,border-color .15s,transform .15s}
 .pack .n{background:#3d3156;border-radius:8px;padding:1px 7px;font-size:12px}
-.pack.over{border-color:var(--sun);background:#5f4f80}
-.card{position:relative;background:var(--paper);border-radius:14px;padding:14px 14px 12px;margin:0 0 18px;box-shadow:0 3px 0 rgba(0,0,0,.18),6px 8px 0 -2px var(--accent,#ccc),12px 15px 0 -5px rgba(255,250,240,.25);cursor:grab}
+.pack.over{border-color:var(--sun);background:#5f4f80;transform:scale(1.03)}
+.card{position:relative;background:var(--paper);border-radius:16px;padding:16px 16px 13px;margin:0 0 18px;border-top:5px solid var(--accent,#ccc);box-shadow:0 1px 2px rgba(20,10,40,.10),0 10px 26px -14px rgba(20,10,40,.35);cursor:grab;transition:transform .16s,box-shadow .16s}
+@media(hover:hover){.card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(20,10,40,.10),0 16px 34px -14px rgba(20,10,40,.42)}}
 .card.dragging{opacity:.45}
-.card h2{font-size:16px;line-height:1.25;margin:0 46px 2px 0}
+.card h2{font-size:16px;line-height:1.25;margin:0 46px 3px 0;letter-spacing:-.005em}
 .emp{font-size:12.5px;color:#6b6280;margin-right:46px;overflow-wrap:anywhere}
-.grip{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:10px;border:none;background:#efe8d8;font-size:18px;cursor:grab;touch-action:none}
+.grip{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:12px;border:none;background:#efe8d8;font-size:18px;cursor:grab;touch-action:none}
 .card button{cursor:pointer}
+.card :focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:6px}
 .dragghost{position:fixed;z-index:50;pointer-events:none;width:260px;opacity:.92;transform:rotate(2deg);margin:0}
-.chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}
-.chip{font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 7px;background:#efe8d8;color:#5c5340}
+.chips{margin-top:9px;display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 8px;background:#efe8d8;color:#5c5340}
 .chip.tz{background:var(--mint);color:#1d4d36}
 .chip.vz{background:#e3e6ea;color:#57606a}
 .chip.src{background:var(--sky);color:#1e4767}
-.why{list-style:none;font-size:12.5px;line-height:1.55;margin-top:9px}
+.why{list-style:none;font-size:12.5px;line-height:1.6;margin-top:10px}
 .why .f{color:#1d7a3d}.why .g{color:#8a5a00}.why .b{color:#c0392b}
-.note{font-size:12px;color:#57606a;background:#fff8e6;border:1px solid #f0e0b0;border-radius:8px;padding:6px 8px;margin-top:9px}
-.actions{display:flex;gap:8px;margin-top:11px}
+.note{font-size:12px;color:#57606a;background:#fff8e6;border:1px solid #f0e0b0;border-radius:8px;padding:7px 9px;margin-top:10px}
+.actions{display:flex;gap:8px;margin-top:12px}
 .btn{flex:1;border:none;border-radius:10px;padding:11px 0;font-size:14px;font-weight:700;min-height:44px;text-align:center;text-decoration:none;color:var(--ink);display:block;line-height:22px}
 .btn.main{background:var(--accent,#ccc)}
 .btn.ghost{background:transparent;border:2px solid #d8cdb4}
@@ -33,27 +38,59 @@ header p{font-size:12.5px;opacity:.85;margin-top:3px}
 .menu.open{display:block}
 .menu button{display:block;width:100%;text-align:left;border:none;background:none;padding:11px 10px;font-size:14px;font-weight:600;border-radius:8px;min-height:44px}
 .menu button:hover,.menu button:focus{background:#f4eee0}
-.packsec{margin:22px 0 6px;color:var(--paper);font-size:15px;font-weight:700}
+.packsec{margin:24px 0 8px;color:var(--paper);font-size:15px;font-weight:700}
 .packsec .cnt{font-weight:500;color:#cbbfe0;font-size:12.5px}
-.mini{background:var(--paper);border-radius:12px;padding:11px 12px;margin:8px 0;box-shadow:3px 4px 0 -1px var(--accent,#ccc)}
+.mini{background:var(--paper);border-radius:12px;padding:11px 12px;margin:8px 0;border-left:5px solid var(--accent,#ccc);box-shadow:0 6px 16px -10px rgba(20,10,40,.35)}
 .mini h4{font-size:14px;margin-bottom:2px}
 .mini .m{font-size:12px;color:#6b6280}
 .mini .back{float:right;border:none;background:#efe8d8;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;min-height:32px}
 #toast{position:fixed;left:12px;right:12px;bottom:12px;max-width:366px;margin:0 auto;background:#fffaf0;color:var(--ink);border-radius:12px;padding:10px 12px;display:none;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:60;font-size:13.5px}
 #toast.show{display:flex}
 #toast button{border:none;background:var(--sun);border-radius:8px;padding:10px 14px;font-weight:700;min-height:44px}
-.pastesec{background:#524470;border-radius:14px;padding:12px 12px 14px;margin:4px 0 18px;color:var(--paper)}
+.pastesec{background:rgba(82,68,112,.72);border:1px solid rgba(203,191,224,.25);border-radius:16px;padding:14px 14px 16px;margin:4px 0 18px;color:var(--paper);backdrop-filter:blur(6px)}
 .pastesec h3{font-size:15px;margin-bottom:8px}
 .paste{display:flex;gap:8px;margin-bottom:8px}
 .paste input{flex:1;min-width:0;padding:10px 12px;border:1px solid #d0d7de;border-radius:10px;font-size:14px}
 .paste button{padding:10px 14px;border:0;border-radius:10px;background:var(--sun);color:var(--ink);font-size:14px;font-weight:700;min-height:44px}
 .hintline{font-size:11.5px;color:#cbbfe0;line-height:1.4}
-.card.demo{box-shadow:0 3px 0 rgba(0,0,0,.18),6px 8px 0 -2px #b9a7e8;cursor:default;color:var(--ink)}
+.card.demo{border-top-color:#b9a7e8;cursor:default;color:var(--ink)}
 .card.demo .vd{background:#6e40c9;color:#fff;font-size:10px;font-weight:700;border-radius:5px;padding:1px 6px}
-footer{color:#cbbfe0;font-size:11.5px;margin-top:22px;text-align:center;line-height:1.5}
+footer{color:#cbbfe0;font-size:11.5px;margin-top:24px;text-align:center;line-height:1.5}
+
+.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px;padding:0 2px}
+.fchip{border:1.5px solid #7c6b9e;background:transparent;color:var(--paper);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:600;min-height:36px;cursor:pointer}
+.fchip.on{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.fsep{color:#7c6b9e;font-size:12px}
+.fsel{border:1.5px solid #7c6b9e;background:#524470;color:var(--paper);border-radius:99px;padding:6px 10px;font-size:12px;font-weight:600;min-height:36px}
+.fcount{color:#cbbfe0;font-size:12px;margin-left:auto}
+.deckgroup{grid-column:1/-1;color:var(--paper);font-size:15px;font-weight:700;margin:14px 0 0}
+.deckgroup .cnt{font-weight:500;color:#cbbfe0;font-size:12.5px}
+.emptydeck{color:#cbbfe0;background:rgba(82,68,112,.5);border:1.5px dashed #7c6b9e;border-radius:14px;padding:26px 18px;text-align:center;font-size:13.5px;grid-column:1/-1}
+@media(min-width:700px){
+ body{max-width:none;padding:22px 28px 60px}
+ header,#packlists,footer,.pastesec{max-width:1060px;margin-left:auto;margin-right:auto}
+ header{margin-top:8px;margin-bottom:16px}
+ header h1{font-size:26px}
+ header p{font-size:13.5px}
+ .packs{max-width:1060px;margin:0 auto 20px;border-radius:16px;padding:10px 14px}
+ .pack{font-size:13px;min-height:52px}
+ #deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:20px;max-width:1060px;margin:0 auto;align-items:start}
+ .card{margin:0}
+ #demos{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+ .card.demo{margin:0}
+ #packlists .packsec{max-width:1060px}
+ #packlists .mini{display:inline-block;width:calc(50% - 8px);vertical-align:top}
+ #packlists .mini:nth-child(odd){margin-right:12px}
+ #toast{left:50%;right:auto;transform:translateX(-50%);width:420px;max-width:90vw}
+}
+@media(min-width:1400px){
+ header,#packlists,footer,.pastesec,.packs{max-width:1360px}
+ #deck{max-width:1360px;grid-template-columns:repeat(auto-fill,minmax(350px,1fr))}
+}
 </style></head><body>
-<header><p style="margin-bottom:6px"><a style="color:var(--sun);font-size:13px" href="index.html">&larr; Zur App (Liste, Status, Notizen)</a></p><h1>Deine Stellenkarten</h1><p>Neueste zuerst. Karte auf ein Pack ziehen &ndash; oder &#8942; antippen. Packs ordnen nur, sie filtern nichts.</p></header>
+<header><p style="margin-bottom:6px"><a style="color:var(--sun);font-size:13px" href="index.html">&larr; Zur App (Liste, Status, Notizen)</a></p><h1>Deine Stellenkarten</h1><p>Passende zuerst (Teilzeit, bewertet). Karte auf ein Pack ziehen &ndash; oder &#8942; antippen. Packs ordnen nur, sie filtern nichts.</p></header>
 <div class="packs" id="packs"></div>
+<div class="filters" id="filters" role="group" aria-label="Filter"></div>
 <div id="deck"></div>
 <div class="pastesec"><h3>Anzeige einf&uuml;gen &amp; pr&uuml;fen</h3><div class="paste"><input id="pasteurl" placeholder="Link zu einer Stellenanzeige&hellip;" inputmode="url"><button id="pastebtn">Pr&uuml;fen</button></div><div class="hintline" id="pastehint">Im Kandidaten ohne Live-Abruf: ein Skript holt die Anzeige und bewertet sie mit denselben Regeln wie den Feed. Unten zwei echte Ergebnisse von heute.</div><div id="demos"></div></div>
 <div id="packlists"></div>
@@ -91,7 +128,13 @@ function whyOf(o,now){var b=[];
  if(!o.deadline)b.push(["g","Bewerbungsfrist nicht angegeben"]);
  return b}
 var CARDS=APP_DATA.opportunities.map(function(o){return{id:o.id,title:o.title,url:o.url,emp:employerOf(o),note:noteOf(o),search:o.search,track:o.track,hoursMin:o.hoursMin,hoursMax:o.hoursMax,deadline:o.deadline,fitLabel:o.fitLabel,qualNote:cleanQual(o),firstSeen:o.firstSeen,src:String(o.id).slice(0,3)==="lf-"?"Feed (JOA)":"BA-Jobsuche",accent:String(o.id).slice(0,3)==="lf-"?"var(--mint)":"#d8cdb4",raw:o}});
-CARDS.sort(function(a,b){return (b.firstSeen||"").localeCompare(a.firstSeen||"")});
+function fitTier(c){if(c.hoursMin==null)return 1;return c.hoursMin>=35?2:0}
+CARDS.sort(function(a,b){
+ var d=fitTier(a)-fitTier(b);if(d)return d;
+ var ra=a.track&&a.track!=="unclear"?0:1, rb=b.track&&b.track!=="unclear"?0:1;
+ if(ra!==rb)return ra-rb;
+ var c2=kategorieOf(a).localeCompare(kategorieOf(b),"de");if(c2)return c2;
+ return (b.firstSeen||"").localeCompare(a.firstSeen||"")});
 var TODAY=APP_DATA.version.slice(0,10);
 // packs persisted on-device only
 var store=JSON.parse(localStorage.getItem("lksa_packs_v1")||"{}");
@@ -131,9 +174,67 @@ function cardHtml(c){var accent=c.accent;
  +(c.note?'<div class="note">'+esc(c.note)+'</div>':'')
  +'<div class="actions"><a class="btn main" href="'+esc(c.url)+'" target="_blank" rel="noopener">Original-Anzeige</a><button class="btn ghost packbtn" data-menu="'+esc(c.id)+'">In Pack legen</button></div>'
  +'<div class="menu" data-menufor="'+esc(c.id)+'">'+PACKS.slice(1).map(function(p){return '<button data-move="'+esc(c.id)+'" data-to="'+p.id+'">'+esc(p.label)+'</button>'}).join('')+'</div></section>'}
+
+// --- filter + grouping (device-local, in lksa_deck_ui_v1) ---
+var UI=JSON.parse(localStorage.getItem("lksa_deck_ui_v1")||"{}");
+var FILT={richtung:UI.richtung||"all",hours:UI.hours||"all",kategorie:UI.kategorie||"all",kompat:UI.kompat||"all",neu:!!UI.neu,group:UI.group||"none"};
+function saveUI(){localStorage.setItem("lksa_deck_ui_v1",JSON.stringify(FILT))}
+function hoursBucket(c){if(c.hoursMin==null)return "unknown";return c.hoursMin>=35?"vollzeit":"teilzeit"}
+function isFeed(c){return String(c.id).slice(0,3)==="lf-"}
+function isNeu(c){return (c.firstSeen||"").slice(0,10)>="2026-12-13"}
+var RICHTUNG_LABEL={rollen:"Schule, Soziales & Kultur",skills:"Büro, Empfang & Verkauf"};
+var HOURS_LABEL={teilzeit:"Teilzeit",vollzeit:"Vollzeit",unknown:"Stunden unklar"};
+var FAMILY_LABEL={school_social:"Schule & Soziales",office:"Büro",frontdesk:"Empfang",retail:"Verkauf"};
+function kategorieOf(c){var f=(c.raw&&c.raw.fitLabel)||"";var m=f.match(/^Feed: (.+)$/);if(m)return FAMILY_LABEL[m[1]]||m[1];return f.replace(/\s*\([^)]*\)\s*$/,"").trim()||"Ohne Kategorie"}
+function passes(c){
+ if(FILT.richtung!=="all"&&c.search!==FILT.richtung)return false;
+ if(FILT.hours!=="all"&&hoursBucket(c)!==FILT.hours)return false;
+ if(FILT.kategorie!=="all"&&kategorieOf(c)!==FILT.kategorie)return false;
+ if(FILT.kompat!=="all"&&c.track!==FILT.kompat)return false;
+ if(FILT.neu&&!isNeu(c))return false;
+ return true}
+var KOMPAT_ORDER=["replacement","additional","either","unclear"];
+var GROUPS={none:null,richtung:{key:function(c){return c.search},labels:RICHTUNG_LABEL,order:["rollen","skills"]},
+ kompat:{key:function(c){return c.track||"unclear"},labels:TRACK_LABEL,order:KOMPAT_ORDER},
+ kategorie:{key:function(c){return kategorieOf(c)},labels:{},order:null},
+ hours:{key:function(c){return hoursBucket(c)},labels:HOURS_LABEL,order:["teilzeit","unknown","vollzeit"]},
+ quelle:{key:function(c){return isFeed(c)?"feed":"ba"},labels:{feed:"Feed (Job Opportunities API)",ba:"BA-Jobsuche"},order:["feed","ba"]},
+ date:{key:function(c){return (c.firstSeen||"unbekannt").slice(0,10)},labels:{},order:null}};
+function groupCards(cards){
+ var g=GROUPS[FILT.group];if(!g)return[{label:null,list:cards}];
+ var map={};cards.forEach(function(c){var k=g.key(c);(map[k]=map[k]||[]).push(c)});
+ var keys=Object.keys(map);
+ if(g.order)keys.sort(function(a,b){return g.order.indexOf(a)-g.order.indexOf(b)});else keys.sort().reverse();
+ var prefix=FILT.group==="date"?"Neu im Feed: ":"";
+ return keys.map(function(k){return{label:prefix+(g.labels[k]||k),count:map[k].length,list:map[k]}})}
+var CYCLES={richtung:["all","rollen","skills"],hours:["all","teilzeit","unknown","vollzeit"]};
+function renderFilters(){
+ function chip(f,label,on){return '<button class="fchip'+(on?" on":"")+'" data-f="'+f+'">'+esc(label)+'</button>'}
+ function sel(id,label,options,cur){return '<select class="fsel" id="'+id+'" aria-label="'+esc(label)+'">'+options.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===cur?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select>'}
+ var kats=[...new Set(CARDS.map(kategorieOf))].sort(function(a,b){return a.localeCompare(b,"de")});
+ var h='';
+ h+=chip("richtung","Richtung: "+(FILT.richtung==="all"?"alle":RICHTUNG_LABEL[FILT.richtung]),FILT.richtung!=="all");
+ h+=sel("katsel","Kategorie",[["all","Kategorie: alle"]].concat(kats.map(function(k){return[k,k]})),FILT.kategorie);
+ h+=sel("kompsel","Kompatibilität",[["all","Kompatibilität: alle"],["replacement",TRACK_LABEL.replacement],["additional",TRACK_LABEL.additional],["either",TRACK_LABEL.either],["unclear",TRACK_LABEL.unclear]],FILT.kompat);
+ h+=chip("hours","Stunden: "+(FILT.hours==="all"?"alle":HOURS_LABEL[FILT.hours]),FILT.hours!=="all");
+ h+=chip("neu","Neu im Feed",FILT.neu);
+ h+='<span class="fsep">|</span>'+sel("groupsel","Stapeln nach",[["none","Stapeln: keine"],["richtung","Stapeln: Richtung"],["kategorie","Stapeln: Kategorie"],["kompat","Stapeln: Kompatibilität"],["hours","Stapeln: Stunden"],["quelle","Stapeln: Quelle"],["date","Stapeln: Datum"]],FILT.group);
+ h+='<span class="fcount" id="fcount"></span>';
+ document.getElementById('filters').innerHTML=h;
+ document.querySelectorAll('.fchip[data-f]').forEach(function(b){b.addEventListener('click',function(){
+  var f=b.dataset.f;
+  if(f==="neu"){FILT.neu=!FILT.neu}else{var cyc=CYCLES[f];FILT[f]=cyc[(cyc.indexOf(FILT[f])+1)%cyc.length]}
+  saveUI();render()})});
+ document.getElementById('katsel').addEventListener('change',function(e){FILT.kategorie=e.target.value;saveUI();render()});
+ document.getElementById('kompsel').addEventListener('change',function(e){FILT.kompat=e.target.value;saveUI();render()});
+ document.getElementById('groupsel').addEventListener('change',function(e){FILT.group=e.target.value;saveUI();render()})}
+
 function render(){
  document.getElementById('packs').innerHTML=PACKS.map(function(p){var n=p.id==='neu'?CARDS.filter(function(c){return home(c.id)==='neu'}).length:CARDS.filter(function(c){return home(c.id)===p.id}).length;return '<div class="pack" data-pack="'+p.id+'">'+esc(p.short)+'<span class="n">'+n+'</span></div>'}).join('');
- document.getElementById('deck').innerHTML=CARDS.filter(function(c){return home(c.id)==='neu'}).map(cardHtml).join('');
+ renderFilters();
+ var deckCards=CARDS.filter(function(c){return home(c.id)==='neu'}).filter(passes);
+ document.getElementById('fcount').textContent=deckCards.length+' von '+CARDS.filter(function(c){return home(c.id)==='neu'}).length+' Karten';
+ document.getElementById('deck').innerHTML=deckCards.length?groupCards(deckCards).map(function(g){return (g.label?'<h3 class="deckgroup">'+esc(g.label)+' <span class="cnt">'+g.list.length+'</span></h3>':'')+g.list.map(cardHtml).join('')}).join(''):'<div class="emptydeck">Keine Karten mit diesen Filtern. Filter lockern, oder im Pack nachsehen.</div>';
  document.getElementById('packlists').innerHTML=PACKS.slice(1).map(function(p){
   var minis=CARDS.filter(function(c){return home(c.id)===p.id}).map(function(c){
    return '<div class="mini" style="--accent:'+p.accent+'"><button class="back" data-move="'+esc(c.id)+'" data-to="neu">zurück</button><h4>'+esc(c.title)+'</h4><div class="m">'+esc(c.emp)+'</div></div>'}).join('');
