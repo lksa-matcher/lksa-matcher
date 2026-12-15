@@ -1,5 +1,5 @@
 {
- "version": "2026-12-15T06:36",
+ "version": "2026-12-15T08:54",
  "note": "Automatisch aktualisiert (Quellen: siehe Quellenangabe je Eintrag). Nur neue IDs werden uebernommen, nichts wird ueberschrieben.",
  "organisations": [],
  "opportunities": [
@@ -2075,21 +2075,6 @@
    "fitLabel": "Feed: retail"
   },
   {
-   "id": "lf-758c631facf6",
-   "organisationId": null,
-   "title": "Kaufmännischer Sachbearbeiter (w/m/div.)",
-   "url": "https://jobs.smartrecruiters.com/BoschGroup/711fede4-9133-4d2d-970a-10f15edbae6a",
-   "description": "Bosch Group, Leipzig. Quelle: Job Opportunities API (https://jobopportunitiesapi.org). Bitte im Original pruefen.",
-   "firstSeen": "2026-12-14T14:21:49Z",
-   "track": "unclear",
-   "hoursMin": null,
-   "hoursMax": null,
-   "location": "Leipzig",
-   "deadline": null,
-   "search": "skills",
-   "fitLabel": "Feed: office"
-  },
-  {
    "id": "lf-92ba8d1c779e",
    "organisationId": null,
    "title": "Passionierte Verkäufer (m,w,d) für unsere Backwaren",
@@ -2109,21 +2094,6 @@
    "organisationId": null,
    "title": "Sachbearbeiter Innendienst / Quereinsteiger (m/w/d)",
    "url": "https://jobs.smartrecruiters.com/StrerSECoKGaAStrerGruppe/e5b40531-e5e1-40a5-a551-05bb9ad8719a",
-   "description": "Ströer SE & Co. KGaA (Ströer Gruppe), Leipzig. Quelle: Job Opportunities API (https://jobopportunitiesapi.org). Bitte im Original pruefen.",
-   "firstSeen": "2026-12-14T14:21:49Z",
-   "track": "unclear",
-   "hoursMin": null,
-   "hoursMax": null,
-   "location": "Leipzig",
-   "deadline": null,
-   "search": "skills",
-   "fitLabel": "Feed: office"
-  },
-  {
-   "id": "lf-81bd058555ab-2644",
-   "organisationId": null,
-   "title": "Sachbearbeiter Innendienst / Quereinsteiger (m/w/d)",
-   "url": "https://jobs.smartrecruiters.com/StrerSECoKGaAStrerGruppe/5bed0d66-e4d1-4c9a-982a-24eb0c824eb5",
    "description": "Ströer SE & Co. KGaA (Ströer Gruppe), Leipzig. Quelle: Job Opportunities API (https://jobopportunitiesapi.org). Bitte im Original pruefen.",
    "firstSeen": "2026-12-14T14:21:49Z",
    "track": "unclear",
@@ -2314,12 +2284,17 @@
   "stadt-j2565",
   "stadt-j2568",
   "stadt-j2571",
-  "stadt-j2573"
+  "stadt-j2573",
+  "lf-4e25a086081d",
+  "lf-7438df174dc8",
+  "lf-758c631facf6",
+  "lf-81bd058555ab-2644",
+  "lf-af7348acda61"
  ],
  "haul": {
-  "ranAt": "2026-12-15T06:36:10Z",
-  "total": 121,
-  "newCount": 19,
+  "ranAt": "2026-12-15T08:54:16Z",
+  "total": 119,
+  "newCount": 36,
   "newIds": [
    "lf-3ef99b00cb8f",
    "lf-cac305a96834",
@@ -2339,13 +2314,30 @@
    "lf-da36a99e5938",
    "lf-0551a49b6328",
    "lf-24aaedcd9a50",
+   "lf-3a633a975761",
+   "lf-3ef99b00cb8f",
+   "lf-cac305a96834",
+   "lf-262b5818cfcf",
+   "lf-b4bc0587d254",
+   "lf-74dbf9fd6418",
+   "lf-e55570841cab",
+   "lf-cf3bb51a2ce1",
+   "lf-61496e5bc6c5",
+   "lf-d0158376bedc",
+   "lf-92ba8d1c779e",
+   "lf-81bd058555ab",
+   "lf-78fe26811f4d",
+   "lf-c79ccc0e1c4d",
+   "lf-da36a99e5938",
+   "lf-0551a49b6328",
+   "lf-24aaedcd9a50",
    "lf-3a633a975761"
   ],
   "removedCount": 1,
   "droppedByFilter": 196,
   "perSource": {
    "bundesagentur-jobsuche-skills": 165,
-   "leipzig-feed-joa": 19
+   "leipzig-feed-joa": 17
   }
  }
 }
