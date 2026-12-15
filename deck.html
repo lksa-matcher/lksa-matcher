@@ -177,7 +177,12 @@ function cardHtml(c){var accent=c.accent;
 
 // --- filter + grouping (device-local, in lksa_deck_ui_v1) ---
 var UI=JSON.parse(localStorage.getItem("lksa_deck_ui_v1")||"{}");
-var FILT={richtung:UI.richtung||"all",hours:UI.hours||"all",kategorie:UI.kategorie||"all",kompat:UI.kompat||"all",neu:!!UI.neu,group:UI.group||"none"};
+var EXCL_GASTRO=/gastro|servicekraft|servicekr[aä]fte|kellner|barista|barkeeper|restaurant|catering|hotel|housekeeping|sp[uü]lkraft|thekenkraft|b[aä]ckerei|backstube|imbiss|k[uü]che|\bkoch\b|k[oö]chin|event ?personal|veranstaltungsservice|service ?mitarbeiter/i;
+var EXCL_SALES=/vertrieb|au[sß]endienst|aussendienst|\bsales\b|account manager|key account|verk[aä]uf|telesales/i;
+function exclReason(c){var k=kategorieOf(c);
+ if(/^Vertrieb/.test(k)||k==="Verkauf"||EXCL_SALES.test(c.title))return "Vertrieb/Verkauf";
+ if(EXCL_GASTRO.test(c.title))return "Gastro/Service";return null}
+var FILT={showExcl:!!(UI&&UI.showExcl),richtung:UI.richtung||"all",hours:UI.hours||"all",kategorie:UI.kategorie||"all",kompat:UI.kompat||"all",neu:!!UI.neu,group:UI.group||"none"};
 function saveUI(){localStorage.setItem("lksa_deck_ui_v1",JSON.stringify(FILT))}
 function hoursBucket(c){if(c.hoursMin==null)return "unknown";return c.hoursMin>=35?"vollzeit":"teilzeit"}
 function isFeed(c){return String(c.id).slice(0,3)==="lf-"}
@@ -187,6 +192,7 @@ var HOURS_LABEL={teilzeit:"Teilzeit",vollzeit:"Vollzeit",unknown:"Stunden unklar
 var FAMILY_LABEL={school_social:"Schule & Soziales",office:"Büro",frontdesk:"Empfang",retail:"Verkauf"};
 function kategorieOf(c){var f=(c.raw&&c.raw.fitLabel)||"";var m=f.match(/^Feed: (.+)$/);if(m)return FAMILY_LABEL[m[1]]||m[1];return f.replace(/\s*\([^)]*\)\s*$/,"").trim()||"Ohne Kategorie"}
 function passes(c){
+ if(!FILT.showExcl&&exclReason(c))return false;
  if(FILT.richtung!=="all"&&c.search!==FILT.richtung)return false;
  if(FILT.hours!=="all"&&hoursBucket(c)!==FILT.hours)return false;
  if(FILT.kategorie!=="all"&&kategorieOf(c)!==FILT.kategorie)return false;
@@ -230,10 +236,10 @@ function renderFilters(){
  document.getElementById('groupsel').addEventListener('change',function(e){FILT.group=e.target.value;saveUI();render()})}
 
 function render(){
- document.getElementById('packs').innerHTML=PACKS.map(function(p){var n=p.id==='neu'?CARDS.filter(function(c){return home(c.id)==='neu'}).length:CARDS.filter(function(c){return home(c.id)===p.id}).length;return '<div class="pack" data-pack="'+p.id+'">'+esc(p.short)+'<span class="n">'+n+'</span></div>'}).join('');
+ document.getElementById('packs').innerHTML=PACKS.map(function(p){var n=p.id==='neu'?CARDS.filter(function(c){return home(c.id)==='neu'&&(FILT.showExcl||!exclReason(c))}).length:CARDS.filter(function(c){return home(c.id)===p.id}).length;return '<div class="pack" data-pack="'+p.id+'">'+esc(p.short)+'<span class="n">'+n+'</span></div>'}).join('');
  renderFilters();
- var deckCards=CARDS.filter(function(c){return home(c.id)==='neu'}).filter(passes);
- document.getElementById('fcount').textContent=deckCards.length+' von '+CARDS.filter(function(c){return home(c.id)==='neu'}).length+' Karten';
+ var neuCards=CARDS.filter(function(c){return home(c.id)==='neu'});var nExcl=neuCards.filter(function(c){return !!exclReason(c)}).length;var deckCards=neuCards.filter(passes);
+ document.getElementById('fcount').innerHTML=deckCards.length+' von '+(FILT.showExcl?neuCards.length:neuCards.length-nExcl)+' Karten'+(nExcl?' &middot; <button class="fchip" id="exclbtn" style="font-size:11px">'+(FILT.showExcl?'Vertrieb/Gastro ausblenden':nExcl+' Vertrieb/Gastro ausgeblendet &ndash; anzeigen')+'</button>':'');var eb=document.getElementById('exclbtn');if(eb)eb.addEventListener('click',function(){FILT.showExcl=!FILT.showExcl;saveUI();render()});
  document.getElementById('deck').innerHTML=deckCards.length?groupCards(deckCards).map(function(g){return (g.label?'<h3 class="deckgroup">'+esc(g.label)+' <span class="cnt">'+g.list.length+'</span></h3>':'')+g.list.map(cardHtml).join('')}).join(''):'<div class="emptydeck">Keine Karten mit diesen Filtern. Filter lockern, oder im Pack nachsehen.</div>';
  document.getElementById('packlists').innerHTML=PACKS.slice(1).map(function(p){
   var minis=CARDS.filter(function(c){return home(c.id)===p.id}).map(function(c){
