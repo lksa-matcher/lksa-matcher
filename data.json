@@ -1,5 +1,5 @@
 {
- "version": "2026-12-15T08:54",
+ "version": "2026-12-16T13:28",
  "note": "Automatisch aktualisiert (Quellen: siehe Quellenangabe je Eintrag). Nur neue IDs werden uebernommen, nichts wird ueberschrieben.",
  "organisations": [],
  "opportunities": [
@@ -2289,7 +2289,10 @@
   "lf-7438df174dc8",
   "lf-758c631facf6",
   "lf-81bd058555ab-2644",
-  "lf-af7348acda61"
+  "lf-af7348acda61",
+  "lf-74dbf9fd6418",
+  "lf-b4bc0587d254",
+  "lf-cf3bb51a2ce1"
  ],
  "haul": {
   "ranAt": "2026-12-15T08:54:16Z",
