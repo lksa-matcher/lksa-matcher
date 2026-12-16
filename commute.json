@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "method": "Median, Start 07:00–09:00, MDV-Sollfahrplan; Haltestelle statt Arbeitsadresse, ohne Zu- und Abgang, mit geschätzten Umstiegen; keine Echtzeit.",
+    "origin": "Leipzig Hbf",
+    "feedVersion": "2026-12-11 15:46:57",
+    "feedCoverage": "20261210..20271209",
+    "source": "https://www.mdv.de/service/downloads",
+    "license": "Soll-Fahrplandaten: Mitteldeutscher Verkehrsverbund (MDV), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.de",
+    "generated": "2026-12-16",
+    "sampledDates": [
+      "20261215",
+      "20261216",
+      "20261217"
+    ],
+    "validThrough": "2027-01-15",
+    "startTimes": "07:00–09:00",
+    "sampleCount": 33
+  },
+  "excludeIds": [
+    "ba-10000-1190712421-S",
+    "ba-10000-1196832233-S",
+    "ba-10001-1001588210-S"
+  ],
+  "byLocation": {
+    "Delitzsch": {
+      "min": 35,
+      "stop": "Delitzsch unt Bf"
+    },
+    "Eilenburg": {
+      "min": 50,
+      "stop": "Eilenburg"
+    },
+    "Großpösna": {
+      "min": 50,
+      "stop": "Großpösna"
+    },
+    "Leuna": {
+      "min": 70,
+      "stop": "Leuna, Rathaus"
+    },
+    "Machern bei Wurzen": {
+      "min": 45,
+      "stop": "Machern (Sachsen)"
+    },
+    "Markkleeberg": {
+      "min": 20,
+      "stop": "Markkleeberg"
+    },
+    "Markranstädt": {
+      "min": 30,
+      "stop": "Markranstädt"
+    },
+    "Naunhof bei Grimma": {
+      "min": 65,
+      "stop": "Naunhof"
+    },
+    "Schkeuditz": {
+      "min": 30,
+      "stop": "Schkeuditz"
+    },
+    "Schkopau": {
+      "min": 60,
+      "stop": "Schkopau"
+    },
+    "Taucha bei Leipzig": {
+      "min": 30,
+      "stop": "Taucha (b. Leipzig)"
+    }
+  }
+}

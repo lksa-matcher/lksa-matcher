@@ -877,6 +877,18 @@ const store = (function(){
 })();
 const loaded = loadAppData(store);
 let DATA = loaded.data;
+let COMMUTE = null;
+function commuteMarkup(o, estimates, cssClass){
+  const cm = estimates && estimates.byLocation && Object.prototype.hasOwnProperty.call(estimates.byLocation, o.location) && estimates.byLocation[o.location];
+  if (!cm || !Number.isInteger(cm.min) || cm.min <= 0 || cm.min > 240 || typeof cm.stop !== "string" || estimates.excludeIds.includes(o.id)) return "";
+  return '<span class="' + cssClass + '">ÖPNV ca. ' + cm.min + ' Min. ab Leipzig Hbf bis ' + esc(cm.stop) + ' (Ortsrichtwert)</span>';
+}
+function validCommute(c){
+  if (!c || !c.meta || !c.byLocation || !Array.isArray(c.excludeIds)) return null;
+  const today = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  return /^\d{4}-\d{2}-\d{2}$/.test(c.meta.validThrough) && c.meta.validThrough >= today ? c : null;
+}
+
 let READ_ONLY = loaded.readOnly;
 const state = {
   view: "start",
@@ -1024,6 +1036,7 @@ function opportunityCard(o, now){
     '<div>' +
       '<span class="tag">' + esc(OPP_TRACK_LABELS[o.track] || "Unklar") + '</span>' +
       (o.location ? '<span class="tag">' + esc(o.location) + '</span>' : "") +
+      commuteMarkup(o, COMMUTE, "tag") +
       (hoursOf(o) ? '<span class="tag">ca. ' + hoursOf(o).min + '–' + hoursOf(o).max + ' Std./Woche</span>' : "") +
     '</div>' +
     (!verified ? '<p class="unverified">' + esc(o.importedAt ? IMPORTED_LABEL : UNVERIFIED_LABEL) + '</p>' : "") +
@@ -1795,7 +1808,7 @@ function render(){
   }
   if (view === "suche") renderSeq();
   if (view === "mehr") renderImportPreview();
-  $("#fusszeile").textContent = "Version " + APP_VERSION + " · Datenstand: " + fmtDate(DATA_DATE) + " · Alle Daten bleiben lokal in deinem Browser.";
+  $("#fusszeile").textContent = "Version " + APP_VERSION + " · Datenstand: " + fmtDate(DATA_DATE) + " · Alle Daten bleiben lokal in deinem Browser. Ortsrichtwerte aus dem MDV-Fahrplan: Startzeit 07:00–09:00 Uhr an drei Wochentagen, inklusive Wartezeit und geschätzter Umstiege. Ohne Fußweg zur ersten Haltestelle oder zum Arbeitsplatz; keine Echtzeit. Fahrplandaten: MDV (CC BY 4.0).";
 }
 function bindView(root){
   root.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => { state.view = b.getAttribute("data-goto"); state.detail = null; render(); }));
@@ -1945,6 +1958,7 @@ document.addEventListener("keydown", e => {
 });
 render();
 renderWelcome();
+fetch("commute.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(c => { if ((COMMUTE = validCommute(c))) render(); }).catch(() => {});
 checkDataJson(false);
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.register("sw.js").catch(() => { /* offline support unavailable: app still works */ });
