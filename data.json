@@ -2294,6 +2294,20 @@
   "lf-b4bc0587d254",
   "lf-cf3bb51a2ce1"
  ],
+ "verifiedRetirements": {
+  "lf-74dbf9fd6418": {
+   "reason": "withdrawn",
+   "checkedOn": "2026-12-16"
+  },
+  "lf-b4bc0587d254": {
+   "reason": "original_unavailable",
+   "checkedOn": "2026-12-16"
+  },
+  "lf-cf3bb51a2ce1": {
+   "reason": "filled",
+   "checkedOn": "2026-12-16"
+  }
+ },
  "haul": {
   "ranAt": "2026-12-15T08:54:16Z",
   "total": 119,
