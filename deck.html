@@ -150,10 +150,58 @@ CARDS.sort(function(a,b){
  return (b.firstSeen||"").localeCompare(a.firstSeen||"")});
 var TODAY=APP_DATA.version.slice(0,10);
 // packs persisted on-device only
-var store=JSON.parse(localStorage.getItem("lksa_packs_v1")||"{}");
+// The legacy retire list also has non-closure entries. Require an explicit human-verified marker.
+var retireReasons={withdrawn:"Vom Arbeitgeber zurückgezogen",filled:"Laut Arbeitgeber besetzt",original_unavailable:"Originalanzeige nicht mehr verfügbar"};
+var retired=new Map();
+if(Array.isArray(APP_DATA.retire)&&APP_DATA.verifiedRetirements&&typeof APP_DATA.verifiedRetirements==="object"&&!Array.isArray(APP_DATA.verifiedRetirements)){
+ APP_DATA.retire.forEach(function(id){
+  var m=Object.prototype.hasOwnProperty.call(APP_DATA.verifiedRetirements,id)&&APP_DATA.verifiedRetirements[id];
+  if(typeof id==="string"&&m&&typeof m.reason==="string"&&Object.prototype.hasOwnProperty.call(retireReasons,m.reason)&&typeof m.checkedOn==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(m.checkedOn))retired.set(id,m.reason);
+ });
+}
+function inactiveMarkup(c){return retired.has(c.id)?'<span class="chip" style="background:#fae6df;color:#6f2726;font-weight:700" data-inactive>Anzeige nicht mehr aktiv · '+esc(retireReasons[retired.get(c.id)])+'</span>':''}
+var showRetired=false;
+var owns=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};
+function objectRecord(o){return o!==null&&typeof o==="object"&&!Array.isArray(o)}
+function readDeckState(){
+ var result={packs:Object.create(null),ui:{},protectedIds:new Set(),safe:true,packWritable:false,uiWritable:false};
+ try {
+  var packs=localStorage.getItem("lksa_packs_v1"), ui=localStorage.getItem("lksa_deck_ui_v1"), app=localStorage.getItem("leipzig_ksa_data_v3");
+  var prior=localStorage.getItem("leipzig_ksa_data_v2")!==null||localStorage.getItem("leipzig_ksa_crm_v1")!==null;
+  for(var i=0;i<localStorage.length;i++){
+   var key=localStorage.key(i);if(key&&(key.indexOf("leipzig_ksa_backup_")===0||key.indexOf("leipzig_ksa_data_v3_unlesbar_")===0))prior=true;
+  }
+  if(packs!==null){
+   try {var p=JSON.parse(packs);if(!objectRecord(p))throw Error();
+    Object.keys(p).forEach(function(id){if(!PACKS.some(function(x){return x.id===p[id]}))result.safe=false;else result.packs[id]=p[id]});
+    result.packWritable=result.safe;
+   }catch(_){result.safe=false;}
+  }else result.packWritable=true;
+  if(ui!==null){
+   try {var u=JSON.parse(ui);if(!objectRecord(u))throw Error();result.ui=u;result.uiWritable=true;}
+   catch(_){result.safe=false;}
+  }else result.uiWritable=true;
+  if(app===null){if(packs!==null||ui!==null||prior)result.safe=false;}
+  else {
+   var a=JSON.parse(app);
+   if(!objectRecord(a)||a.schemaVersion!==3||!Array.isArray(a.opportunities)||!Array.isArray(a.organisations)||!objectRecord(a.crm))throw Error();
+   // A missing packs key in an existing profile is ambiguous. Keep cards visible.
+   if(packs===null)result.safe=false;
+   Object.keys(a.crm).forEach(function(k){if(k.indexOf("opportunity:")===0)result.protectedIds.add(k.slice(12));});
+   a.opportunities.forEach(function(o){
+    if(!objectRecord(o)||typeof o.id!=="string")throw Error();
+    if((o.verification&&o.verification!=="unverified")||o.lastVerified||o.followUpDate||o.manualAssessed||o.pinned||o.saved||o.note||o.status||(o.createdAt&&o.updatedAt&&o.createdAt!==o.updatedAt))result.protectedIds.add(o.id);
+   });
+  }
+ }catch(_){result.safe=false;}
+ return result;
+}
+var deckState=readDeckState(), store=deckState.packs;
+function hiddenRetired(c){return deckState.safe&&retired.has(c.id)&&!owns(store,c.id)&&!deckState.protectedIds.has(c.id)}
+function includesRetired(c){return showRetired||!hiddenRetired(c)}
 var lastMove=null;
 function home(id){return store[id]||"neu"}
-function doMove(cardId,packId,idx){var from=home(cardId);if(from===packId)return;
+function doMove(cardId,packId,idx){if(!deckState.packWritable)return;var from=home(cardId);if(from===packId)return;
  store[cardId]=packId;localStorage.setItem("lksa_packs_v1",JSON.stringify(store));lastMove={card:cardId,from:from};
  document.getElementById('toasttxt').textContent='Verschoben nach „'+PACKS.find(function(p){return p.id===packId}).label+'“.';document.getElementById('toast').classList.add('show');
  clearTimeout(window.__tt);window.__tt=setTimeout(function(){document.getElementById('toast').classList.remove('show')},8000);render()}
@@ -179,24 +227,24 @@ function onUp(e){if(!drag)return;var d=drag,p=d.moved?packAt(e.clientX,e.clientY
 function onCancel(){if(!drag)return;endDrag();drag=null}
 document.addEventListener('click',function(e){if(window.__suppress){e.stopPropagation();e.preventDefault()}},true);
 function cardHtml(c){var accent=c.accent;
- var chips='<span class="chip src">'+esc(c.src)+'</span>'+(c.hoursMin!=null?'<span class="chip '+(c.hoursMin>=35?'vz':'tz')+'">'+esc(hoursLabel(c))+'</span>':'<span class="chip">Stunden unklar</span>')+(c.track&&c.track!=='unclear'?'<span class="chip">'+esc(TRACK_LABEL[c.track])+'</span>':'')+commuteMarkup(c.raw,window.COMMUTE,"chip");
+ var chips='<span class="chip src">'+esc(c.src)+'</span>'+(c.hoursMin!=null?'<span class="chip '+(c.hoursMin>=35?'vz':'tz')+'">'+esc(hoursLabel(c))+'</span>':'<span class="chip">Stunden unklar</span>')+(c.track&&c.track!=='unclear'?'<span class="chip">'+esc(TRACK_LABEL[c.track])+'</span>':'')+commuteMarkup(c.raw,window.COMMUTE,"chip")+inactiveMarkup(c);
  return '<section class="card" data-card="'+esc(c.id)+'" style="--accent:'+accent+'">'
  +'<h2>'+esc(c.title)+'</h2><div class="emp">'+esc(c.emp)+'</div><button class="grip" data-menu="'+esc(c.id)+'" aria-label="In Pack legen">&#8942;</button>'
  +'<div class="chips">'+chips+'</div>'
  +'<ul class="why">'+whyOf(c.raw,TODAY).map(function(x){var sym=x[0]==='f'?'+':(x[0]==='b'?'−':'?');return '<li class="'+x[0]+'">'+sym+' '+esc(x[1])+'</li>'}).join('')+'</ul>'
  +(c.note?'<div class="note">'+esc(c.note)+'</div>':'')
- +'<div class="actions"><a class="btn main" href="'+esc(c.url)+'" target="_blank" rel="noopener">Original-Anzeige</a><button class="btn ghost packbtn" data-menu="'+esc(c.id)+'">In Pack legen</button></div>'
+ +'<div class="actions">'+(retired.has(c.id)?'':'<a class="btn main" href="'+esc(c.url)+'" target="_blank" rel="noopener">Original-Anzeige</a>')+'<button class="btn ghost packbtn" data-menu="'+esc(c.id)+'">In Pack legen</button></div>'
  +'<div class="menu" data-menufor="'+esc(c.id)+'">'+PACKS.slice(1).map(function(p){return '<button data-move="'+esc(c.id)+'" data-to="'+p.id+'">'+esc(p.label)+'</button>'}).join('')+'</div></section>'}
 
 // --- filter + grouping (device-local, in lksa_deck_ui_v1) ---
-var UI=JSON.parse(localStorage.getItem("lksa_deck_ui_v1")||"{}");
+var UI=deckState.ui;
 var EXCL_GASTRO=/gastro|servicekraft|servicekr[aä]fte|kellner|barista|barkeeper|restaurant|catering|hotel|housekeeping|sp[uü]lkraft|thekenkraft|b[aä]ckerei|backstube|imbiss|k[uü]che|\bkoch\b|k[oö]chin|event ?personal|veranstaltungsservice|service ?mitarbeiter/i;
 var EXCL_SALES=/vertrieb|au[sß]endienst|aussendienst|\bsales\b|account manager|key account|verk[aä]uf|telesales/i;
 function exclReason(c){var k=kategorieOf(c);
  if(/^Vertrieb/.test(k)||k==="Verkauf"||EXCL_SALES.test(c.title))return "Vertrieb/Verkauf";
  if(EXCL_GASTRO.test(c.title))return "Gastro/Service";return null}
 var FILT={showExcl:!!(UI&&UI.showExcl),richtung:UI.richtung||"all",hours:UI.hours||"all",kategorie:UI.kategorie||"all",kompat:UI.kompat||"all",neu:!!UI.neu,group:UI.group||"none"};
-function saveUI(){localStorage.setItem("lksa_deck_ui_v1",JSON.stringify(FILT))}
+function saveUI(){if(deckState.uiWritable)try{localStorage.setItem("lksa_deck_ui_v1",JSON.stringify(FILT))}catch(_){}}
 function hoursBucket(c){if(c.hoursMin==null)return "unknown";return c.hoursMin>=35?"vollzeit":"teilzeit"}
 function isFeed(c){return String(c.id).slice(0,3)==="lf-"}
 function isNeu(c){return (c.firstSeen||"").slice(0,10)>="2026-12-13"}
@@ -249,14 +297,19 @@ function renderFilters(){
  document.getElementById('groupsel').addEventListener('change',function(e){FILT.group=e.target.value;saveUI();render()})}
 
 function render(){
- document.getElementById('packs').innerHTML=PACKS.map(function(p){var n=p.id==='neu'?CARDS.filter(function(c){return home(c.id)==='neu'&&(FILT.showExcl||!exclReason(c))}).length:CARDS.filter(function(c){return home(c.id)===p.id}).length;return '<div class="pack" data-pack="'+p.id+'">'+esc(p.short)+'<span class="n">'+n+'</span></div>'}).join('');
+ var available=CARDS.filter(includesRetired), retiredCount=CARDS.filter(hiddenRetired).length;
+ document.getElementById('packs').innerHTML=PACKS.map(function(p){var n=p.id==='neu'?available.filter(function(c){return home(c.id)==='neu'&&(FILT.showExcl||!exclReason(c))}).length:available.filter(function(c){return home(c.id)===p.id}).length;return '<div class="pack" data-pack="'+p.id+'">'+esc(p.short)+'<span class="n">'+n+'</span></div>'}).join('');
  renderFilters();
- var neuCards=CARDS.filter(function(c){return home(c.id)==='neu'});var nExcl=neuCards.filter(function(c){return !!exclReason(c)}).length;var deckCards=neuCards.filter(passes);
- document.getElementById('fcount').innerHTML=deckCards.length+' von '+(FILT.showExcl?neuCards.length:neuCards.length-nExcl)+' Karten'+(nExcl?' &middot; <button class="fchip" id="exclbtn" style="font-size:11px">'+(FILT.showExcl?'Vertrieb/Gastro ausblenden':nExcl+' Vertrieb/Gastro ausgeblendet &ndash; anzeigen')+'</button>':'');var eb=document.getElementById('exclbtn');if(eb)eb.addEventListener('click',function(){FILT.showExcl=!FILT.showExcl;saveUI();render()});
+ var neuCards=available.filter(function(c){return home(c.id)==='neu'});var nExcl=neuCards.filter(function(c){return !!exclReason(c)}).length;var deckCards=neuCards.filter(passes);
+ document.getElementById('fcount').innerHTML=deckCards.length+' von '+(FILT.showExcl?neuCards.length:neuCards.length-nExcl)+' Karten'+(nExcl?' &middot; <button class="fchip" id="exclbtn" style="font-size:11px">'+(FILT.showExcl?'Vertrieb/Gastro ausblenden':nExcl+' Vertrieb/Gastro ausgeblendet &ndash; anzeigen')+'</button>':'');
+ if(retiredCount)document.getElementById('fcount').insertAdjacentHTML('beforeend',' &middot; <button class="fchip" id="retiredbtn" style="font-size:11px" aria-pressed="'+showRetired+'">'+(showRetired?'Inaktive Anzeigen ausblenden':retiredCount+(retiredCount===1?' inaktive Anzeige anzeigen':' inaktive Anzeigen anzeigen'))+'</button>');
+ if(!deckState.safe&&retired.size)document.getElementById('fcount').insertAdjacentHTML('beforeend',' &middot; <span id="retirewarn">Speicherstand nicht eindeutig. Inaktive Anzeigen werden nicht automatisch ausgeblendet.</span>');
+ var rb=document.getElementById('retiredbtn');if(rb)rb.addEventListener('click',function(){showRetired=!showRetired;render();document.getElementById('retiredbtn')?.focus()});
+ var eb=document.getElementById('exclbtn');if(eb)eb.addEventListener('click',function(){FILT.showExcl=!FILT.showExcl;saveUI();render()});
  document.getElementById('deck').innerHTML=deckCards.length?groupCards(deckCards).map(function(g){return (g.label?'<h3 class="deckgroup">'+esc(g.label)+' <span class="cnt">'+g.list.length+'</span></h3>':'')+g.list.map(cardHtml).join('')}).join(''):'<div class="emptydeck">Keine Karten mit diesen Filtern. Filter lockern, oder im Pack nachsehen.</div>';
  document.getElementById('packlists').innerHTML=PACKS.slice(1).map(function(p){
-  var minis=CARDS.filter(function(c){return home(c.id)===p.id}).map(function(c){
-   return '<div class="mini" style="--accent:'+p.accent+'"><button class="back" data-move="'+esc(c.id)+'" data-to="neu">zurück</button><h4>'+esc(c.title)+'</h4><div class="m">'+esc(c.emp)+'</div></div>'}).join('');
+  var minis=available.filter(function(c){return home(c.id)===p.id}).map(function(c){
+   return '<div class="mini" style="--accent:'+p.accent+'"><button class="back" data-move="'+esc(c.id)+'" data-to="neu">zurück</button><h4>'+esc(c.title)+'</h4><div class="m">'+esc(c.emp)+'</div>'+inactiveMarkup(c)+'</div>'}).join('');
   return minis?'<div class="packsec">'+esc(p.label)+' <span class="cnt">'+minis.length+' Karte(n) &middot; nur Ordnung, kein Filter</span></div>'+minis:''}).join('');
  bind()}
 function bind(){
