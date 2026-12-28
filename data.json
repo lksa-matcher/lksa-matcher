@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-28T09:43",
+  "version": "2026-12-28T19:14",
   "note": "Automatisch aktualisiert (Quellen: siehe Quellenangabe je Eintrag). Nur neue IDs werden uebernommen, nichts wird ueberschrieben.",
   "organisations": [],
   "opportunities": [
@@ -1940,6 +1940,83 @@
       "qualNote": "In der Anzeige steht keine klare Anforderung. Beim Arbeitgeber nachfragen.",
       "rank": 21,
       "firstSeen": "2026-12-14T13:06:35Z"
+    },
+    {
+      "id": "slice-stiftung-galerie-f-r-zeitgen-ssische-kunst-leipz-11491",
+      "organisationId": null,
+      "title": "Stiftung Galerie für Zeitgenössische Kunst Leipzig sucht Direktion (m/w/d)",
+      "url": "https://gfzk.de/institution/jobs/",
+      "description": "Kulturjob (SLICE). Quelle: SLICE Kulturjobboerse (automatisch uebernommen, bitte pruefen).",
+      "track": "unclear",
+      "hoursMin": null,
+      "hoursMax": null,
+      "location": "Leipzig",
+      "deadline": "2027-01-11",
+      "search": "rollen",
+      "fit": 3,
+      "qualLevel": "unknown",
+      "qualNote": "Anforderung steht nur in der Anzeige (hier nur der Titel gelesen). Bitte dort pruefen.",
+      "rank": 31,
+      "firstSeen": "2026-12-28T18:14:11Z"
+    }
+  ],
+  "wide": [
+    {
+      "id": "slice-theater-der-jungen-welt-leipzig-sucht-technische-70770",
+      "organisationId": null,
+      "title": "Theater der Jungen Welt Leipzig sucht Technische Leitung (m/w/d)",
+      "url": "https://www.theaterderjungenweltleipzig.de/ueber-uns/jobs",
+      "description": "Kulturjob (SLICE). Quelle: SLICE Kulturjobboerse (automatisch uebernommen, bitte pruefen).",
+      "track": "unclear",
+      "hoursMin": null,
+      "hoursMax": null,
+      "location": "Leipzig",
+      "deadline": "2027-01-10",
+      "search": "rollen",
+      "fit": 2,
+      "qualLevel": "unknown",
+      "qualNote": "In der Anzeige steht keine klare Anforderung. Beim Arbeitgeber nachfragen.",
+      "rank": 21,
+      "tier": "wide",
+      "firstSeen": "2026-12-28T18:14:11Z"
+    },
+    {
+      "id": "sozio-soziokulturellen-zentrum-kuhstall-e-v-programmverantwortlich",
+      "organisationId": null,
+      "title": "Programmverantwortliche*r / Veranstaltungsmanagement (m/w/d (Soziokulturellen Zentrum KuHstall e. V)",
+      "url": "https://soziokultur-sachsen.de/service-foerderung/stellen-und-ausschreibungen",
+      "description": "Soziokulturellen Zentrum KuHstall e. V, Großpösna. Quelle: Soziokultur Sachsen (automatisch uebernommen, bitte pruefen).",
+      "track": "unclear",
+      "hoursMin": null,
+      "hoursMax": null,
+      "location": "Großpösna",
+      "deadline": "2027-01-31",
+      "search": "rollen",
+      "fit": 2,
+      "qualLevel": "unknown",
+      "qualNote": "In der Anzeige steht keine klare Anforderung. Beim Arbeitgeber nachfragen.",
+      "rank": 21,
+      "tier": "wide",
+      "firstSeen": "2026-12-28T18:14:11Z"
+    },
+    {
+      "id": "stadt-j2640",
+      "organisationId": null,
+      "title": "Mitarbeiter/-in Ausstellungsmanagement im Naturkundemuseum Leipzig (m/w/d)",
+      "url": "https://karriere.leipzig.de/stellenangebote/Mitarbeiter-in-Ausstellungsmanagement-im-Naturkundemuseum--de-j2640.html",
+      "description": "Stadt Leipzig. Quelle: Stadt Leipzig Karriere (automatisch uebernommen, bitte pruefen).",
+      "track": "unclear",
+      "hoursMin": null,
+      "hoursMax": null,
+      "location": "Leipzig",
+      "deadline": null,
+      "search": "rollen",
+      "fit": 2,
+      "qualLevel": "unknown",
+      "qualNote": "In der Anzeige steht keine klare Anforderung. Beim Arbeitgeber nachfragen.",
+      "rank": 21,
+      "tier": "wide",
+      "firstSeen": "2026-12-28T18:14:11Z"
     }
   ],
   "sourceLabels": {
@@ -2055,16 +2132,19 @@
     "stadt-j2573"
   ],
   "haul": {
-    "ranAt": "2026-12-28T08:43:17Z",
-    "total": 102,
-    "newCount": 0,
-    "newIds": [],
-    "removedCount": 17,
-    "droppedByFilter": 25,
+    "ranAt": "2026-12-28T18:14:11Z",
+    "total": 103,
+    "newCount": 1,
+    "newIds": [
+      "slice-stiftung-galerie-f-r-zeitgen-ssische-kunst-leipz-11491"
+    ],
+    "removedCount": 0,
+    "droppedByFilter": 26,
+    "wideCount": 3,
     "perSource": {
-      "stadt-leipzig-karriere": 0,
+      "stadt-leipzig-karriere": 1,
       "bkj-jobs": 0,
-      "slice-jobboerse": 0,
+      "slice-jobboerse": 2,
       "awo-leipzig": 0,
       "lebenshilfe-leipzig": 0,
       "diakonie-leipzig": 0,
@@ -2072,7 +2152,7 @@
       "fiz-leipzig": 0,
       "geyserhaus": 0,
       "kulturmanagement": 0,
-      "soziokultur-sachsen": 0
+      "soziokultur-sachsen": 1
     }
   }
 }
