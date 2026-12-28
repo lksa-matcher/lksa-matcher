@@ -1104,20 +1104,8 @@ def main():
     for o in wide_found:
         o["firstSeen"] = prev_wide.get(o["id"], {}).get("firstSeen") or now_iso
         wide_out.append(o); taken.add(o["id"])
-    for wid, w in sorted(prev_wide.items(), key=lambda kv: kv[1].get("firstSeen") or "", reverse=True):
-        if wid in taken or len(wide_out) >= WIDE_CAP:
-            continue
-        try:
-            age = (today - datetime.fromisoformat(str(w.get("firstSeen"))[:10]).date()).days
-        except Exception:
-            age = 999
-        if age <= 45:
-            ex, fit, level, note, rank, tier = classify(w.get("title", ""),
-                (w.get("description") or "") + " " + (w.get("location") or ""), False)
-            if ex or tier != "wide":
-                continue          # the rules moved; do not carry it forward
-            wide_out.append(w); taken.add(wid)
-
+    # No carry-forward: a wide entry is cheap to find again from the same
+    # listing, and carrying one would publish it without today's ad read.
     data = {
         # Version must be strictly increasing as a string: the app shows the
         # update banner only when incoming.version > stored dataVersion.
