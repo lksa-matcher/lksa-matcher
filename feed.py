@@ -894,8 +894,8 @@ def main():
                                text=True, timeout=900)
             print((r.stdout or "").strip()[-3000:])
             if r.returncode != 0:
-                print("::warning::feed guard reported a broken or changed source; "
-                      "the feed still runs")
+                print("::warning::feed guard: a source looks broken, changed or "
+                      "unreachable (see the guard lines above); the feed still runs")
     except Exception as e:
         print("feed guard skipped: %s" % e)
 
