@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-28T19:45",
+  "version": "2026-12-28T19:46",
   "note": "Automatisch aktualisiert (Quellen: siehe Quellenangabe je Eintrag). Nur neue IDs werden uebernommen, nichts wird ueberschrieben.",
   "organisations": [],
   "opportunities": [
@@ -2077,7 +2077,7 @@
     "stadt-j2573"
   ],
   "haul": {
-    "ranAt": "2026-12-28T18:45:17Z",
+    "ranAt": "2026-12-28T18:46:58Z",
     "total": 102,
     "newCount": 0,
     "newIds": [],
