@@ -21,6 +21,7 @@ retrieved; their registry entries say why.
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -696,6 +697,9 @@ def collect_diakonie(add, errors):
 # Stadt Halle (Saale) - server-rendered job cards on halle.de/karriere
 # ---------------------------------------------------------------------------
 HALLE_URL = "https://halle.de/karriere/stellenangebote"
+# halle.de/karriere/stellenangebote redirects (303) to this third-party board;
+# job links must be built on the board's host, not on halle.de (404s).
+HALLE_BASE = "https://stadt-halle.stellen.center"
 HALLE_RE = re.compile(r'<h3 class="card-title"><a [^>]*href="(/[A-Z0-9]+/[^"]+)"[^>]*>(.*?)</a>', re.S)
 
 
@@ -710,7 +714,7 @@ def collect_halle(add, errors):
                     or "beigeordnet" in low or "fachbereichsleit" in low):
                 continue
             o = opp("halle", "Stadt Halle (Saale)", path.split("/")[1], title,
-                    "https://halle.de" + path, "Stadt Halle (Saale).", "Halle (Saale)")
+                    HALLE_BASE + path, "Stadt Halle (Saale).", "Halle (Saale)")
             if add(o, "Stadt Halle"):
                 n += 1
     except Exception as e:
@@ -837,6 +841,23 @@ def collect_soziokultur(add, errors):
     return n
 
 
+# Opportunity-id prefix each source writes, so a disabled source's stored jobs
+# can be carried over untouched instead of being retired en masse.
+ID_PREFIX = {
+    "bundesagentur-jobsuche": "ba",
+    "stadt-leipzig-karriere": "stadt",
+    "bkj-jobs": "bkj",
+    "slice-jobboerse": "slice",
+    "awo-leipzig": "awo",
+    "lebenshilfe-leipzig": "lh",
+    "diakonie-leipzig": "diakonie",
+    "stadt-halle": "halle",
+    "fiz-leipzig": "fiz",
+    "geyserhaus": "geyser",
+    "kulturmanagement": "km",
+    "soziokultur-sachsen": "sozio",
+}
+
 SCRAPERS = {
     "stadt-leipzig-karriere": collect_stadt_leipzig,
     "bkj-jobs": collect_bkj,
@@ -863,6 +884,20 @@ def main():
     here = sys.path[0]
     with open(here + "/sources.json", encoding="utf-8") as f:
         registry = json.load(f)
+
+    # Preflight: replay every scraper against the portals' current listings so a
+    # redesign shows up as a warning instead of a source that quietly adds nothing.
+    try:
+        guard = here + "/feed_guard.py"
+        if os.path.exists(guard) and os.environ.get("FEED_GUARD", "1") != "0":
+            r = subprocess.run([sys.executable, guard], capture_output=True,
+                               text=True, timeout=900)
+            print((r.stdout or "").strip()[-3000:])
+            if r.returncode != 0:
+                print("::warning::feed guard reported a broken or changed source; "
+                      "the feed still runs")
+    except Exception as e:
+        print("feed guard skipped: %s" % e)
 
     seen = {}
     seen_sig = set()
@@ -930,14 +965,32 @@ def main():
     # firstSeen bookkeeping: keep the first-seen time of known ids, stamp new ones
     old = {}
     old_retire = set()
+    prev_opps = {}
     try:
         with open(here + "/data.json", encoding="utf-8") as f:
             prev = json.load(f)
             old_retire = set(prev.get("retire", []))
             for o in prev.get("opportunities", []):
                 old[o["id"]] = o.get("firstSeen")
+                prev_opps[o["id"]] = o
     except Exception:
         pass
+
+    # A source that is switched off but keeps its stored jobs (keepExisting):
+    # carry those entries over unchanged rather than retiring the whole block.
+    carried = 0
+    for s in registry["sources"]:
+        if s.get("enabled") or not s.get("keepExisting"):
+            continue
+        prefix = ID_PREFIX.get(s["sourceId"])
+        if not prefix:
+            continue
+        for oid, o in prev_opps.items():
+            if oid.startswith(prefix + "-") and oid not in seen:
+                seen[oid] = o
+                carried += 1
+    if carried:
+        print(json.dumps({"carriedFromDisabledSources": carried}))
     now_iso = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
     new_ids = []
     for oid, o in seen.items():
