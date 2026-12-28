@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-28T19:37",
+  "version": "2026-12-28T19:39",
   "note": "Automatisch aktualisiert (Quellen: siehe Quellenangabe je Eintrag). Nur neue IDs werden uebernommen, nichts wird ueberschrieben.",
   "organisations": [],
   "opportunities": [
@@ -1953,7 +1953,7 @@
       "hoursMin": null,
       "hoursMax": null,
       "location": "Großpösna",
-      "deadline": "2027-01-31",
+      "deadline": "2026-12-31",
       "search": "rollen",
       "fit": 2,
       "qualLevel": "unknown",
@@ -2077,12 +2077,12 @@
     "stadt-j2573"
   ],
   "haul": {
-    "ranAt": "2026-12-28T18:37:24Z",
+    "ranAt": "2026-12-28T18:39:58Z",
     "total": 102,
     "newCount": 0,
     "newIds": [],
     "removedCount": 0,
-    "droppedByFilter": 25,
+    "droppedByFilter": 29,
     "wideCount": 1,
     "perSource": {
       "stadt-leipzig-karriere": 0,

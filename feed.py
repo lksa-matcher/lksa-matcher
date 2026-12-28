@@ -19,6 +19,7 @@ Manual sources stay in sources.json as manual-link records and are not
 retrieved; their registry entries say why.
 """
 import hashlib
+import io
 import json
 import os
 import re
@@ -27,6 +28,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+import zipfile
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
@@ -114,6 +116,108 @@ def http_get(url, headers=None, timeout=30, encoding="utf-8"):
 
 def strip_tags(s):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s)).strip()
+
+
+def http_get_bytes(url, timeout=30):
+    req = urllib.request.Request(url, headers=dict(UA))
+    with urllib.request.urlopen(req, timeout=timeout) as res:
+        return res.read()
+
+
+# --- requirement section -------------------------------------------------
+# A wide-lane ad is judged on what it actually demands, not on keywords found
+# anywhere in the page. karriere.leipzig.de was the first fixture: its ad states
+# the degree under "Das bringen Sie mit", and the listing blurb never does.
+REQ_HEAD = re.compile(
+    r"(das bringen sie mit|was sie mitbringen|ihr profil|ihre qualifikation\w*|"
+    r"qualifikationsprofil|anforderungsprofil|das erwarten wir|voraussetzungen|"
+    r"anforderungen)\s*:?", re.I)
+REQ_STOP = re.compile(
+    r"(wir bieten|das erwartet sie|das bieten wir|ihre aufgaben|ihre arbeitsbereiche|"
+    r"aufgabengebiet|wir freuen uns|benefits|kontakt|ihre bewerbung|bewerbung|"
+    r"verg[uü]tung|arbeitszeit|eintritt|standort)", re.I)
+
+
+def requirement_text(html):
+    """The ad's own requirement block: structured field first, then the heading."""
+    m = re.search(r'"qualifications"\s*:\s*"((?:[^"\\]|\\.){20,4000})"', html)
+    if m:
+        try:
+            return strip_tags(json.loads('"' + m.group(1) + '"'))
+        except Exception:
+            pass
+    txt = strip_tags(re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html, flags=re.S))
+    h = REQ_HEAD.search(txt)
+    if not h:
+        return ""
+    seg = txt[h.end():h.end() + 2500]
+    st = REQ_STOP.search(seg)
+    if st and st.start() > 60:
+        seg = seg[:st.start()]
+    return seg.strip()
+
+
+def qual_level(text, has_text):
+    """(level, note) for a block of requirement text."""
+    deg, opn = DEGREE_RE.search(text), OPEN_RE.search(text)
+    if deg and opn:
+        return "check", "Abschluss genannt, aber auch Quereinstieg moeglich: " + snippet(opn, text)
+    if opn:
+        return "open", "Laut Anzeige ohne formalen Abschluss moeglich: " + snippet(opn, text)
+    if deg:
+        return "degree", "Laut Anzeige verlangt: " + snippet(deg, text)
+    if has_text:
+        return "unknown", "In der Anzeige steht keine klare Anforderung. Beim Arbeitgeber nachfragen."
+    return "unknown", "Anforderung steht nur in der Anzeige (hier nur der Titel gelesen). Bitte dort pruefen."
+
+
+# --- ad documents --------------------------------------------------------
+# Where a listing links its own ad document (docx/pdf), the document is the
+# source of truth for the deadline: KuHstall's doc says 31.12.2026 while the
+# listing page says 31.01.2027.
+DOC_LINK = re.compile(r'href="([^"]+\.(?:docx?|pdf))"', re.I)
+DOC_DEADLINE = re.compile(
+    r"(?:bewerbungsfrist|bewerbungsschluss|bewerbungen?\s+bis|bewerbung\s+bis|"
+    r"bis\s+(?:zum\s+)?|sp[aä]testens|einsendeschluss)[^0-9]{0,200}"
+    r"(\d{1,2}\.\s*\d{1,2}\.\s*\d{2,4}|\d{1,2}\.\s*[A-Za-z\u00e4\u00d6\u00fc\u00df]+\s+\d{4})", re.I)
+
+
+def doc_text(url):
+    """Text of a linked ad document. docx via zipfile, pdf via pdftotext."""
+    low = url.lower().split("?")[0]
+    try:
+        data = http_get_bytes(url, timeout=25)
+    except Exception:
+        return ""
+    if low.endswith((".docx", ".doc")):
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                return strip_tags(z.read("word/document.xml").decode("utf-8", "replace"))
+        except Exception:
+            return ""
+    if low.endswith(".pdf"):
+        try:
+            out = subprocess.run(["pdftotext", "-", "-"], input=data,
+                                 capture_output=True, timeout=40)
+            return re.sub(r"\s+", " ", out.stdout.decode("utf-8", "replace")).strip()
+        except Exception:
+            return ""
+    return ""
+
+
+def ad_doc_deadline(html, base_url):
+    """Deadline stated in the linked ad document, else None."""
+    for href in DOC_LINK.findall(html or ""):
+        u = urllib.parse.urljoin(base_url, href)
+        txt = doc_text(u)
+        if not txt:
+            continue
+        m = DOC_DEADLINE.search(txt)
+        if m:
+            d = parse_de_date(m.group(1))
+            if d:
+                return d
+    return None
 
 
 def slugify(title, maxlen=48):
@@ -329,17 +433,7 @@ def classify_skills(title, text, source_has_text):
     label = family_label(title, hay)
     if lang and "Sprachen" not in label:
         label = label + " (Ukrainisch/Russisch von Vorteil)"
-    deg, opn = DEGREE_RE.search(hay), OPEN_RE.search(hay)
-    if deg and opn:
-        level, note = "check", "Abschluss genannt, aber auch Quereinstieg moeglich: " + snippet(opn, hay)
-    elif opn:
-        level, note = "open", "Laut Anzeige ohne formalen Abschluss moeglich: " + snippet(opn, hay)
-    elif deg:
-        level, note = "degree", "Laut Anzeige verlangt: " + snippet(deg, hay)
-    elif source_has_text:
-        level, note = "unknown", "In der Anzeige steht keine klare Anforderung. Beim Arbeitgeber nachfragen."
-    else:
-        level, note = "unknown", "Anforderung steht nur in der Anzeige (hier nur der Titel gelesen). Bitte dort pruefen."
+    level, note = qual_level(hay, source_has_text)
     if level == "degree" and fit < 3:
         return True, fit, level, note, 0, "", ""
     rank = fit * 10 + {"open": 5, "check": 2, "unknown": 1, "degree": 0}[level]
@@ -402,15 +496,7 @@ def wide_or_drop(title, hay, fit=0, level="", note=""):
     if WIDE_HARD.search(title) or not WIDE_TITLE.search(title):
         return True, 0, "", "", 0, ""
     if not level:
-        deg, opn = DEGREE_RE.search(hay), OPEN_RE.search(hay)
-        if deg and opn:
-            level, note = "check", "Abschluss genannt, aber auch Quereinstieg moeglich: " + snippet(opn, hay)
-        elif opn:
-            level, note = "open", "Laut Anzeige ohne formalen Abschluss moeglich: " + snippet(opn, hay)
-        elif deg:
-            level, note = "degree", "Laut Anzeige verlangt: " + snippet(deg, hay)
-        else:
-            level, note = "unknown", "In der Anzeige steht keine klare Anforderung. Beim Arbeitgeber nachfragen."
+        level, note = qual_level(hay, True)
         fit = 2
     if level == "degree" and fit < 3:
         return True, fit, level, note, 0, ""
@@ -883,11 +969,20 @@ def collect_soziokultur(add, errors):
                 continue
             blk = text[text.find(title):text.find(title) + 500]
             dm = re.search(r"Bewerbung bis:\s*(\d{2}\.\d{2}\.\d{4})", blk)
+            # the entry's own ad document (docx/pdf), if it links one
+            hp = html.find(title[:40])
+            doc = ""
+            if hp > 0:
+                dm2 = DOC_LINK.search(html[hp:hp + 4000])
+                if dm2:
+                    doc = urllib.parse.urljoin(SOZIO_URL, dm2.group(1))
             o = opp("sozio", "Soziokultur Sachsen", slugify(provider + "-" + title, 60),
                     title + " (" + provider + ")", SOZIO_URL,
                     provider + ", " + place + ".", place,
                     parse_de_date(dm.group(1)) if dm else None)
             o["_text"] = blk
+            if doc:
+                o["_doc"] = doc
             if add(o, provider):
                 n += 1
     except Exception as e:
@@ -995,15 +1090,30 @@ def main():
             # publishing: a posting that demands a degree or a specialist
             # qualification she does not have is noise, not a lead.
             try:
-                ad = strip_tags(http_get(o["url"], timeout=20))[:6000]
+                ad_html = http_get(o["url"], timeout=20)
             except Exception:
-                ad = ""
-            if ad:
-                ex2, fit2, lvl2, note2, rank2, tier2 = classify(o["title"], ad, True)
-                if ex2 or lvl2 == "degree":
+                ad_html = ""
+            if ad_html:
+                req = requirement_text(ad_html)
+                if req:
+                    # The ad's own requirement block decides; fall back to the
+                    # whole page only when the page names no such section.
+                    lvl2, note2 = qual_level(req, True)
+                else:
+                    lvl2, note2 = qual_level(strip_tags(ad_html)[:6000], True)
+                if lvl2 == "degree":
                     dropped.append(o["id"])
                     return False
-                fit, level, note, rank = fit2, lvl2, note2, rank2
+                level, note = lvl2, note2
+                rank = fit * 10 + {"open": 5, "check": 2, "unknown": 1, "degree": 0}[level]
+                # A linked ad document beats the listing for the deadline.
+                doc = o.pop("_doc", "") or ""
+                try:
+                    d2 = ad_doc_deadline(doc, o["url"]) if doc else ad_doc_deadline(ad_html, o["url"])
+                except Exception:
+                    d2 = None
+                if d2:
+                    o["deadline"] = d2
             wide_ids.add(o["id"])
             o["search"] = search
             o["fit"] = fit
