@@ -198,6 +198,27 @@ BETREU = re.compile(r"betreuung|betreuer", re.I)
 CONTEXT_OK = re.compile(
     r"kinder|jugend|ferien|wohngruppe|\bkita\b|museum|kunstschule|kunstp[aä]d|kreativp[aä]d|kulturvermittl|"
     r"\bverein|e\.\s?v\.|diakon|caritas|ggmbh|gemeinn[uü]tzig|stiftung|lebenshilfe|soziokultur|unterkunft|unterk[uü]nfte", re.I)
+
+# --- wide lane (Eyal, 2026-12-28): culture and education titles that the strict
+# default-deny filter drops. They are published separately, capped, and never
+# mixed into the main list, so a looser net cannot swamp the deck.
+WIDE_TITLE = re.compile(
+    r"kultur|museum|theater|kunst|musik|vermittl|bildung|soziokultur|jugend|kinder|"
+    r"ferien|workshop|atelier|festival|chor|orchester|bibliothek|p[aä]dagog|"
+    r"volkshochschule|kursleit|dozent|honorar|freiberuf", re.I)
+# Hard rules that hold in both lanes: no gastronomy, no sales, no nursing or
+# care work, no social work, no school or Kita leadership, no internships.
+WIDE_HARD = re.compile(
+    r"koch|k[uü]che|kellner|servicekraft|restaurant|gastronom|caf[eé]|b[aä]cker|metzger|"
+    r"vertrieb|\bsales\b|verkauf|akquise|kundenbetreu|kundenberater|callcenter|"
+    r"fundraising|sponsoring|"
+    r"pflege|betreuungskraft|alltagsbegleit|sozialarbeit|sozialp[aä]dagog|heilp[aä]dagog|"
+    r"heilerzieh|bew[aä]hrungshilfe|"
+    r"schulleit|rektor|direktor|kita-leit|kitaleit|einrichtungsleit|bereichsleit|"
+    r"teamleit|gruppenleit|gesch[aä]ftsf[uü]hr|"
+    r"praktik|ausbildung|azubi|\bfsj\b|bundesfreiwillig|werkstudent|"
+    r"reinigung|fahrer|hausmeister|sicherheit|bewachung", re.I)
+WIDE_CAP = int(os.environ.get("WIDE_CAP", "15"))
 CHILD_CTX = re.compile(r"kinder|jugend|freizeit|ferien|wohngruppe|kita\b|heim\b|unterkunft|unterkünfte|lebenshilfe|diakonie", re.I)
 PROJECT_ASSIST = re.compile(r"projektassistenz|projektmitarbeit", re.I)
 NONPROFIT = re.compile(
@@ -290,19 +311,19 @@ def lang_mismatch(hay):
     return None
 
 def classify_skills(title, text, source_has_text):
-    """Return (excluded, fit 0-3, qualLevel, qualNote, rank, familyLabel)."""
+    """Return (excluded, fit 0-3, qualLevel, qualNote, rank, familyLabel, tier)."""
     if EXCLUDE_SKILLS.search(title):
-        return True, 0, "", "", 0, ""
+        return True, 0, "", "", 0, "", ""
     hay = title + " " + text
     if TITLE_LANG_RE.search(title) or lang_mismatch(hay):
-        return True, 0, "", "", 0, ""
+        return True, 0, "", "", 0, "", ""
     # Default-deny: the TITLE must positively name a skills-based role family.
     if not ROLE_SKILLS.search(title):
-        return True, 0, "", "", 0, ""
+        return True, 0, "", "", 0, "", ""
     lang = LANG_RE.search(hay)
     fit = 3 if lang else 2
     if fit < 3 and DOMAIN_RE.search(title):
-        return True, 0, "", "", 0, ""
+        return True, 0, "", "", 0, "", ""
     label = family_label(title, hay)
     if lang and "Sprachen" not in label:
         label = label + " (Ukrainisch/Russisch von Vorteil)"
@@ -318,9 +339,9 @@ def classify_skills(title, text, source_has_text):
     else:
         level, note = "unknown", "Anforderung steht nur in der Anzeige (hier nur der Titel gelesen). Bitte dort pruefen."
     if level == "degree" and fit < 3:
-        return True, fit, level, note, 0, ""
+        return True, fit, level, note, 0, "", ""
     rank = fit * 10 + {"open": 5, "check": 2, "unknown": 1, "degree": 0}[level]
-    return False, fit, level, note, rank, label
+    return False, fit, level, note, rank, label, "core"
 
 
 def snippet(m, text, width=70):
@@ -331,18 +352,20 @@ def snippet(m, text, width=70):
 
 
 def classify(title, text, source_has_text):
-    """Return (excluded, fit 0-3, qualLevel, qualNote, rank)."""
-    if EXCLUDE_TITLE.search(title):
-        return True, 0, "", "", 0
+    """Return (excluded, fit 0-3, qualLevel, qualNote, rank, tier).
+
+    tier is "core" for the strict default-deny lane and "wide" for a culture or
+    education title that only the looser lane accepts.
+    """
     hay = title + " " + text
+    if EXCLUDE_TITLE.search(title) or not CONTEXT_OK.search(hay):
+        return wide_or_drop(title, hay)
     # Default-deny: the TITLE must positively name one of the wanted role families.
-    if not CONTEXT_OK.search(hay):
-        return True, 0, "", "", 0
     if not ROLE_TITLE.search(title):
         ok = (PROJECT_ASSIST.search(title) and NONPROFIT.search(hay)) or \
              (BETREU.search(title) and CHILD_CTX.search(hay))
         if not ok:
-            return True, 0, "", "", 0
+            return wide_or_drop(title, hay)
     if CREATIVE.search(hay):
         fit = 3 if CREATIVE.search(title) else 2
     elif True:
@@ -350,7 +373,7 @@ def classify(title, text, source_has_text):
     else:
         fit = 0
     if fit == 0:
-        return True, 0, "", "", 0
+        return wide_or_drop(title, hay)
     deg, opn = DEGREE_RE.search(hay), OPEN_RE.search(hay)
     if deg and opn:
         level, note = "check", "Abschluss genannt, aber auch Quereinstieg moeglich: " + snippet(opn, hay)
@@ -363,9 +386,34 @@ def classify(title, text, source_has_text):
     else:
         level, note = "unknown", "Anforderung steht nur in der Anzeige (hier nur der Titel gelesen). Bitte dort pruefen."
     if level == "degree" and fit < 3:
-        return True, fit, level, note, 0
+        return wide_or_drop(title, hay, fit, level, note)
     rank = fit * 10 + {"open": 5, "check": 2, "unknown": 1, "degree": 0}[level]
-    return False, fit, level, note, rank
+    return False, fit, level, note, rank, "core"
+
+
+def wide_or_drop(title, hay, fit=0, level="", note=""):
+    """The looser lane: a culture or education title the strict filter rejects.
+
+    It still has to name culture or education, still has to sit in the target
+    area, and still has to survive the hard rules that hold everywhere.
+    """
+    if WIDE_HARD.search(title) or not WIDE_TITLE.search(title):
+        return True, 0, "", "", 0, ""
+    if not level:
+        deg, opn = DEGREE_RE.search(hay), OPEN_RE.search(hay)
+        if deg and opn:
+            level, note = "check", "Abschluss genannt, aber auch Quereinstieg moeglich: " + snippet(opn, hay)
+        elif opn:
+            level, note = "open", "Laut Anzeige ohne formalen Abschluss moeglich: " + snippet(opn, hay)
+        elif deg:
+            level, note = "degree", "Laut Anzeige verlangt: " + snippet(deg, hay)
+        else:
+            level, note = "unknown", "In der Anzeige steht keine klare Anforderung. Beim Arbeitgeber nachfragen."
+        fit = 2
+    if level == "degree" and fit < 3:
+        return True, fit, level, note, 0, ""
+    rank = fit * 10 + {"open": 5, "check": 2, "unknown": 1, "degree": 0}[level]
+    return False, fit, level, note, rank, "wide"
 
 
 def opp(source_id, source_name, uid, title, url, description, location,
@@ -902,6 +950,8 @@ def main():
     seen = {}
     seen_sig = set()
     seen_urls = set()
+    wide_found = []
+    wide_ids = set()
     errors = []
     dropped = []
     per_source = {}
@@ -913,15 +963,31 @@ def main():
             return False
         text = o.pop("_text", "") or ""
         if search == "skills":
-            excluded, fit, level, note, rank, fam = classify_skills(
+            excluded, fit, level, note, rank, fam, tier = classify_skills(
                 o["title"], o.get("description", "") + " " + text, bool(text))
             o["fitLabel"] = fam
         else:
-            excluded, fit, level, note, rank = classify(
+            excluded, fit, level, note, rank, tier = classify(
                 o["title"], o.get("description", "") + " " + text, bool(text))
         if excluded:
             dropped.append(o["id"])
             return False
+        if tier == "wide":
+            if o["id"] in wide_ids or len(wide_found) >= WIDE_CAP:
+                dropped.append(o["id"])
+                return False
+            if not in_target_area(o.get("location", ""), o.get("description", "")):
+                dropped.append(o["id"])
+                return False
+            wide_ids.add(o["id"])
+            o["search"] = search
+            o["fit"] = fit
+            o["qualLevel"] = level
+            o["qualNote"] = note
+            o["rank"] = rank
+            o["tier"] = "wide"
+            wide_found.append(o)
+            return True
         o["search"] = search
         o["fit"] = fit
         o["qualLevel"] = level
@@ -966,6 +1032,7 @@ def main():
     old = {}
     old_retire = set()
     prev_opps = {}
+    prev_wide = {}
     try:
         with open(here + "/data.json", encoding="utf-8") as f:
             prev = json.load(f)
@@ -973,6 +1040,8 @@ def main():
             for o in prev.get("opportunities", []):
                 old[o["id"]] = o.get("firstSeen")
                 prev_opps[o["id"]] = o
+            for w in prev.get("wide", []):
+                prev_wide[w["id"]] = w
     except Exception:
         pass
 
@@ -1000,6 +1069,24 @@ def main():
             o["firstSeen"] = now_iso
             new_ids.append(oid)
     first_run = not old
+    # The wide lane: this run's looser finds first, then recent ones still valid,
+    # never more than WIDE_CAP in total and never older than 45 days.
+    today = datetime.now(ZoneInfo("Europe/Berlin")).date()
+    wide_out = []
+    taken = set()
+    for o in wide_found:
+        o["firstSeen"] = prev_wide.get(o["id"], {}).get("firstSeen") or now_iso
+        wide_out.append(o); taken.add(o["id"])
+    for wid, w in sorted(prev_wide.items(), key=lambda kv: kv[1].get("firstSeen") or "", reverse=True):
+        if wid in taken or len(wide_out) >= WIDE_CAP:
+            continue
+        try:
+            age = (today - datetime.fromisoformat(str(w.get("firstSeen"))[:10]).date()).days
+        except Exception:
+            age = 999
+        if age <= 45:
+            wide_out.append(w); taken.add(wid)
+
     data = {
         # Version must be strictly increasing as a string: the app shows the
         # update banner only when incoming.version > stored dataVersion.
@@ -1008,6 +1095,7 @@ def main():
                 "Nur neue IDs werden uebernommen, nichts wird ueberschrieben.",
         "organisations": [],
         "opportunities": sorted(seen.values(), key=lambda o: o["id"]),
+        "wide": sorted(wide_out, key=lambda o: o["id"]),
         "sourceLabels": SOURCE_LABELS,
         "retire": sorted((old_retire | {i for i in old if i not in seen}) - set(seen)),
         "haul": {
@@ -1017,6 +1105,7 @@ def main():
             "newIds": sorted(new_ids) if not first_run else sorted(seen),
             "removedCount": len([i for i in old if i not in seen]),
             "droppedByFilter": len(dropped),
+            "wideCount": len(wide_out),
             "perSource": per_source,
         },
     }
@@ -1025,7 +1114,7 @@ def main():
     with open(here + "/sources.json", "w", encoding="utf-8") as f:
         json.dump({k: v for k, v in registry.items() if k != "_seen"}, f, ensure_ascii=False, indent=2)
 
-    report = {"ranAt": ran_at, "opportunities": len(seen),
+    report = {"ranAt": ran_at, "opportunities": len(seen), "wide": len(wide_out),
               "perSource": per_source, "errors": errors}
     with open(here + "/feed-report.json", "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)

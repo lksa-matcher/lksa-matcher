@@ -63,6 +63,11 @@ footer{color:#cbbfe0;font-size:11.5px;margin-top:24px;text-align:center;line-hei
 .fsep{color:#7c6b9e;font-size:12px}
 .fsel{border:1.5px solid #7c6b9e;background:#524470;color:var(--paper);border-radius:99px;padding:6px 10px;font-size:12px;font-weight:600;min-height:36px}
 .fcount{color:#cbbfe0;font-size:12px;margin-left:auto}
+.widelane{margin-top:34px}
+.widehead{color:var(--paper);font-size:17px;margin:0 0 4px}
+.widehead .cnt{font-weight:500;color:#cbbfe0;font-size:12.5px;margin-left:6px}
+.widenote{color:#cbbfe0;font-size:12.5px;margin:0 0 12px}
+.widegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
 .deckgroup{grid-column:1/-1;color:var(--paper);font-size:15px;font-weight:700;margin:14px 0 0}
 .deckgroup .cnt{font-weight:500;color:#cbbfe0;font-size:12.5px}
 .emptydeck{color:#cbbfe0;background:rgba(82,68,112,.5);border:1.5px dashed #7c6b9e;border-radius:14px;padding:26px 18px;text-align:center;font-size:13.5px;grid-column:1/-1}
@@ -92,6 +97,7 @@ footer{color:#cbbfe0;font-size:11.5px;margin-top:24px;text-align:center;line-hei
 <div class="packs" id="packs"></div>
 <div class="filters" id="filters" role="group" aria-label="Filter"></div>
 <div id="deck"></div>
+<div id="widelane" class="widelane"></div>
 <div class="pastesec"><h2>Anzeige einf&uuml;gen &amp; pr&uuml;fen</h2><div class="paste"><input id="pasteurl" aria-label="Link zu einer Stellenanzeige" placeholder="Link zu einer Stellenanzeige&hellip;" inputmode="url"><button id="pastebtn">Pr&uuml;fen</button></div><div class="hintline" id="pastehint">Im Kandidaten ohne Live-Abruf: ein Skript holt die Anzeige und bewertet sie mit denselben Regeln wie den Feed. Unten zwei echte Ergebnisse von heute.</div><div id="demos"></div></div>
 <div id="packlists"></div>
 <div id="toast" role="status" aria-live="polite"><span id="toasttxt"></span><button id="undo">Rückgängig</button></div>
@@ -140,7 +146,7 @@ function whyOf(o,now){var b=[];
  var l=langOf(o.title);if(l==="de")b.push(["f","Anzeigentitel Deutsch"]);else if(l==="en")b.push(["f","Anzeigentitel Englisch"]);
  if(!o.deadline)b.push(["g","Bewerbungsfrist nicht angegeben"]);
  return b}
-var CARDS=APP_DATA.opportunities.map(function(o){return{id:o.id,title:o.title,url:o.url,emp:employerOf(o),note:noteOf(o),search:o.search,track:o.track,hoursMin:o.hoursMin,hoursMax:o.hoursMax,deadline:o.deadline,fitLabel:o.fitLabel,qualNote:cleanQual(o),firstSeen:o.firstSeen,src:String(o.id).slice(0,3)==="lf-"?"Feed (JOA)":"BA-Jobsuche",accent:String(o.id).slice(0,3)==="lf-"?"var(--mint)":"#d8cdb4",raw:o}});
+var CARDS=APP_DATA.opportunities.concat(APP_DATA.wide||[]).map(function(o){return{wide:o.tier==="wide",id:o.id,title:o.title,url:o.url,emp:employerOf(o),note:noteOf(o),search:o.search,track:o.track,hoursMin:o.hoursMin,hoursMax:o.hoursMax,deadline:o.deadline,fitLabel:o.fitLabel,qualNote:cleanQual(o),firstSeen:o.firstSeen,src:String(o.id).slice(0,3)==="lf-"?"Feed (JOA)":"BA-Jobsuche",accent:String(o.id).slice(0,3)==="lf-"?"var(--mint)":"#d8cdb4",raw:o}});
 function fitTier(c){if(c.hoursMin==null)return 1;return c.hoursMin>=35?2:0}
 CARDS.sort(function(a,b){
  var d=fitTier(a)-fitTier(b);if(d)return d;
@@ -297,7 +303,8 @@ function renderFilters(){
  document.getElementById('groupsel').addEventListener('change',function(e){FILT.group=e.target.value;saveUI();render()})}
 
 function render(){
- var available=CARDS.filter(includesRetired), retiredCount=CARDS.filter(hiddenRetired).length;
+ var wideAll=CARDS.filter(function(c){return c.wide});
+ var available=CARDS.filter(function(c){return !c.wide}).filter(includesRetired), retiredCount=CARDS.filter(function(c){return !c.wide}).filter(hiddenRetired).length;
  document.getElementById('packs').innerHTML=PACKS.map(function(p){var n=p.id==='neu'?available.filter(function(c){return home(c.id)==='neu'&&(FILT.showExcl||!exclReason(c))}).length:available.filter(function(c){return home(c.id)===p.id}).length;return '<div class="pack" data-pack="'+p.id+'">'+esc(p.short)+'<span class="n">'+n+'</span></div>'}).join('');
  renderFilters();
  var neuCards=available.filter(function(c){return home(c.id)==='neu'});var nExcl=neuCards.filter(function(c){return !!exclReason(c)}).length;var deckCards=neuCards.filter(passes);
@@ -307,6 +314,8 @@ function render(){
  var rb=document.getElementById('retiredbtn');if(rb)rb.addEventListener('click',function(){showRetired=!showRetired;render();document.getElementById('retiredbtn')?.focus()});
  var eb=document.getElementById('exclbtn');if(eb)eb.addEventListener('click',function(){FILT.showExcl=!FILT.showExcl;saveUI();render()});
  document.getElementById('deck').innerHTML=deckCards.length?groupCards(deckCards).map(function(g){return (g.label?'<h3 class="deckgroup">'+esc(g.label)+' <span class="cnt">'+g.list.length+'</span></h3>':'')+g.list.map(cardHtml).join('')}).join(''):'<div class="emptydeck">Keine Karten mit diesen Filtern. Filter lockern, oder im Pack nachsehen.</div>';
+ var wl=document.getElementById('widelane');
+ if(wl){wl.innerHTML=wideAll.length?('<h2 class="widehead">Weitere Treffer: Kultur &amp; Bildung <span class="cnt">'+wideAll.length+'</span></h2><p class="widenote">Lockerer gefiltert. Kultur- und Bildungsstellen, die der strenge Filter aussortiert: kurz prüfen, ob sie passen.</p><div class="widegrid">'+wideAll.slice(0,12).map(cardHtml).join('')+'</div>'):''}
  document.getElementById('packlists').innerHTML=PACKS.slice(1).map(function(p){
   var minis=available.filter(function(c){return home(c.id)===p.id}).map(function(c){
    return '<div class="mini" style="--accent:'+p.accent+'"><button class="back" data-move="'+esc(c.id)+'" data-to="neu">zurück</button><h4>'+esc(c.title)+'</h4><div class="m">'+esc(c.emp)+'</div>'+inactiveMarkup(c)+'</div>'}).join('');
