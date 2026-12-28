@@ -157,9 +157,27 @@ def requirement_text(html):
     return seg.strip()
 
 
+NEG_BEFORE = re.compile(r"(nicht|keine[nrs]?|ohne|kein)\s+(?:\w+\s+){0,4}$", re.I)
+NEG_AFTER = re.compile(r"^\s*(?:\w+\s+){0,3}?(?:nicht|keine[nrs]?)\s+"
+                       r"(?:n(?:o|ö|oe)tig|erforderlich|zwingend|vorausgesetzt|verlangt|"
+                       r"vorgeschrieben|Bedingung)", re.I)
+
+
+def _negated(m, text):
+    """'eine abgeschlossene Ausbildung ist nicht noetig' is not a demand."""
+    if NEG_BEFORE.search(text[max(0, m.start() - 60):m.start()]):
+        return True
+    return bool(NEG_AFTER.search(text[m.end():m.end() + 60]))
+
+
 def qual_level(text, has_text):
     """(level, note) for a block of requirement text."""
-    deg, opn = DEGREE_RE.search(text), OPEN_RE.search(text)
+    deg = None
+    for m in DEGREE_RE.finditer(text):
+        if not _negated(m, text):
+            deg = m
+            break
+    opn = OPEN_RE.search(text)
     if deg and opn:
         return "check", "Abschluss genannt, aber auch Quereinstieg moeglich: " + snippet(opn, text)
     if opn:
