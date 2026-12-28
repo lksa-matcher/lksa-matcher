@@ -200,6 +200,11 @@ DOC_DEADLINE = re.compile(
     r"(\d{1,2}\.\s*\d{1,2}\.\s*\d{2,4}|\d{1,2}\.\s*[A-Za-z\u00e4\u00d6\u00fc\u00df]+\s+\d{4})", re.I)
 
 
+def glue_spaced_digits(text):
+    """docx files with letter-spacing split numbers: '31.12.202 6' -> '31.12.2026'."""
+    return re.sub(r"(\d{1,2}\.\s*\d{1,2}\.\s*\d{2,3})\s+(\d)\b", r"\1\2", text)
+
+
 def doc_text(url):
     """Text of a linked ad document. docx via zipfile, pdf via pdftotext."""
     low = url.lower().split("?")[0]
@@ -210,7 +215,8 @@ def doc_text(url):
     if low.endswith((".docx", ".doc")):
         try:
             with zipfile.ZipFile(io.BytesIO(data)) as z:
-                return strip_tags(z.read("word/document.xml").decode("utf-8", "replace"))
+                return glue_spaced_digits(
+                    strip_tags(z.read("word/document.xml").decode("utf-8", "replace")))
         except Exception:
             return ""
     if low.endswith(".pdf"):
