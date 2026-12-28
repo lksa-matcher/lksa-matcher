@@ -310,7 +310,7 @@ function render(){
  document.getElementById('packlists').innerHTML=PACKS.slice(1).map(function(p){
   var minis=available.filter(function(c){return home(c.id)===p.id}).map(function(c){
    return '<div class="mini" style="--accent:'+p.accent+'"><button class="back" data-move="'+esc(c.id)+'" data-to="neu">zurück</button><h4>'+esc(c.title)+'</h4><div class="m">'+esc(c.emp)+'</div>'+inactiveMarkup(c)+'</div>'}).join('');
-  return minis?'<div class="packsec">'+esc(p.label)+' <span class="cnt">'+minis.length+' Karte(n) &middot; nur Ordnung, kein Filter</span></div>'+minis:''}).join('');
+  return minis?'<h3 class="packsec">'+esc(p.label)+' <span class="cnt">'+minis.length+' Karte(n) &middot; nur Ordnung, kein Filter</span></h3>'+minis:''}).join('');
  bind()}
 function bind(){
  document.querySelectorAll('.card[data-card]').forEach(function(el){el.addEventListener('pointerdown',function(e){startDrag(e,el)})});
