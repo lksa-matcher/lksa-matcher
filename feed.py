@@ -18,6 +18,7 @@ Automated sources and how each is retrieved:
 Manual sources stay in sources.json as manual-link records and are not
 retrieved; their registry entries say why.
 """
+import hashlib
 import json
 import os
 import re
@@ -216,6 +217,7 @@ WIDE_HARD = re.compile(
     r"heilerzieh|bew[aä]hrungshilfe|"
     r"schulleit|rektor|direktion|direktor|kita-leit|kitaleit|einrichtungsleit|bereichsleit|"
     r"teamleit|gruppenleit|gesch[aä]ftsf[uü]hr|"
+    r"leitung|\bhead\b|vorstand|f[uü]hrungskraft|"
     r"praktik|ausbildung|azubi|\bfsj\b|bundesfreiwillig|werkstudent|"
     r"reinigung|fahrer|hausmeister|sicherheit|bewachung", re.I)
 WIDE_CAP = int(os.environ.get("WIDE_CAP", "15"))
@@ -650,8 +652,12 @@ def collect_slice(add, errors):
                     continue
                 md = re.search(r'Bewerbungsfrist:</span>\s*<span[^>]*>([^<]+)<', block)
                 deadline = parse_de_date(md.group(1)) if md else None
-                o = opp("slice", "SLICE Kulturjobboerse",
-                        slugify(title) + "-" + str(abs(hash(url)) % 100000),
+                # The id must survive the next run: Python's hash() of a string is
+                # randomized per process, so a hash-derived id changed on every run
+                # and every SLICE job came back as "new" the next morning.
+                mid = re.search(r'id="awsm-list-item-(\d+)"', block)
+                uid = "s" + mid.group(1) if mid else hashlib.sha1(url.encode("utf-8")).hexdigest()[:10]
+                o = opp("slice", "SLICE Kulturjobboerse", uid,
                         title, url, "Kulturjob (SLICE).", loc, deadline)
                 if add(o, ""):
                     n += 1
@@ -952,6 +958,7 @@ def main():
     seen_urls = set()
     wide_found = []
     wide_ids = set()
+    prev_by_url = {}          # filled after the collectors run, read by add()
     errors = []
     dropped = []
     per_source = {}
@@ -959,6 +966,11 @@ def main():
 
     def add(o, employer, search="rollen"):
         """Dedupe and register one opportunity. Returns True when added."""
+        # A known job keeps its old id even if the scraper now derives ids
+        # differently: otherwise it would retire and come back as "new".
+        prev_id = prev_by_url.get((o.get("url") or "").lower().rstrip("/"))
+        if prev_id and prev_id != o["id"]:
+            o["id"] = prev_id
         if o["id"] in seen:
             return False
         text = o.pop("_text", "") or ""
@@ -979,6 +991,19 @@ def main():
             if not in_target_area(o.get("location", ""), o.get("description", "")):
                 dropped.append(o["id"])
                 return False
+            # The wide lane matches titles, so read the ad itself before
+            # publishing: a posting that demands a degree or a specialist
+            # qualification she does not have is noise, not a lead.
+            try:
+                ad = strip_tags(http_get(o["url"], timeout=20))[:6000]
+            except Exception:
+                ad = ""
+            if ad:
+                ex2, fit2, lvl2, note2, rank2, tier2 = classify(o["title"], ad, True)
+                if ex2 or lvl2 == "degree":
+                    dropped.append(o["id"])
+                    return False
+                fit, level, note, rank = fit2, lvl2, note2, rank2
             wide_ids.add(o["id"])
             o["search"] = search
             o["fit"] = fit
@@ -1040,6 +1065,8 @@ def main():
             for o in prev.get("opportunities", []):
                 old[o["id"]] = o.get("firstSeen")
                 prev_opps[o["id"]] = o
+                if o.get("url"):
+                    prev_by_url[(o["url"] or "").lower().rstrip("/")] = o["id"]
             for w in prev.get("wide", []):
                 prev_wide[w["id"]] = w
     except Exception:
@@ -1085,6 +1112,10 @@ def main():
         except Exception:
             age = 999
         if age <= 45:
+            ex, fit, level, note, rank, tier = classify(w.get("title", ""),
+                (w.get("description") or "") + " " + (w.get("location") or ""), False)
+            if ex or tier != "wide":
+                continue          # the rules moved; do not carry it forward
             wide_out.append(w); taken.add(wid)
 
     data = {
