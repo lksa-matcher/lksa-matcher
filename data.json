@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-28T19:34",
+  "version": "2026-12-28T19:37",
   "note": "Automatisch aktualisiert (Quellen: siehe Quellenangabe je Eintrag). Nur neue IDs werden uebernommen, nichts wird ueberschrieben.",
   "organisations": [],
   "opportunities": [
@@ -2077,12 +2077,12 @@
     "stadt-j2573"
   ],
   "haul": {
-    "ranAt": "2026-12-28T18:34:12Z",
+    "ranAt": "2026-12-28T18:37:24Z",
     "total": 102,
     "newCount": 0,
     "newIds": [],
-    "removedCount": 1,
-    "droppedByFilter": 29,
+    "removedCount": 0,
+    "droppedByFilter": 25,
     "wideCount": 1,
     "perSource": {
       "stadt-leipzig-karriere": 0,
