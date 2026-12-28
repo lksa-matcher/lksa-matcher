@@ -165,7 +165,7 @@ EXCLUDE_TITLE = re.compile(
     r"bibliothek|verwaltung|jurist|betreuungskraft|alltagsbegleit|erzieherin|"
     r"erwachsenenbildung|theaterp[aä]dagog|tanzp[aä]dagog|tanzlehrer|theaterlehrer|"
     r"kita-leit|kitaleit|einrichtungsleit|bereichsleit|teamleit|gruppenleit|"
-    r"stellvertretende|geschäftsführ|geschaeftsfuehr|direktor|koordinator|referent|"
+    r"stellvertretende|geschäftsführ|geschaeftsfuehr|direktion|direktor|koordinator|referent|"
     r"sicherheit|aufsicht|intensivp|gefl[uü]chtet|asyl|pers[oö]nliche assistenz|b[aä]der|marketing|software|\bmaler|konzepter|digital|beratung|schulbegleit|schulassistenz|schulhelfer|schulbetreu|integrationshelf|integrationsbegleit|"
     r"inklusionsassist|inklusionshelf|inklusionsbegleit|einzelfallhilf|kitabegleit|lernbegleit|lernhilfe|"
     r"ganztag|nachhilfe|schulsozial|erwachsene|senior|altenbetreu|demenz|facharzt|[aä]rztin|[aä]rzt\b|\bleiter(?:in)?\b|\bleitung\b|programmverantwortlich|kaufm[aä]nnisch|sanit[aä]r|fenster|trockenbau|innenausbau|governance|technische|veranstaltungstechnik|praktikum|praktikant|ausbildung\b|auszubildend|freiwilligendienst|bundesfreiwillig|fsj",
@@ -214,7 +214,7 @@ WIDE_HARD = re.compile(
     r"fundraising|sponsoring|"
     r"pflege|betreuungskraft|alltagsbegleit|sozialarbeit|sozialp[aä]dagog|heilp[aä]dagog|"
     r"heilerzieh|bew[aä]hrungshilfe|"
-    r"schulleit|rektor|direktor|kita-leit|kitaleit|einrichtungsleit|bereichsleit|"
+    r"schulleit|rektor|direktion|direktor|kita-leit|kitaleit|einrichtungsleit|bereichsleit|"
     r"teamleit|gruppenleit|gesch[aä]ftsf[uü]hr|"
     r"praktik|ausbildung|azubi|\bfsj\b|bundesfreiwillig|werkstudent|"
     r"reinigung|fahrer|hausmeister|sicherheit|bewachung", re.I)
