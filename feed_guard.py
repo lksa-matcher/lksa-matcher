@@ -18,6 +18,7 @@ Standard library only.
 """
 import argparse
 import importlib.util
+import time
 import json
 import os
 import re
@@ -114,10 +115,19 @@ def run_source(feed, sid, html):
     return got, errors
 
 
-def fetch(url):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read().decode("utf-8", errors="replace"), r.geturl()
+def fetch(url, tries=2):
+    """Fetch a listing, retrying once: a timeout is not the same as a redesign."""
+    last = None
+    for attempt in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read().decode("utf-8", errors="replace"), r.geturl(), None
+        except Exception as e:
+            last = e
+            if attempt + 1 < tries:
+                time.sleep(3)
+    return None, url, str(last)
 
 
 def load_pages(fixtures=None):
@@ -134,8 +144,10 @@ def load_pages(fixtures=None):
             except OSError:
                 pass
         else:
-            body, effective = fetch(url)
-        pages[sid] = (body, effective)
+            body, effective, error = fetch(url)
+            pages[sid] = (body, effective, error)
+            continue
+        pages[sid] = (body, effective, None)
     return pages
 
 
@@ -196,7 +208,11 @@ def main():
     results, failures = {}, []
 
     for sid in SOURCES:
-        html, effective = pages[sid]
+        html, effective, fetch_error = pages[sid] if len(pages[sid]) == 3 else (*pages[sid], None)
+        if html is None:
+            results[sid] = {"struct": None, "kept": 0,
+                            "problems": [f"could not fetch listing: {fetch_error}"]}
+            continue
         if args.drift:
             html = DRIFT[sid](html)
         try:
@@ -215,10 +231,12 @@ def main():
     for sid, r in results.items():
         before = BASELINE.get(sid, 0)
         flag = "ok"
-        if r["problems"]:
+        if r["struct"] is None:
+            flag = "UNREACHABLE"     # network, not the site's markup
+        elif r["problems"]:
             flag = "PROBLEM"
         elif args.drift:
-            flag = "detected" if r["struct"] < before else "MISSED"
+            flag = "detected" if (r["struct"] or 0) < before else "MISSED"
         elif r["struct"] <= 0:
             flag = "BROKEN"
         elif before and r["struct"] < before * 0.5:
@@ -228,10 +246,11 @@ def main():
             print(f"::warning::feed guard: {sid} {flag} "
                   f"(markup {before} -> {r['struct']}, kept {r['kept']}) "
                   f"{'; '.join(r['problems'])[:160]}")
-        print(f"  {sid:26s} markup {before:3d}->{r['struct']:3d}  kept {r['kept']:3d}  {flag}")
+        after = "-" if r["struct"] is None else f"{r['struct']:3d}"
+        print(f"  {sid:26s} markup {before:3d}->{after}  kept {r['kept']:3d}  {flag}")
 
     if args.drift:
-        missed = [s for s in failures if results[s]["struct"] >= BASELINE.get(s, 0)]
+        missed = [s for s in failures if (results[s]["struct"] or 0) >= BASELINE.get(s, 0)]
         print(f"drift self-test: {len(SOURCES) - len(missed)}/{len(SOURCES)} sources detected")
         return 1 if missed else 0
     print(f"feed guard: {len(failures)} problem source(s) of {len(SOURCES)}")
