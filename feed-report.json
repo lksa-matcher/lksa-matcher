@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-29T10:18:29",
-  "opportunities": 106,
+  "ranAt": "2026-12-29T10:25:32",
+  "opportunities": 102,
   "wide": 1,
   "perSource": {
     "stadt-leipzig-karriere": 0,
@@ -16,6 +16,6 @@
     "soziokultur-sachsen": 1
   },
   "errors": [
-    "kulturmanagement: <urlopen error timed out>"
+    "fiz-leipzig: The read operation timed out"
   ]
 }
