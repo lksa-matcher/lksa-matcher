@@ -294,5 +294,6 @@
   "sourceLabels": {
     "lf": "Leipzig-Feed (Job Opportunities API)"
   },
-  "note": "Leipzig-Feed (Job Opportunities API): rows, retire ids and verified markers owned by that agent. The matcher pipeline never writes this file. Ids in retire without a marker stay visible on the deck by design; a dated marker is what labels a card inactive."
+  "note": "Leipzig-Feed (Job Opportunities API): rows, retire ids and verified markers owned by that agent. The matcher pipeline never writes this file. Ids in retire without a marker stay visible on the deck by design; a dated marker is what labels a card inactive.",
+  "updatedAt": "2026-12-29T11:36:00+01:00"
 }
