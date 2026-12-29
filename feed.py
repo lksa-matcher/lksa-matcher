@@ -1052,6 +1052,50 @@ SOURCE_LABELS = {"ba": "Bundesagentur", "stadt": "Stadt Leipzig",
                  "km": "kulturmanagement.net", "sozio": "Soziokultur Sachsen"}
 
 
+MY_PREFIXES = set(ID_PREFIX.values())
+
+
+def id_owner_prefix(oid):
+    return oid.split("-", 1)[0]
+
+
+def is_foreign(oid):
+    """An id this pipeline does not produce. Its own agent owns its life cycle."""
+    return id_owner_prefix(oid) not in MY_PREFIXES
+
+
+GONE_MARKERS = re.compile(
+    r"(nicht mehr verf[uü]gbar|stelle (?:ist )?(?:bereits )?besetzt|"
+    r"anzeige (?:ist )?(?:nicht mehr|abgelaufen)|abgelaufen|"
+    r"bewerbungsfrist (?:ist )?(?:abgelaufen|beendet)|no longer available|"
+    r"this (?:job|position) is (?:no longer|closed)|stelle wurde besetzt)", re.I)
+
+
+def original_state(url):
+    """Is the original ad still there? True live, False gone, None unverifiable.
+
+    Retirement needs a verified answer: a miss on a listing page or a bare status
+    code proves nothing about the original, and a false retirement removes a job
+    that was still open.
+    """
+    if not url:
+        return None
+    try:
+        html = http_get(url, timeout=20)
+    except urllib.error.HTTPError as e:
+        if e.code in (404, 410):
+            return False
+        return None
+    except Exception:
+        return None
+    text = strip_tags(html)[:4000]
+    if len(text) < 200:
+        return None
+    if GONE_MARKERS.search(text):
+        return False
+    return True
+
+
 # ---------------------------------------------------------------------------
 def main():
     here = sys.path[0]
@@ -1192,9 +1236,11 @@ def main():
     old_retire = set()
     prev_opps = {}
     prev_wide = {}
+    prev_doc = {}
     try:
         with open(here + "/data.json", encoding="utf-8") as f:
             prev = json.load(f)
+            prev_doc = prev if isinstance(prev, dict) else {}
             old_retire = set(prev.get("retire", []))
             for o in prev.get("opportunities", []):
                 old[o["id"]] = o.get("firstSeen")
@@ -1219,8 +1265,33 @@ def main():
             if oid.startswith(prefix + "-") and oid not in seen:
                 seen[oid] = o
                 carried += 1
+    # Entries another agent writes into this file (its own id prefix) are carried
+    # verbatim: this pipeline cannot see their sources, so it must not retire them.
+    foreign = 0
+    for oid, o in prev_opps.items():
+        if oid not in seen and is_foreign(oid):
+            seen[oid] = o
+            foreign += 1
     if carried:
         print(json.dumps({"carriedFromDisabledSources": carried}))
+    if foreign:
+        print(json.dumps({"carriedForeignEntries": foreign}))
+
+    # Retirement: only a verified-gone original retires an entry. A job that was
+    # merely missing from today's listing stays, and an unverifiable one stays.
+    retire_added, kept_unverified = [], []
+    for oid, o in prev_opps.items():
+        if oid in seen or is_foreign(oid):
+            continue
+        state = original_state(o.get("url") or "")
+        if state is False:
+            retire_added.append(oid)
+        else:
+            seen[oid] = o
+            kept_unverified.append(oid)
+    if kept_unverified:
+        print(json.dumps({"keptBecauseOriginalUnverifiable": len(kept_unverified),
+                          "ids": kept_unverified[:10]}))
     now_iso = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
     new_ids = []
     for oid, o in seen.items():
@@ -1250,7 +1321,9 @@ def main():
         "opportunities": sorted(seen.values(), key=lambda o: o["id"]),
         "wide": sorted(wide_out, key=lambda o: o["id"]),
         "sourceLabels": SOURCE_LABELS,
-        "retire": sorted((old_retire | {i for i in old if i not in seen}) - set(seen)),
+        # Foreign ids already in the retire list stay (their agent's markers point
+        # at them); this pipeline never adds one.
+        "retire": sorted({i for i in (old_retire | set(retire_added)) if i not in seen}),
         "haul": {
             "ranAt": now_iso,
             "total": len(seen),
@@ -1262,6 +1335,11 @@ def main():
             "perSource": per_source,
         },
     }
+    # Any top-level key another writer owns (verifiedRetirements and the like)
+    # survives this run untouched.
+    for k, v in prev_doc.items():
+        if k not in data:
+            data[k] = v
     with open(here + "/data.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
     with open(here + "/sources.json", "w", encoding="utf-8") as f:
