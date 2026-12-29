@@ -1,0 +1,149 @@
+{
+  "version": "2026-12-29",
+  "updatedAt": "2026-12-29T11:15:00+01:00",
+  "note": "Leipzig-Feed (Job Opportunities API): rows and verified retirements owned by that agent. The matcher's pipeline never writes this file.",
+  "sourceLabels": {
+    "lf": "Leipzig-Feed (Job Opportunities API)"
+  },
+  "opportunities": [
+    {
+      "id": "lf-262b5818cfcf",
+      "organisationId": null,
+      "title": "Sozialarbeiter*in/ Erzieher*in als pädagogische Fachkraft Wohngruppe Kompass (m/w/d)",
+      "url": "https://bbw-leipzig.softgarden.io/job/68231366/Sozialarbeiter-in-Erzieher-in-als-p%C3%A4dagogische-Fachkraft-Wohngruppe-Kompass-m-w-d-?jobDbPVId=288291516&l=de",
+      "description": "Berufsbildungswerk Leipzig für Hör- und Sprachgeschädigte gGmbH, Leipzig. Quelle: Job Opportunities API (https://jobopportunitiesapi.org). Bitte im Original pruefen. Geprueft 14.12.: 30 Std./Woche, ab sofort, zunaechst fuer ein Jahr befristet.",
+      "firstSeen": "2026-12-14T14:21:49Z",
+      "track": "replacement",
+      "hoursMin": 30,
+      "hoursMax": 30,
+      "location": "Leipzig",
+      "deadline": null,
+      "search": "rollen",
+      "fitLabel": "Feed: school_social"
+    },
+    {
+      "id": "lf-3ef99b00cb8f",
+      "organisationId": null,
+      "title": "Erzieher / Kindheitspädagoge (m/w/d) im Naturkindergarten Bockstraße",
+      "url": "https://www.froebel-gruppe.de/jobs/job/erzieher-kindheitspaedagoge-m-w-d-im-naturkindergarten-bockstrasse-0",
+      "description": "FRÖBEL Bildung und Erziehung gemeinnützige GmbH, Leipzig. Quelle: Job Opportunities API (https://jobopportunitiesapi.org). Bitte im Original pruefen. Geprueft 14.12.: 30 Std./Woche, ab Februar, befristet bis 31.07.2027.",
+      "firstSeen": "2026-12-14T14:21:49Z",
+      "track": "replacement",
+      "hoursMin": 30,
+      "hoursMax": 30,
+      "location": "Leipzig",
+      "deadline": null,
+      "search": "rollen",
+      "fitLabel": "Feed: school_social"
+    },
+    {
+      "id": "lf-61496e5bc6c5",
+      "organisationId": null,
+      "title": "Sachbearbeiter*in/ Assistent*in im Autismuszentrum Leipzig (m/w/d)",
+      "url": "https://bbw-leipzig.softgarden.io/job/68180996/Sachbearbeiter-in-Assistent-in-im-Autismuszentrum-Leipzig-m-w-d-?jobDbPVId=288060486&l=de",
+      "description": "Berufsbildungswerk Leipzig für Hör- und Sprachgeschädigte gGmbH, Leipzig. Quelle: Job Opportunities API (https://jobopportunitiesapi.org). Bitte im Original pruefen. Geprueft 14.12.: 22 Std./Woche, 01.01.2027-31.12.2027 befristet.",
+      "firstSeen": "2026-12-14T14:21:49Z",
+      "track": "replacement",
+      "hoursMin": 22,
+      "hoursMax": 22,
+      "location": "Leipzig",
+      "deadline": null,
+      "search": "skills",
+      "fitLabel": "Feed: office"
+    },
+    {
+      "id": "lf-74dbf9fd6418",
+      "organisationId": null,
+      "title": "Sozialpädagoge (m/w/d) im Jugendfreizeittreff ARENA",
+      "url": "https://www.froebel-gruppe.de/jobs/job/sozialpaedagoge-m-w-d-im-jugendfreizeittreff-arena-6997",
+      "description": "FRÖBEL Bildung und Erziehung gemeinnützige GmbH, Leipzig. Quelle: Job Opportunities API (https://jobopportunitiesapi.org). Bitte im Original pruefen. Geprueft 14.12.: 20-25 Std./Woche, ab 15.01.2027.",
+      "firstSeen": "2026-12-14T14:21:49Z",
+      "track": "replacement",
+      "hoursMin": 20,
+      "hoursMax": 25,
+      "location": "Leipzig",
+      "deadline": null,
+      "search": "rollen",
+      "fitLabel": "Feed: school_social"
+    },
+    {
+      "id": "lf-b4bc0587d254",
+      "organisationId": null,
+      "title": "Sozialarbeiter/ Sozialpädagoge/ Pädagoge (w/m/d) für Coaching-Projekt",
+      "url": "https://gsm.jobs.personio.de/job/2927574",
+      "description": "Gsm, Leipzig. Quelle: Job Opportunities API (https://jobopportunitiesapi.org). Bitte im Original pruefen. Geprueft 14.12.: Teilzeit 19,5-39 Std./Woche, Festanstellung, Zimmerstr. 1. Moegliches Repost: gsm bietet dasselbe Coaching-Projekt auch ueber Prescreen an (19,5-30 Std., Ref. qa6c1ngj) - ggf. dieselbe Stelle auf zwei Plattformen.",
+      "firstSeen": "2026-12-14T14:21:49Z",
+      "track": "either",
+      "hoursMin": 19.5,
+      "hoursMax": 39,
+      "location": "Leipzig",
+      "deadline": null,
+      "search": "rollen",
+      "fitLabel": "Feed: school_social"
+    },
+    {
+      "id": "lf-cac305a96834",
+      "organisationId": null,
+      "title": "Erzieher*in/ Heilerziehungspfleger*in in einer BBW-Kindertagesstätte in Leipzig (m/w/d)",
+      "url": "https://bbw-leipzig.softgarden.io/job/69117162/Erzieher-in-Heilerziehungspfleger-in-in-einer-BBW-Kindertagesst%C3%A4tte-in-Leipzig-m-w-d-?jobDbPVId=292288447&l=de",
+      "description": "Berufsbildungswerk Leipzig für Hör- und Sprachgeschädigte gGmbH, Leipzig. Quelle: Job Opportunities API (https://jobopportunitiesapi.org). Bitte im Original pruefen. Geprueft 14.12.: 30 Std./Woche, 15.01.2027-31.07.2027 befristet.",
+      "firstSeen": "2026-12-14T14:21:49Z",
+      "track": "replacement",
+      "hoursMin": 30,
+      "hoursMax": 30,
+      "location": "Leipzig",
+      "deadline": null,
+      "search": "rollen",
+      "fitLabel": "Feed: school_social"
+    },
+    {
+      "id": "lf-cf3bb51a2ce1",
+      "organisationId": null,
+      "title": "Kassierer / Mitarbeiter Information in Teilzeit (m/w/d) (Leipzig, DE, 04155)",
+      "url": "https://jobs.kaufland.com/job/Leipzig-Kassierer-Mitarbeiter-Information-in-Teilzeit-%28mwd%29-04155/1442186333/",
+      "description": "Kaufland, Leipzig. Quelle: Job Opportunities API (https://jobopportunitiesapi.org). Bitte im Original pruefen. Geprueft 14.12.: Teilzeit laut Anzeige, Stunden nicht genannt. Seitendatum 29.09.2026 - Anzeige evtl. aelter, Aktualitaet pruefen.",
+      "firstSeen": "2026-12-14T14:21:49Z",
+      "track": "unclear",
+      "hoursMin": null,
+      "hoursMax": null,
+      "location": "Leipzig",
+      "deadline": null,
+      "search": "skills",
+      "fitLabel": "Feed: retail"
+    }
+  ],
+  "retire": [
+    "lf-0551a49b6328",
+    "lf-24aaedcd9a50",
+    "lf-3a633a975761",
+    "lf-4e25a086081d",
+    "lf-7438df174dc8",
+    "lf-74dbf9fd6418",
+    "lf-758c631facf6",
+    "lf-78fe26811f4d",
+    "lf-81bd058555ab",
+    "lf-81bd058555ab-2644",
+    "lf-92ba8d1c779e",
+    "lf-af7348acda61",
+    "lf-b4bc0587d254",
+    "lf-c79ccc0e1c4d",
+    "lf-cf3bb51a2ce1",
+    "lf-d0158376bedc",
+    "lf-da36a99e5938",
+    "lf-e55570841cab"
+  ],
+  "verifiedRetirements": {
+    "lf-74dbf9fd6418": {
+      "reason": "withdrawn",
+      "checkedOn": "2026-12-16"
+    },
+    "lf-b4bc0587d254": {
+      "reason": "original_unavailable",
+      "checkedOn": "2026-12-16"
+    },
+    "lf-cf3bb51a2ce1": {
+      "reason": "filled",
+      "checkedOn": "2026-12-16"
+    }
+  }
+}

@@ -107,6 +107,19 @@ var APP_DATA={"version": "2026-12-15T06:36", "opportunities": [{"id": "ba-10000-
 var APP_DATA=null;
 fetch("data.json").then(function(r){if(!r.ok)throw new Error("data.json "+r.status);return r.json()}).then(function(d){
  APP_DATA=d;
+ // joa.json belongs to the Leipzig feed agent: its rows, its retire ids and its
+ // verified markers. Missing or broken means carry on with data.json alone.
+ return fetch("joa.json",{cache:"no-store",signal:typeof AbortSignal.timeout==="function"?AbortSignal.timeout(3000):undefined}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+}).then(function(j){
+ if(j&&typeof j==="object"&&!Array.isArray(j)){
+  if(Array.isArray(j.opportunities))APP_DATA.opportunities=(APP_DATA.opportunities||[]).concat(j.opportunities);
+  if(Array.isArray(j.retire))APP_DATA.retire=Array.from(new Set((APP_DATA.retire||[]).concat(j.retire)));
+  if(j.verifiedRetirements&&typeof j.verifiedRetirements==="object"&&!Array.isArray(j.verifiedRetirements)){
+   var m=Object.assign({},APP_DATA.verifiedRetirements||{});Object.keys(j.verifiedRetirements).forEach(function(k){m[k]=j.verifiedRetirements[k]});
+   APP_DATA.verifiedRetirements=m;
+  }
+  if(j.sourceLabels&&typeof j.sourceLabels==="object"){var sl=Object.assign({},APP_DATA.sourceLabels||{});Object.keys(j.sourceLabels).forEach(function(k){sl[k]=j.sourceLabels[k]});APP_DATA.sourceLabels=sl}
+ }
  return fetch("commute.json",{cache:"no-store",signal:typeof AbortSignal.timeout==="function"?AbortSignal.timeout(2500):undefined}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
 }).then(function(c){window.COMMUTE=validCommute(c);boot();
 }).catch(function(e){document.getElementById("deck").innerHTML='<div style="color:var(--paper);padding:20px">Daten konnten nicht geladen werden. <a style="color:var(--sun)" href="index.html">Zur App</a></div>'});

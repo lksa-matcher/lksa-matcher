@@ -1280,12 +1280,18 @@ def main():
     # Retirement: only a verified-gone original retires an entry. A job that was
     # merely missing from today's listing stays, and an unverifiable one stays.
     retire_added, kept_unverified = [], []
+    markers = dict(prev_doc.get("verifiedRetirements") or {})
+    today_iso = datetime.now(ZoneInfo("Europe/Berlin")).date().isoformat()
     for oid, o in prev_opps.items():
         if oid in seen or is_foreign(oid):
             continue
         state = original_state(o.get("url") or "")
         if state is False:
             retire_added.append(oid)
+            # The deck only shows a card as inactive when a marker says who
+            # checked and when; without it the job just disappears.
+            markers.setdefault(oid, {"reason": "original_unavailable",
+                                     "checkedOn": today_iso})
         else:
             seen[oid] = o
             kept_unverified.append(oid)
@@ -1335,6 +1341,8 @@ def main():
             "perSource": per_source,
         },
     }
+    if markers:
+        data["verifiedRetirements"] = markers
     # Any top-level key another writer owns (verifiedRetirements and the like)
     # survives this run untouched.
     for k, v in prev_doc.items():
