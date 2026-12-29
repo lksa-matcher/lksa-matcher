@@ -2,6 +2,9 @@ name: Daily job feed
 
 on:
   schedule:
+    # Kept, but it has never fired on this repo (workflow history: manual runs
+    # only), so it is not the thing that updates the deck. The 06:35 dispatch
+    # from our side does that; if the cron ever starts firing, the dispatch can go.
     - cron: "30 5 * * *"   # every morning, 06:30 CET / 07:30 CEST
   workflow_dispatch:
     inputs:
