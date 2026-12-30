@@ -810,6 +810,11 @@ def collect_awo(add, errors):
 LH_URL = "https://www.lebenshilfe-leipzig.de/jobs"
 LH_RE = re.compile(r'href="(/jobs\?view=article&amp;id=(\d+)[^"]*)"[^>]*>(.*?)</a>', re.S)
 
+# Link text that is navigation, not a job title: the Lebenshilfe page carries a
+# "weiterlesen" link next to every card, and it used to arrive as a job.
+JUNK_TITLE = re.compile(r"^(weiterlesen|mehr( lesen)?|lesen|details|zur stelle|"
+                        r"bewerben|jetzt bewerben|hier klicken|mehr erfahren)[.!]?$", re.I)
+
 
 def collect_lebenshilfe(add, errors):
     n = 0
@@ -817,7 +822,7 @@ def collect_lebenshilfe(add, errors):
         html = http_get(LH_URL)
         for path, jid, raw_title in LH_RE.findall(html):
             title = strip_tags(raw_title)
-            if not title or len(title) > 140:
+            if not title or len(title) > 140 or JUNK_TITLE.match(title) or len(title) < 8:
                 continue
             url = "https://www.lebenshilfe-leipzig.de" + path.replace("&amp;", "&")
             o = opp("lh", "Lebenshilfe Leipzig", jid, title, url,
