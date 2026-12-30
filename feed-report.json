@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-29T10:25:32",
+  "ranAt": "2026-12-30T05:38:46",
   "opportunities": 102,
   "wide": 1,
   "perSource": {
@@ -16,6 +16,6 @@
     "soziokultur-sachsen": 1
   },
   "errors": [
-    "fiz-leipzig: The read operation timed out"
+    "kulturmanagement: <urlopen error timed out>"
   ]
 }
