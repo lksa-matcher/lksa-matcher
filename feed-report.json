@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-30T05:38:46",
+  "ranAt": "2026-12-30T06:16:33",
   "opportunities": 102,
   "wide": 1,
   "perSource": {
@@ -15,7 +15,5 @@
     "kulturmanagement": 0,
     "soziokultur-sachsen": 1
   },
-  "errors": [
-    "kulturmanagement: <urlopen error timed out>"
-  ]
+  "errors": []
 }
