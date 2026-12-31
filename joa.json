@@ -1,6 +1,6 @@
 {
- "version": "2026-12-29T10:42",
- "updatedAt": "2026-12-29T10:42:22Z",
+ "version": "2026-12-31T09:19",
+ "updatedAt": "2026-12-31T09:19:35Z",
  "note": "Leipzig-Feed (Job Opportunities API): rows, retire ids and verified markers owned by that agent. The matcher pipeline never writes this file. Ids in retire without a marker stay visible on the deck by design; a dated marker is what labels a card inactive.",
  "sourceLabels": {
   "lf": "Leipzig-Feed (Job Opportunities API)"
@@ -283,6 +283,21 @@
    "url": "https://de-job.deloitte.com/careers/job/563705876022444-sachbearbeiter-billing-invoicing-m-w-d--leipzig?domain=deloitte.de",
    "description": "Deloitte, Leipzig. Quelle: Job Opportunities API (https://jobopportunitiesapi.org). Geprueft 29.12.: Sachbearbeitung Billing & Invoicing im Business Service Center. Voraussetzung: abgeschlossene kaufmaennische oder verwalterische Berufsausbildung, mind. 2 Jahre Erfahrung im Rechnungswesen/Auftragsmanagement wuenschenswert, sehr gutes Deutsch, gutes Englisch idealerweise. Arbeitszeit nicht angegeben (Teilzeit laut Benefits moeglich). Bewerbung ueber Online-Formular, ohne Anschreiben.",
    "firstSeen": "2026-12-29T10:39:45Z",
+   "track": "unclear",
+   "hoursMin": null,
+   "hoursMax": null,
+   "location": "Leipzig",
+   "deadline": null,
+   "search": "skills",
+   "fitLabel": "Feed: office"
+  },
+  {
+   "id": "lf-758c631facf6-0b85",
+   "organisationId": null,
+   "title": "Kaufmännischer Sachbearbeiter (w/m/div.)",
+   "url": "https://jobs.smartrecruiters.com/BoschGroup/744000169360036--kaufmannischer-sachbearbeiter-w-m-div-?oga=true",
+   "description": "Bosch, Leipzig (Rosa-Luxemburg-Strasse 16). Quelle: Job Opportunities API (https://jobopportunitiesapi.org). Geprueft 31.12.: Vollzeit, unbefristet, Anzeige vom 30.12.2026. Aufgaben: Kundendatenpflege in SAP, Bestandskontrolle, Rechnungen und Kundenanschreiben, Kommunikation mit Kunden und Fachabteilungen. Voraussetzung: kaufmaennische Ausbildung wuenschenswert, fundierte SAP- und Excel-Erfahrung, sehr gute Deutschkenntnisse. Wochenstunden nicht angegeben.",
+   "firstSeen": "2026-12-31T09:16:51Z",
    "track": "unclear",
    "hoursMin": null,
    "hoursMax": null,
