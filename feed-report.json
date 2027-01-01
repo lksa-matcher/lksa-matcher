@@ -1,5 +1,5 @@
 {
-  "ranAt": "2027-01-01T06:01:18",
+  "ranAt": "2027-01-01T06:21:39",
   "opportunities": 102,
   "wide": 1,
   "perSource": {
@@ -16,6 +16,6 @@
     "soziokultur-sachsen": 1
   },
   "errors": [
-    "kulturmanagement: <urlopen error timed out>"
+    "geyserhaus: <urlopen error timed out>"
   ]
 }
