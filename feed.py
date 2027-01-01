@@ -244,6 +244,30 @@ def ad_doc_deadline(html, base_url):
     return None
 
 
+def later_deadline(a, b):
+    """The later of two ISO deadlines, ignoring junk.
+
+    A deadline can be extended after an ad was first scraped (KuHstall moved from
+    31.12.2026 to 31.01.2027 while its linked document kept the old date), and a
+    card that looks closed is worse than one that looks open: it makes her skip a
+    live opportunity. So a refresh may only move a deadline forward.
+    """
+    ok = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+    vals = [d for d in (a, b) if isinstance(d, str) and ok.match(d)]
+    return max(vals) if vals else None
+
+
+def refresh_row(o, prev_row):
+    """Merge a known row with today's scrape: the deadline may only move forward.
+
+    Every other field comes from today's scrape, so this is the one place an
+    existing row is allowed to change.
+    """
+    prev = prev_row or {}
+    o["deadline"] = later_deadline(o.get("deadline"), prev.get("deadline"))
+    return o
+
+
 def slugify(title, maxlen=48):
     s = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
     return (s[:maxlen] or "eintrag").strip("-")
@@ -1185,8 +1209,9 @@ def main():
                     d2 = ad_doc_deadline(doc, o["url"]) if doc else ad_doc_deadline(ad_html, o["url"])
                 except Exception:
                     d2 = None
-                if d2:
-                    o["deadline"] = d2
+                # The ad document used to win outright, which kept a stale date
+                # when the listing was extended afterwards; the later date wins.
+                o["deadline"] = later_deadline(o.get("deadline"), d2)
             wide_ids.add(o["id"])
             o["search"] = search
             o["fit"] = fit
@@ -1308,6 +1333,8 @@ def main():
     for oid, o in seen.items():
         if oid in old:
             o["firstSeen"] = old[oid] or now_iso
+            # Only the deadline is ever refreshed on a known row, and only forward.
+            refresh_row(o, prev_opps.get(oid))
         else:
             o["firstSeen"] = now_iso
             new_ids.append(oid)
@@ -1327,7 +1354,8 @@ def main():
         # update banner only when incoming.version > stored dataVersion.
         "version": datetime.now(ZoneInfo("Europe/Berlin")).strftime("%Y-%m-%dT%H:%M"),
         "note": "Automatisch aktualisiert (Quellen: siehe Quellenangabe je Eintrag). "
-                "Nur neue IDs werden uebernommen, nichts wird ueberschrieben.",
+                "Nur neue IDs werden uebernommen, nichts wird ueberschrieben; "
+                "eine Bewerbungsfrist wird nur nach hinten korrigiert, wenn die Quelle sie verlaengert.",
         "organisations": [],
         "opportunities": sorted(seen.values(), key=lambda o: o["id"]),
         "wide": sorted(wide_out, key=lambda o: o["id"]),
